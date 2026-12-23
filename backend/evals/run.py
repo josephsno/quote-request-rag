@@ -10,8 +10,8 @@ import json
 import statistics
 from pathlib import Path
 
-from app.config import settings
-from app.pipeline import QuotePipeline
+from app.core.config import settings
+from app.quotes.pipeline import QuotePipeline
 
 
 def evaluate(pipeline: QuotePipeline, cases: list[dict]) -> dict:

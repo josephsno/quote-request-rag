@@ -3,12 +3,12 @@ import time
 
 from openai import OpenAI
 
-from .catalog import load_catalog
-from .config import Settings
+from ..catalog.loader import load_catalog
+from ..catalog.search import ProductSearch
+from ..core.config import Settings
 from .llm import OpenAIClient
 from .models import ItemResult, QuoteResponse, Usage
 from .offline import extract_offline
-from .search import ProductSearch
 
 
 class QuotePipeline:

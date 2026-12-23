@@ -1,20 +1,9 @@
-"""Data shapes shared by the pipeline and the API."""
+"""Data shapes of the quotes app: what was asked for, and what we answer."""
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
-
-class Product(BaseModel):
-    sku: str
-    name: str
-    category: str
-    specs: str
-    description: str
-    page: int  # page in the catalog PDF, so every match can be checked
-
-    @property
-    def search_text(self) -> str:
-        return f"{self.name}. {self.category}. {self.specs}. {self.description}"
+from ..catalog.models import Match
 
 
 class RequestedItem(BaseModel):
@@ -31,20 +20,6 @@ class ExtractedRequest(BaseModel):
     contact_email: str | None = Field(description="Customer's email, or null if not stated")
     needed_by: str | None = Field(description="Delivery date exactly as written, or null")
     items: list[RequestedItem]
-
-
-class Source(BaseModel):
-    document: str
-    page: int
-    excerpt: str
-
-
-class Match(BaseModel):
-    sku: str
-    name: str
-    score: float
-    missing_specs: list[str]  # specs the customer asked for that this product lacks
-    source: Source
 
 
 class ItemResult(BaseModel):

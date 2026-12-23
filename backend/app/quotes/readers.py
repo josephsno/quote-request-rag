@@ -4,9 +4,13 @@ from email import message_from_bytes, policy
 
 from pypdf import PdfReader
 
+from ..core.exceptions import Unprocessable
 
-class UnreadableFile(ValueError):
-    """The file can't be used. The message is safe to show to the user."""
+
+class UnreadableFile(Unprocessable):
+    """The file can't be used. The message says why, for the user."""
+
+    code = "unreadable_file"
 
 
 def read_pdf(data: bytes) -> str:

@@ -7,8 +7,8 @@ from fastapi.testclient import TestClient
 from openai import OpenAI
 
 from app import main
-from app.config import settings
-from app.pipeline import QuotePipeline
+from app.core.config import settings
+from app.quotes.pipeline import QuotePipeline
 
 
 def fake_openai(calls, fail=False):
@@ -66,6 +66,7 @@ def test_openai_failure_gives_a_clean_error(tmp_path, monkeypatch):
         good = QuotePipeline(replace(settings, index_dir=tmp_path), client=fake_openai([]))
         good.llm.client = fake_openai([], fail=True)
         client.app.state.pipeline = good
-        response = client.post("/quotes/text", json={"text": "1 x drill"})
+        response = client.post("/api/v1/quotes/text", json={"text": "1 x drill"})
     assert response.status_code == 502
+    assert response.json()["error"]["code"] == "ai_unavailable"
     assert "down" not in response.text

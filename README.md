@@ -16,27 +16,42 @@ If the best product lacks a requested size, or isn't similar enough, the item is
 
 ## Run it (Windows Command Prompt)
 
-Needs Python 3.10 or newer.
+Needs Python 3.10 or newer. The backend lives in `backend\`; a frontend will follow.
 
 ```bat
 python -m venv .venv
 .venv\Scripts\activate
+cd backend
 pip install -r requirements.txt
 copy .env.example .env
 uvicorn app.main:app --reload
 ```
 
-Open http://127.0.0.1:8000/docs and upload `data\requests\request.eml` to `/quotes/file`.
+Open http://127.0.0.1:8000/docs and upload `backend\data\requests\request.eml` to `POST /api/v1/quotes/file`.
 
-It works without an API key in **offline mode**: rule-based extraction and keyword search only. To use OpenAI, put your key in `.env` and restart. Never commit `.env`.
+It works without an API key in **offline mode**: rule-based extraction and keyword search only. To use OpenAI, put your key in `backend\.env` and restart. Never commit `.env`.
+
+## API
+
+| Endpoint | What it does |
+| --- | --- |
+| `POST /api/v1/quotes/text` | match a request sent as JSON: `{"text": "..."}` |
+| `POST /api/v1/quotes/file` | match an uploaded `.txt`, `.pdf` or `.eml` (5 MB at most) |
+| `GET /api/v1/products?category=&limit=&offset=` | browse the catalog, one page at a time |
+| `GET /api/v1/products/{sku}` | one product |
+| `GET /api/v1/health` | status, mode and product count |
+
+Lists come back as `{"items", "total", "limit", "offset"}`. Every error has the same shape, `{"error": {"code", "message", "details"}}`. See [docs/CONVENTIONS.md](docs/CONVENTIONS.md) for the rules the code follows.
 
 ## Accuracy
+
+From `backend\`:
 
 ```bat
 python -m evals.run
 ```
 
-This runs 20 test requests in `evals/cases.json`, including vague wording, items we don't sell, and an instruction hidden in a request.
+This runs 20 test requests in `backend\evals\cases.json`, including vague wording, items we don't sell, and an instruction hidden in a request.
 
 | Mode | Top-1 | Top-3 | Unavailable items flagged | Wrong, but sure |
 | --- | --- | --- | --- | --- |
@@ -48,6 +63,8 @@ Offline mode misses requests worded differently from the catalog, such as "hard 
 The test set is small and was written alongside the code, so treat these numbers as a check for mistakes, not as proof of real-world accuracy.
 
 ## Tests
+
+From `backend\`:
 
 ```bat
 python -m pytest
@@ -65,6 +82,6 @@ The OpenAI tests use a fake server, so they cost nothing.
 
 - Scanned PDFs need OCR, which isn't included.
 - Sizes must match exactly. "At least 1000 kg" isn't understood as a range.
-- The catalog reader expects the layout in `data/catalog.pdf`. A real catalog needs its own reader.
+- The catalog reader expects the layout in `backend/data/catalog.pdf`. A real catalog needs its own reader.
 - The API has no login or rate limit. Add both before putting it online.
-- The `needs_review` cut-offs in `app/search.py` need tuning on real requests.
+- The `needs_review` cut-offs in `backend/app/search.py` need tuning on real requests.

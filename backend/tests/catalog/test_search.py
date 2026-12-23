@@ -1,13 +1,13 @@
+"""Checks reading the catalog, the text helpers and hybrid search, without the API."""
 from pathlib import Path
 
 import pytest
 
-from app.catalog import load_catalog
-from app.offline import extract_offline
-from app.search import ProductSearch
-from app.text import normalise, specs_in
+from app.catalog.loader import load_catalog
+from app.catalog.search import ProductSearch
+from app.catalog.text import normalise, specs_in
 
-CATALOG = Path(__file__).resolve().parent.parent / "data" / "catalog.pdf"
+CATALOG = Path(__file__).resolve().parents[2] / "data" / "catalog.pdf"
 
 
 @pytest.fixture(scope="module")
@@ -44,12 +44,3 @@ def test_size_we_do_not_sell_needs_review(search):
 def test_unknown_product_needs_review(search):
     [(sure, _)] = search.search(["ergonomic office chair"])
     assert not sure
-
-
-def test_offline_extraction_keeps_sizes_with_their_item():
-    request = extract_offline("Need 2 x pallet truck, 1500 kg and 3 x helmets, delivery by 5 May")
-    assert [(i.quantity, i.description) for i in request.items] == [
-        (2, "pallet truck, 1500 kg"),
-        (3, "helmets"),
-    ]
-    assert request.needed_by == "5 May"
