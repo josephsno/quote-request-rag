@@ -1,0 +1,70 @@
+# Quote Request RAG
+
+Turns a customer's quote request (text, PDF or email) into ranked catalog products, each with the catalog page it came from.
+
+All products, companies and requests here are made up. This is a portfolio demo, not a production system.
+
+## How it works
+
+1. **Read** the text from a `.txt`, `.pdf` or `.eml` file, including PDFs attached to emails.
+2. **Extract** the requested items. OpenAI returns them in a fixed JSON structure.
+3. **Search** the catalog in two ways: keywords (BM25), for exact words, and embeddings, for meaning.
+4. **Rank** by joining both lists with reciprocal rank fusion. A product that lacks a size the customer asked for is marked down.
+5. **Answer** with the top three products, their catalog pages, and `matched` or `needs_review`.
+
+If the best product lacks a requested size, or isn't similar enough, the item is marked `needs_review` so a person can check it.
+
+## Run it (Windows Command Prompt)
+
+Needs Python 3.10 or newer.
+
+```bat
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+uvicorn app.main:app --reload
+```
+
+Open http://127.0.0.1:8000/docs and upload `data\requests\request.eml` to `/quotes/file`.
+
+It works without an API key in **offline mode**: rule-based extraction and keyword search only. To use OpenAI, put your key in `.env` and restart. Never commit `.env`.
+
+## Accuracy
+
+```bat
+python -m evals.run
+```
+
+This runs 20 test requests in `evals/cases.json`, including vague wording, items we don't sell, and an instruction hidden in a request.
+
+| Mode | Top-1 | Top-3 | Unavailable items flagged | Wrong, but sure |
+| --- | --- | --- | --- | --- |
+| Offline | 17/21 (81%) | 17/21 (81%) | 4/4 | 0 |
+| OpenAI | not measured yet | | | |
+
+Offline mode misses requests worded differently from the catalog, such as "hard hats" for "safety helmet". Embeddings are there to fix that.
+
+The test set is small and was written alongside the code, so treat these numbers as a check for mistakes, not as proof of real-world accuracy.
+
+## Tests
+
+```bat
+python -m pytest
+```
+
+The OpenAI tests use a fake server, so they cost nothing.
+
+## Design choices
+
+- **One record per product**, not fixed-size chunks, so a product is never cut in half or mixed with another.
+- **Vectors in a NumPy file**, because a small catalog doesn't need a vector database. For a large or often-changing catalog, I'd move to pgvector or Chroma.
+- **Request text is treated as data.** The model only fills in a fixed structure and can't take actions, which limits what a hidden instruction can do.
+
+## Limits
+
+- Scanned PDFs need OCR, which isn't included.
+- Sizes must match exactly. "At least 1000 kg" isn't understood as a range.
+- The catalog reader expects the layout in `data/catalog.pdf`. A real catalog needs its own reader.
+- The API has no login or rate limit. Add both before putting it online.
+- The `needs_review` cut-offs in `app/search.py` need tuning on real requests.
