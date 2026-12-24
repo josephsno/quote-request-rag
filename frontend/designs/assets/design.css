@@ -7,6 +7,14 @@
  * 6 design-only chrome (the dark bar, notes and state labels; not part of the app).
  */
 
+/* The app gets the same font from the npm package @fontsource-variable/bricolage-grotesque. */
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  src: url("fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
 /* 1. Tokens ---------------------------------------------------------------- */
 :root {
   /* Neutrals: cool greys, so the status colours stand out */
@@ -25,6 +33,11 @@
   --accent-soft: #e9eefc;
   --accent-text: #ffffff;
 
+  /* The logo's green, for decoration: too light for text or for a line that carries meaning.
+     A confident match is --matched, not this. Text on either tint uses --text. */
+  --brand: #7ee2b0;
+  --brand-soft: #d9f6e7;
+
   /* Status: always paired with an icon or word, never colour alone */
   --matched: #17734a;
   --matched-soft: #e5f3ec;
@@ -36,7 +49,8 @@
   --info: #2b5a8a;
   --info-soft: #e8f0f8;
 
-  /* Type: system fonts, so pages load offline and look native */
+  /* Type: one brand font for h1, h2 and the name; system fonts for the rest, which look native */
+  --font-heading: "Bricolage Grotesque Variable", var(--font);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
   --text-xs: 12px;
@@ -93,6 +107,11 @@ h4 {
   line-height: 1.25;
   font-weight: 650;
 }
+h1,
+h2 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.01em;
+}
 h1 { font-size: var(--text-2xl); }
 h2 { font-size: var(--text-xl); }
 h3 { font-size: var(--text-lg); }
@@ -104,6 +123,10 @@ code,
 .mono {
   font-family: var(--mono);
   font-size: 0.92em;
+}
+::selection {
+  background: var(--brand);
+  color: var(--text);
 }
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -139,6 +162,8 @@ code,
   display: flex;
   align-items: center;
   gap: var(--s2);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
   font-weight: 700;
   color: var(--text);
   white-space: nowrap;
@@ -147,6 +172,7 @@ code,
 .brand__mark { width: 28px; height: 28px; }
 .nav { display: flex; gap: var(--s1); }
 .nav a {
+  position: relative;
   padding: 6px 12px;
   border-radius: var(--radius-sm);
   color: var(--text-muted);
@@ -154,6 +180,16 @@ code,
 }
 .nav a:hover { background: var(--surface-sunken); color: var(--text); text-decoration: none; }
 .nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+.nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -12px; /* on the header's bottom edge */
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--brand);
+}
 .app-header__end { margin-left: auto; }
 .app-main {
   max-width: var(--content-width);
@@ -381,7 +417,7 @@ a.source:hover .source__doc { color: var(--accent); }
 
 /* AI summary: a chat-style message at the top of the results, written token by token */
 .ai-summary { display: flex; gap: var(--s3); padding: var(--s4) var(--s5); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
-.ai-summary__avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: var(--text-xs); font-weight: 800; letter-spacing: 0.02em; }
+.ai-summary__avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--brand-soft); color: var(--text); display: grid; place-items: center; font-size: var(--text-xs); font-weight: 800; letter-spacing: 0.02em; }
 .ai-summary__main { flex: 1; min-width: 0; }
 .ai-summary__head { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; margin-bottom: var(--s2); }
 .ai-summary__who { font-weight: 650; }
@@ -579,11 +615,11 @@ a.source:hover .source__doc { color: var(--accent); }
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: var(--surface-sunken);
+  background: var(--brand-soft);
   display: grid;
   place-items: center;
   font-size: 22px;
-  color: var(--text-faint);
+  color: var(--text);
   margin-bottom: var(--s2);
 }
 
@@ -643,6 +679,7 @@ a.source:hover .source__doc { color: var(--accent); }
   box-shadow: var(--shadow-lg);
   font-size: var(--text-md);
 }
+.toast > [data-icon] { color: var(--brand); }
 .toast a { color: #9db4ff; font-weight: 600; }
 
 /* 5. Screen layouts -------------------------------------------------------- */
@@ -658,8 +695,8 @@ a.source:hover .source__doc { color: var(--accent); }
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--brand-soft);
+  color: var(--text);
   font-weight: 700;
   font-size: 12px;
   display: grid;

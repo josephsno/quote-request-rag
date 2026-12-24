@@ -278,6 +278,8 @@ frontend/src/
 - `styles/tokens.css` holds the design tokens (colours, type, spacing, radius, shadow) as CSS variables, copied from the designs. **Use a token, never a raw colour or pixel value** that a token already covers.
 - Each component has its own `<name>.module.css`. Class names describe what a thing is (`.card`, `.status`), not how it looks (`.blue`).
 - Status colours carry meaning: `--matched` for matched, `--review` for needs review, `--danger` for errors. Always add text or an icon too, never colour alone.
+- `--font-heading` is for `h1`, `h2` and the app's name; everything else uses the system font. It is served by the app itself, never from a font service.
+- `--brand` and `--brand-soft`, the logo's green, are decoration: never text, and never a sign of a match, which is `--matched`.
 - Icons come from one set, through `<Icon name="…" />` in `components/ui/icon.tsx`, never an emoji or a text symbol: those look different on each computer. Screen readers skip an icon, so its meaning is always in words too.
 - Keep WCAG AA contrast (4.5:1 for text). The tokens already pass; a new colour must too.
 

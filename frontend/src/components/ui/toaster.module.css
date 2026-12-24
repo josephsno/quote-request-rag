@@ -17,6 +17,9 @@
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-lg);
 }
+.toast > svg {
+  color: var(--brand);
+}
 .close {
   display: grid;
   place-items: center;
