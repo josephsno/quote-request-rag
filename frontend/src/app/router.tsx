@@ -20,8 +20,11 @@ export const routes: RouteObject[] = [
       { index: true, element: <Navigate to="/quotes/new" replace /> },
       { path: "quotes/new", element: <QuoteNewRoute /> },
       { path: "quotes/result", element: <QuoteResultRoute /> },
-      { path: "catalog", element: <CatalogListRoute /> },
-      { path: "catalog/new", element: <ProductNewRoute /> },
+      {
+        path: "catalog",
+        element: <CatalogListRoute />,
+        children: [{ path: "new", element: <ProductNewRoute /> }], // a modal over the list
+      },
       { path: "catalog/products/:productId", element: <ProductDetailRoute /> },
       { path: "catalog/products/:productId/edit", element: <ProductEditRoute /> },
       { path: "*", element: <NotFound /> },

@@ -156,7 +156,7 @@ describe("product detail", () => {
 describe("add product", () => {
   async function fillIn(values: Record<string, string>) {
     for (const [label, value] of Object.entries(values)) {
-      const input = screen.getByLabelText(label);
+      const input = within(screen.getByRole("dialog")).getByLabelText(label);
       await userEvent.clear(input);
       if (value) await userEvent.type(input, value);
     }
@@ -169,6 +169,38 @@ describe("add product", () => {
     Specs: "Force 20 t, working height 950 mm",
     Description: "Floor press for bearings, bushes and bending.",
   };
+
+  it("opens over the list, and closes back to the same page of it", async () => {
+    fakeCatalogApi(many(25));
+    const router = renderApp("/catalog?page=2");
+    await screen.findByRole("link", { name: "Product 11" });
+
+    await userEvent.click(screen.getByRole("link", { name: "+ Add product" }));
+    expect(router.state.location.pathname).toBe("/catalog/new");
+    expect(screen.getByRole("dialog", { name: "Add a product" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Product 11" })).toBeInTheDocument();
+    expect(screen.getByLabelText("SKU")).toHaveFocus();
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(router.state.location).toMatchObject({ pathname: "/catalog", search: "?page=2" });
+    expect(screen.getByRole("link", { name: "+ Add product" })).toHaveFocus();
+  });
+
+  it("isn't closed by accident once something is typed, only by its buttons", async () => {
+    fakeCatalogApi(many(2));
+    const router = renderApp("/catalog/new");
+    const dialog = await screen.findByRole("dialog");
+    await fillIn({ SKU: "PRS-20" });
+
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(dialog.parentElement!); // outside the bubble
+    await new Promise((resolve) => setTimeout(resolve, 300)); // longer than closing takes
+    expect(screen.getByLabelText("SKU")).toHaveValue("PRS-20");
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/catalog"));
+  });
 
   it("adds a product and opens it", async () => {
     const { requests } = fakeCatalogApi(many(2));

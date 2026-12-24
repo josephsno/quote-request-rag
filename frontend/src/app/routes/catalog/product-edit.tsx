@@ -81,7 +81,7 @@ export function ProductEditRoute() {
         initial={original}
         categories={categories.data?.map((c) => c.name) ?? []}
         submitLabel="Save changes"
-        cancelTo={detailUrl}
+        onCancel={detailUrl}
         productId={data.id}
         pending={update.isPending}
         error={update.error}

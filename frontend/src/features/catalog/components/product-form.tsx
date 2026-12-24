@@ -26,8 +26,10 @@ interface ProductFormProps {
   /** Existing categories, offered as suggestions. */
   categories: string[];
   submitLabel: string;
-  /** Where Cancel goes. */
-  cancelTo: string;
+  /** What Cancel does: a URL to go to, or a function to call. */
+  onCancel: string | (() => void);
+  /** Told whether anything differs from `initial`, each time a field changes. */
+  onDirtyChange?: (dirty: boolean) => void;
   /** The product being edited, so a taken SKU isn't reported as its own. */
   productId?: string;
   pending: boolean;
@@ -58,7 +60,8 @@ export function ProductForm({
   initial,
   categories,
   submitLabel,
-  cancelTo,
+  onCancel,
+  onDirtyChange,
   productId,
   pending,
   error,
@@ -91,8 +94,11 @@ export function ProductForm({
 
   const unchanged = PRODUCT_FIELDS.every((f) => trimmed[f] === initial[f]);
 
-  const set = (field: ProductField) => (event: { target: { value: string } }) =>
-    setValues((v) => ({ ...v, [field]: event.target.value }));
+  const set = (field: ProductField) => (event: { target: { value: string } }) => {
+    const next = { ...values, [field]: event.target.value };
+    setValues(next);
+    onDirtyChange?.(PRODUCT_FIELDS.some((f) => next[f] !== initial[f]));
+  };
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -216,9 +222,15 @@ export function ProductForm({
           <CardFoot className={styles.foot}>
             {footNote && <span className={styles.note}>{footNote}</span>}
             <div className={styles.footEnd}>
-              <ButtonLink to={cancelTo} variant="ghost">
-                Cancel
-              </ButtonLink>
+              {typeof onCancel === "string" ? (
+                <ButtonLink to={onCancel} variant="ghost">
+                  Cancel
+                </ButtonLink>
+              ) : (
+                <Button variant="ghost" onClick={onCancel}>
+                  Cancel
+                </Button>
+              )}
               <Button
                 type="submit"
                 variant="primary"

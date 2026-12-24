@@ -9,7 +9,8 @@ Someone who looks after the catalog browses products and adds, changes or remove
 ```mermaid
 flowchart LR
   C[Catalog<br/>filter by category or SKU] -->|open a row| D[Product]
-  C -->|+ Add product| F[Add product]
+  C -->|+ Add product| F[Add product<br/>a bubble over the list]
+  F -->|Cancel, ×, Escape| C
   F -->|Save| D
   D -->|Edit| E[Edit product]
   E -->|Save: saved toast| D
@@ -51,9 +52,11 @@ If rebuilding the search fails (for example OpenAI is down while making embeddin
 | 1 | Catalog (`/catalog?category=&sku=&page=`) | picks a category chip, types a SKU (sent 300 ms after typing stops), pages | `GET /api/v1/products?category=&sku=&limit=10&offset=` and `GET /api/v1/products/categories` for the chips | a table of 10 products, "Showing 11–20 of 36" and page links |
 | 2 | Product (`/catalog/products/:id`) | opens a row | `GET /api/v1/products/{id}` | specs, description, source page, created and updated dates |
 | 2b | Catalog or Product | presses a source, such as "catalog.pdf · page 4" | `GET /api/v1/products/catalog-pdf` (opened by the browser at `#page=4`) | the catalog page in a panel at the right; a new tab on a phone |
-| 3 | Add product (`/catalog/new`) | fills SKU, name, category (suggested from the categories), specs, description; Add product | `POST /api/v1/products` | the new product, with an "added" toast |
+| 3 | Add product (`/catalog/new`, a modal over the list) | fills SKU, name, category (suggested from the categories), specs, description; Add product | `POST /api/v1/products` | the new product, with an "added" toast |
 | 4 | Edit product (`/catalog/products/:id/edit`) | changes fields; Save changes (off until something changed) | `PATCH /api/v1/products/{id}` with only the changed fields | the product, with a "Changes saved." toast |
 | 5 | Product, or a row's Delete → confirm dialog | Delete, then Delete product (Escape or Cancel closes it) | `DELETE /api/v1/products/{id}` | the Catalog, with a "deleted" toast |
+
+The Add product modal pops in like a bubble (without the animation if the person's system asks for less motion) and has its own URL, so a link or a refresh opens it over the list. Closing it goes back to the same filters and page. Once something is typed, Escape and a click outside only make it wobble, so a half-filled form isn't lost by accident; Cancel and × still close it.
 
 After every change the app asks `GET /api/v1/health` again; if `search_up_to_date` is false, the catalog and product screens say the change is saved but quotes may not see it yet.
 
