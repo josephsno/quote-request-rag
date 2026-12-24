@@ -1,0 +1,32 @@
+.region {
+  position: fixed;
+  left: var(--s6);
+  bottom: var(--s6);
+  z-index: 30;
+  display: grid;
+  gap: var(--s2);
+  justify-items: start;
+}
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s3);
+  background: var(--text);
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+}
+.close {
+  border: 0;
+  background: transparent;
+  color: #c9d1dc;
+  font: inherit;
+  font-size: var(--text-lg);
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+.close:hover {
+  color: #fff;
+}

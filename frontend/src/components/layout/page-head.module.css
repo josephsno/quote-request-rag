@@ -1,0 +1,39 @@
+.head {
+  margin-bottom: var(--s6);
+}
+.breadcrumb {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin-bottom: var(--s2);
+}
+.spread {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  flex-wrap: wrap;
+}
+.titles {
+  display: grid;
+  gap: var(--s2);
+}
+.description {
+  color: var(--text-muted);
+}
+.actions {
+  display: flex;
+  gap: var(--s3);
+  flex-wrap: wrap;
+}
+
+@media (max-width: 760px) {
+  h1 {
+    font-size: var(--text-xl);
+  }
+  .actions {
+    width: 100%;
+  }
+  .actions > * {
+    flex: 1;
+  }
+}

@@ -5,7 +5,7 @@ One file per feature, describing what a person does and what the system does in 
 | Flow | Feature | Screens | API |
 | --- | --- | --- | --- |
 | [quote-a-request.md](quote-a-request.md) | Turn a customer's request into products | New quote → Results → Product | `POST /quotes/text`, `POST /quotes/file` |
-| [manage-catalog.md](manage-catalog.md) | Add, change, remove and browse products | Catalog → Product → Add / Edit | `GET/POST /products`, `GET/PATCH/DELETE /products/{id}` |
+| [manage-catalog.md](manage-catalog.md) | Add, change, remove and browse products | Catalog → Product → Add / Edit | `GET/POST /products`, `GET /products/categories`, `GET/PATCH/DELETE /products/{id}` |
 
 ## Writing one
 

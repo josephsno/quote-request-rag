@@ -61,6 +61,23 @@ def test_bad_page_params_are_refused(client, params):
     assert_error(client.get(f"{API}/products", params=params), 422, "invalid_request")
 
 
+def test_categories_are_listed_with_counts(client):
+    categories = client.get(f"{API}/products/categories").json()
+    names = [c["name"] for c in categories]
+    assert names == sorted(names, key=str.lower)
+    assert sum(c["products"] for c in categories) == 36
+    assert {"name": "Material handling", "products": 6} in categories
+
+
+def test_categories_follow_changes(client):
+    created = client.post(f"{API}/products", json=PRESS).json()
+    assert {"name": "Workshop", "products": 1} in client.get(f"{API}/products/categories").json()
+
+    client.delete(f"{API}/products/{created['id']}")
+    names = [c["name"] for c in client.get(f"{API}/products/categories").json()]
+    assert "Workshop" not in names  # deleted products don't count
+
+
 def test_get_product_by_id(client):
     product = by_sku(client, "HPT-2500")
     assert client.get(f"{API}/products/{product['id']}").json() == product
