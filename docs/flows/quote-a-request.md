@@ -57,7 +57,7 @@ An item is `matched` only when its best product is relevant (enough of the reque
 | --- | --- | --- | --- | --- |
 | 1 | New quote (`/quotes/new`) | pastes text, drops or browses for a `.txt`, `.pdf` or `.eml` up to 5 MB, or picks a sample | none | the text with a character count, or the file's name and size, and **Find products** |
 | 2 | Processing | waits | `POST /api/v1/quotes/text` or `POST /api/v1/quotes/file` | after 400 ms, a progress screen with four steps; a quicker answer skips it |
-| 3 | Results (`/quotes/result`) | reads the items, copies SKUs | none | who asked and by when, totals (items, matched, needs review, time and cost), then one card per item: quantity, status, top 3 matches with excerpt, "All sizes match" or the sizes it lacks, and source page. **Copy SKUs** copies one `qty x SKU` line per matched item. |
+| 3 | Results (`/quotes/result`) | reads the items, copies SKUs | none | who asked and by when, totals (items, matched, needs review, time taken), then one card per item: quantity, status, top 3 matches with excerpt, "All sizes match" or the sizes it lacks, and source page. **Copy SKUs** copies one `qty x SKU` line per matched item. |
 | 3b | Results, top | reads the summary, copies it | `POST /api/v1/quotes/summary` (server-sent events) | "Reading the results", then the summary typed out with a caret, **Stop** while writing, **Copy** when done. With a key it is written by the model ("Written by AI from the results below · check before sending"); offline, by fixed rules ("Written from the results without AI"). The cards below can be used meanwhile. |
 | 4 | Product (`/catalog/products/:id`) | opens a match to check it | `GET /api/v1/products/{product_id}` | the product's specs and where it came from |
 
@@ -85,7 +85,7 @@ The screen checks the text and the file before sending (empty, too long, wrong t
 | The summary can't start (OpenAI fails before the first word) | `ai_unavailable` (502) | the summary box: "The AI service failed. Please try again. The results below are complete.", with **Try again**; the cards are unaffected |
 | The summary breaks part way | `error` event with `ai_unavailable`, or the stream is cut (`network_error`) | the same, keeping what was written |
 | The person presses **Stop** | none | "Stopped.", keeping what was written, with **Write it again** |
-| Matching ran offline | 200 with `mode: "offline"` | an info banner: keywords only, so other wording can be missed; cost $0 |
+| Matching ran offline | 200 with `mode: "offline"` | an info banner: keywords only, so other wording can be missed |
 | A match has `source.page: null` | 200 | "Added in the app, not in the catalog PDF" instead of a page number |
 | The matched product was deleted since | `not_found` (404) on step 4 | the product's not-found screen, with **Back to the catalog**; the browser's back button returns to the results, which are still in memory |
 

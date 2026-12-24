@@ -7,7 +7,6 @@ import {
   checkFile,
   checkText,
   formatBytes,
-  formatCost,
   orderItems,
   reviewReason,
   skuLines,
@@ -106,18 +105,5 @@ describe("results", () => {
       item("c", "matched", [match("HLM-WHT")], null),
     ]);
     expect(skuLines(quote)).toBe("2 x HPT-2500S\n1 x HLM-WHT");
-  });
-
-  it("shows the cost, or why there is none", () => {
-    expect(formatCost(response([]))).toBe("$0");
-    expect(
-      formatCost({ ...response([]), usage: { ...response([]).usage, estimated_cost_usd: 0 } }),
-    ).toBe("$0");
-    const paid = response([]);
-    paid.mode = "openai";
-    paid.usage.estimated_cost_usd = 0.00042;
-    expect(formatCost(paid)).toBe("$0.0004");
-    paid.usage.estimated_cost_usd = null;
-    expect(formatCost(paid)).toBe("cost unknown");
   });
 });

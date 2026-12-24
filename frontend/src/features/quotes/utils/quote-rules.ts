@@ -95,11 +95,3 @@ export function skuLines(response: QuoteResponse): string {
 export function formatLatency(ms: number): string {
   return ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`;
 }
-
-/** "$0.0004", or how the cost is unknown. */
-export function formatCost(response: QuoteResponse): string {
-  const cost = response.usage.estimated_cost_usd;
-  if (cost === 0) return "$0";
-  if (cost !== null) return `$${cost < 0.01 ? cost.toFixed(4) : cost.toFixed(2)}`;
-  return response.mode === "offline" ? "$0" : "cost unknown";
-}
