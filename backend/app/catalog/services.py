@@ -15,7 +15,7 @@ from ..core.database import Database
 from ..core.exceptions import AppError, Conflict, NotFound
 from .loader import load_catalog
 from .models import ProductRecord
-from .schemas import Product, ProductCreate, ProductUpdate
+from .schemas import CategoryCount, Product, ProductCreate, ProductUpdate
 from .search import Embedder, ProductSearch
 
 log = logging.getLogger(__name__)
@@ -65,6 +65,16 @@ class CatalogService:
             total = session.scalar(select(func.count()).select_from(query.subquery()))
             records = session.scalars(query.order_by(ProductRecord.id).limit(limit).offset(offset))
             return [Product.model_validate(r) for r in records], total
+
+    def list_categories(self) -> list[CategoryCount]:
+        """Every category that has a live product, A to Z, with how many products it has."""
+        query = (
+            select(ProductRecord.category, func.count())
+            .group_by(ProductRecord.category)
+            .order_by(func.lower(ProductRecord.category))
+        )
+        with self.database.session() as session:
+            return [CategoryCount(name=name, products=count) for name, count in session.execute(query)]
 
     def get_product(self, product_id: uuid.UUID) -> Product:
         with self.database.session() as session:

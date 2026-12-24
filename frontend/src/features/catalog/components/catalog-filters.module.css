@@ -1,0 +1,13 @@
+.filters {
+  display: grid;
+  gap: var(--s3);
+}
+.sku {
+  max-width: 280px;
+}
+
+@media (max-width: 760px) {
+  .sku {
+    max-width: none;
+  }
+}

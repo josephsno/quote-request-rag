@@ -1,6 +1,7 @@
 """/api/v1/products: list, read, add, change and remove products.
 
     GET    /api/v1/products?category=&sku=&limit=&offset=
+    GET    /api/v1/products/categories
     POST   /api/v1/products
     GET    /api/v1/products/{product_id}
     PATCH  /api/v1/products/{product_id}
@@ -18,7 +19,7 @@ from fastapi import APIRouter, Path, Query, Response, status
 from ..core.handlers import responses
 from ..core.pagination import Page, Paging, page_of
 from .deps import Catalog
-from .schemas import Product, ProductCreate, ProductUpdate
+from .schemas import CategoryCount, Product, ProductCreate, ProductUpdate
 
 router = APIRouter(prefix="/products", tags=["products"])
 
@@ -34,6 +35,13 @@ def list_products(
 ) -> Page[Product]:
     items, total = catalog.list_products(category=category, sku=sku, limit=page.limit, offset=page.offset)
     return page_of(items, total, page)
+
+
+# Declared before /{product_id}, so "categories" is never read as an id.
+@router.get("/categories", response_model=list[CategoryCount])
+def list_categories(catalog: Catalog) -> list[CategoryCount]:
+    """Every category that has a product, A to Z. Not paged: a catalog has few categories."""
+    return catalog.list_categories()
 
 
 @router.post("", response_model=Product, status_code=status.HTTP_201_CREATED, responses=responses(409, 422))

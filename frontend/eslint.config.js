@@ -9,7 +9,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
-const SHARED = ["components", "config", "lib", "styles", "types", "testing"];
+const SHARED = ["components", "config", "hooks", "lib", "styles", "testing", "types", "utils"];
 // Read from disk, so a new feature folder gets its rules without editing this file.
 const FEATURES = readdirSync(new URL("./src/features", import.meta.url), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())

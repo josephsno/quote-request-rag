@@ -1,0 +1,38 @@
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  flex-wrap: wrap;
+}
+.summary {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.pages {
+  display: flex;
+  gap: var(--s1);
+}
+.pages a,
+.pages span {
+  min-width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  padding: 0 6px;
+}
+.pages a:hover {
+  background: var(--surface-sunken);
+  text-decoration: none;
+}
+.pages [aria-current="page"] {
+  background: var(--accent);
+  color: #fff;
+}
+.disabled {
+  opacity: 0.4;
+}

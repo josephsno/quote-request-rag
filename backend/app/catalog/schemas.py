@@ -66,6 +66,13 @@ class ProductUpdate(BaseModel):
     description: LongText | None = None
 
 
+class CategoryCount(BaseModel):
+    """One category and how many live products are in it."""
+
+    name: str
+    products: int
+
+
 class Source(BaseModel):
     """Where a match came from, so a person can check it.
 

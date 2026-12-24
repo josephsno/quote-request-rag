@@ -1,0 +1,31 @@
+/* Layout shared by the catalog screens. */
+.stack {
+  display: grid;
+  gap: var(--s4);
+}
+.emptyActions {
+  display: flex;
+  gap: var(--s3);
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: var(--s2);
+}
+.titleRow {
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.sku {
+  font-family: var(--mono);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-sunken);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.loading {
+  display: grid;
+  gap: var(--s3);
+}

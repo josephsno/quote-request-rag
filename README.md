@@ -48,6 +48,7 @@ It works without an API key in **offline mode**: rule-based extraction and keywo
 | `POST /api/v1/quotes/text` | match a request sent as JSON: `{"text": "..."}` |
 | `POST /api/v1/quotes/file` | match an uploaded `.txt`, `.pdf` or `.eml` (5 MB at most) |
 | `GET /api/v1/products?category=&sku=&limit=&offset=` | browse the catalog, one page at a time; `?sku=` finds one product by SKU |
+| `GET /api/v1/products/categories` | every category that has a product, A to Z, with how many products each has |
 | `POST /api/v1/products` | add a product |
 | `GET /api/v1/products/{id}` | one product |
 | `PATCH /api/v1/products/{id}` | change some of a product's fields, the SKU included |

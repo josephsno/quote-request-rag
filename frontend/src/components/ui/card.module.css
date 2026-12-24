@@ -1,0 +1,19 @@
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.body {
+  padding: var(--s5);
+}
+.head {
+  padding: var(--s4) var(--s5);
+  border-bottom: 1px solid var(--border);
+}
+.foot {
+  padding: var(--s3) var(--s5);
+  border-top: 1px solid var(--border);
+  background: #fafbfc;
+  border-radius: 0 0 var(--radius) var(--radius);
+}

@@ -1,0 +1,34 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(21, 26, 33, 0.45);
+  display: grid;
+  place-items: center;
+  padding: var(--s6);
+}
+.dialog {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 440px;
+}
+.body {
+  padding: var(--s6);
+  display: grid;
+  gap: var(--s2);
+}
+.body h2 {
+  font-size: var(--text-lg);
+}
+.body p {
+  color: var(--text-muted);
+}
+.foot {
+  padding: var(--s4) var(--s6);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+  border-top: 1px solid var(--border);
+}
