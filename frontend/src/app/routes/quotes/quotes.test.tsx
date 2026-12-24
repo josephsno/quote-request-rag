@@ -1,10 +1,10 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { renderApp } from "@/app/render-app";
 import { makeProduct } from "@/app/routes/catalog/fake-catalog-api";
-import { resetQuoteSession } from "@/features/quotes/stores/quote-session";
+import { reloadQuoteSession, resetQuoteSession } from "@/features/quotes/stores/quote-session";
 import { SAMPLES } from "@/features/quotes/utils/samples";
 import type { ItemResult, Match, QuoteResponse } from "@/features/quotes/types";
 import {
@@ -459,6 +459,56 @@ describe("results", () => {
     ).toBeInTheDocument();
     await userEvent.click(screen.getByRole("link", { name: "Edit the request" }));
     expect(await screen.findByLabelText("Customer request")).toHaveValue("the request");
+  });
+
+  /** What a browser refresh does: the screen and memory go, only the tab's storage stays. */
+  function refresh(path: string) {
+    cleanup();
+    reloadQuoteSession();
+    return renderApp(path);
+  }
+
+  it("keeps the results, the choices and the summary after a refresh", async () => {
+    await showResults();
+    await screen.findByText(SUMMARY);
+    await userEvent.click(
+      screen.getByRole("button", { name: "We don't sell ergonomic office chairs" }),
+    );
+
+    const router = refresh("/quotes/result");
+
+    expect(
+      await screen.findByRole("article", { name: "ergonomic office chairs: not sold" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(SUMMARY)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/quotes/result");
+    expect(summaryCalls).toHaveLength(1); // kept, not written (and paid for) again
+  });
+
+  it("keeps a half-written request after a refresh", async () => {
+    fakeQuoteApi();
+    renderApp("/quotes/new");
+    await userEvent.type(await screen.findByLabelText("Customer request"), "2 x pallet truck");
+
+    refresh("/quotes/new");
+
+    expect(await screen.findByLabelText("Customer request")).toHaveValue("2 x pallet truck");
+  });
+
+  it("starts empty when what the tab kept can't be read", async () => {
+    fakeQuoteApi();
+    sessionStorage.setItem("quote-session:1", "{not json");
+
+    const router = refresh("/quotes/result");
+
+    expect(await screen.findByLabelText("Customer request")).toHaveValue("");
+    expect(router.state.location.pathname).toBe("/quotes/new");
+  });
+
+  it("forgets the customer's request after New quote", async () => {
+    await showResults();
+    await userEvent.click(screen.getByRole("button", { name: "New quote" }));
+    expect(sessionStorage).toHaveLength(0);
   });
 
   it("starts over with New quote", async () => {
