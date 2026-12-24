@@ -20,6 +20,7 @@ Like a Figma file's pages:
 | `preview.html` | any screen at desktop and mobile size side by side |
 | `assets/design.css` | the tokens and component styles every page uses |
 | `assets/logo.svg` | the logo; the app has the same file in `frontend/public/logo.svg` |
+| `assets/fonts/` | the heading font, Bricolage Grotesque, with its licence; the app gets it from npm |
 | `assets/design.js` | design-only behaviour: the icons, clickable tabs and chips, and embed mode for previews |
 
 Each screen page has three parts:

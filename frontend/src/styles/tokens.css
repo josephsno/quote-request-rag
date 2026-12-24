@@ -18,6 +18,11 @@
   --accent-soft: #e9eefc;
   --accent-text: #ffffff;
 
+  /* The logo's green, for decoration: too light for text or for a line that carries meaning.
+     A confident match is --matched, not this. Text on either tint uses --text. */
+  --brand: #7ee2b0;
+  --brand-soft: #d9f6e7;
+
   /* Status: always paired with an icon or word, never colour alone */
   --matched: #17734a;
   --matched-soft: #e5f3ec;
@@ -29,7 +34,8 @@
   --info: #2b5a8a;
   --info-soft: #e8f0f8;
 
-  /* Type: system fonts, so pages load offline and look native */
+  /* Type: one brand font for h1, h2 and the name; system fonts for the rest, which look native */
+  --font-heading: "Bricolage Grotesque Variable", var(--font);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
   --text-xs: 12px;
