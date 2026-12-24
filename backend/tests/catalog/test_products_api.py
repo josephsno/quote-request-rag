@@ -1,4 +1,4 @@
-"""Checks /api/v1/products: paging, filtering, and adding, changing and removing products."""
+"""Checks /api/v1/products: paging, filtering, and adding, changing and removing products by id."""
 import uuid
 
 import pytest
@@ -12,20 +12,20 @@ PRESS = {
     "specs": "Force 20 t, working height 950 mm",
     "description": "Floor press for bearings, bushes and bending.",
 }
+UNKNOWN_ID = "01a2a556-0000-7000-8000-000000000000"
 
 
 def quote(client, text: str) -> dict:
     return client.post(f"{API}/quotes/text", json={"text": text}).json()["items"][0]
 
 
+def by_sku(client, sku: str) -> dict:
+    """Find a product the way a client would: filter the list by SKU."""
+    [product] = client.get(f"{API}/products", params={"sku": sku}).json()["items"]
+    return product
+
+
 # Reading
-
-
-def test_new_products_come_last(client):
-    client.post(f"{API}/products", json=PRESS)
-    client.post(f"{API}/products", json={**PRESS, "sku": "PRS-30"})
-    last = client.get(f"{API}/products", params={"offset": 36}).json()["items"]
-    assert [p["sku"] for p in last] == ["PRS-20", "PRS-30"]
 
 
 def test_products_are_paged(client):
@@ -37,10 +37,23 @@ def test_products_are_paged(client):
     assert first["items"][0]["page"] == 1  # imported from the catalog PDF
 
 
+def test_new_products_come_last(client):
+    client.post(f"{API}/products", json=PRESS)
+    client.post(f"{API}/products", json={**PRESS, "sku": "PRS-30"})
+    last = client.get(f"{API}/products", params={"offset": 36}).json()["items"]
+    assert [p["sku"] for p in last] == ["PRS-20", "PRS-30"]
+
+
 def test_products_filter_by_category(client):
     body = client.get(f"{API}/products", params={"category": "material HANDLING", "limit": 2}).json()
     assert body["total"] == 6 and len(body["items"]) == 2  # total counts the filter, not the page
     assert all(p["category"] == "Material handling" for p in body["items"])
+
+
+def test_products_filter_by_sku_in_any_case(client):
+    body = client.get(f"{API}/products", params={"sku": "hpt-2500"}).json()
+    assert body["total"] == 1 and body["items"][0]["sku"] == "HPT-2500"
+    assert client.get(f"{API}/products", params={"sku": "NOPE-1"}).json()["total"] == 0
 
 
 @pytest.mark.parametrize("params", [{"limit": 0}, {"limit": 101}, {"offset": -1}])
@@ -48,9 +61,16 @@ def test_bad_page_params_are_refused(client, params):
     assert_error(client.get(f"{API}/products", params=params), 422, "invalid_request")
 
 
-def test_get_product(client):
-    assert client.get(f"{API}/products/hpt-2500").json()["sku"] == "HPT-2500"
-    assert_error(client.get(f"{API}/products/NOPE-1"), 404, "not_found")
+def test_get_product_by_id(client):
+    product = by_sku(client, "HPT-2500")
+    assert client.get(f"{API}/products/{product['id']}").json() == product
+
+
+def test_get_unknown_or_malformed_id(client):
+    assert_error(client.get(f"{API}/products/{UNKNOWN_ID}"), 404, "not_found")
+    response = client.get(f"{API}/products/HPT-2500")  # a SKU is not an id
+    assert_error(response, 422, "invalid_request")
+    assert response.json()["error"]["details"][0]["field"] == "path.product_id"
 
 
 # Adding
@@ -63,14 +83,15 @@ def test_added_product_is_listed_and_found_by_quotes(client):
     assert {k: created[k] for k in PRESS} == PRESS and created["page"] is None
     assert uuid.UUID(created["id"]).version == 7
     assert created["created_at"] == created["updated_at"] and created["created_at"].endswith("Z")
-    assert client.get(f"{API}/products/PRS-20").json() == created  # the same when read back
+    assert client.get(f"{API}/products/{created['id']}").json() == created  # the same when read back
     assert client.get(f"{API}/products").json()["total"] == 37
 
     item = quote(client, "1 x hydraulic workshop press 20 t")
     assert item["status"] == "matched"
-    assert item["matches"][0]["sku"] == "PRS-20"
+    match = item["matches"][0]
+    assert match["sku"] == "PRS-20" and match["product_id"] == created["id"]  # links back to the product
     # Not from the PDF, so there is no page to point to
-    assert item["matches"][0]["source"] == {"document": None, "page": None, "excerpt": PRESS["specs"]}
+    assert match["source"] == {"document": None, "page": None, "excerpt": PRESS["specs"]}
 
 
 def test_sku_must_be_unique_in_any_case(client):
@@ -88,8 +109,9 @@ def test_bad_products_are_refused(client, change):
 
 
 def test_patch_changes_only_the_fields_sent(client):
-    before = client.get(f"{API}/products/hpt-2500").json()
-    response = client.patch(f"{API}/products/hpt-2500", json={"specs": "Capacity 2500 kg, fork length 1220 mm"})
+    before = by_sku(client, "HPT-2500")
+    url = f"{API}/products/{before['id']}"
+    response = client.patch(url, json={"specs": "Capacity 2500 kg, fork length 1220 mm"})
     assert response.status_code == 200
     product = response.json()
     assert product["specs"] == "Capacity 2500 kg, fork length 1220 mm"
@@ -101,38 +123,56 @@ def test_patch_changes_only_the_fields_sent(client):
     assert quote(client, "1 x hand pallet truck 2500 kg 1220 mm")["matches"][0]["sku"] == "HPT-2500"
 
 
-def test_patch_cannot_change_the_sku(client):
-    response = client.patch(f"{API}/products/HPT-2500", json={"sku": "NEW-1"})
+def test_patch_can_change_the_sku(client):
+    product = by_sku(client, "HPT-2500")
+    changed = client.patch(f"{API}/products/{product['id']}", json={"sku": "HPT-2500-V2"}).json()
+    assert changed["sku"] == "HPT-2500-V2" and changed["id"] == product["id"]  # same product, same id
+    assert client.get(f"{API}/products", params={"sku": "HPT-2500"}).json()["total"] == 0
+
+
+def test_patch_to_a_taken_sku_is_refused(client):
+    product = by_sku(client, "HPT-2500")
+    assert_error(client.patch(f"{API}/products/{product['id']}", json={"sku": "hpt-2000"}), 409, "sku_taken")
+    # Its own SKU in another case is fine
+    assert client.patch(f"{API}/products/{product['id']}", json={"sku": "hpt-2500"}).status_code == 200
+
+
+def test_patch_refuses_unknown_fields(client):
+    product = by_sku(client, "HPT-2500")
+    response = client.patch(f"{API}/products/{product['id']}", json={"colour": "red"})
     assert_error(response, 422, "invalid_request")
-    assert response.json()["error"]["details"][0]["field"] == "body.sku"
-    assert client.get(f"{API}/products/HPT-2500").status_code == 200
+    assert response.json()["error"]["details"][0]["field"] == "body.colour"
 
 
 def test_patch_unknown_product(client):
-    assert_error(client.patch(f"{API}/products/NOPE-1", json={"name": "X"}), 404, "not_found")
+    assert_error(client.patch(f"{API}/products/{UNKNOWN_ID}", json={"name": "X"}), 404, "not_found")
 
 
 # Removing
 
 
 def test_deleted_product_is_gone_from_list_and_quotes(client):
-    assert client.delete(f"{API}/products/CMP-100").status_code == 204
-    assert_error(client.get(f"{API}/products/CMP-100"), 404, "not_found")
+    product = by_sku(client, "CMP-100")
+    assert client.delete(f"{API}/products/{product['id']}").status_code == 204
+    assert_error(client.get(f"{API}/products/{product['id']}"), 404, "not_found")
     assert client.get(f"{API}/products").json()["total"] == 35
     assert all(m["sku"] != "CMP-100" for m in quote(client, "1 x air compressor 100 l 230 V")["matches"])
 
 
 def test_delete_unknown_product(client):
-    assert_error(client.delete(f"{API}/products/NOPE-1"), 404, "not_found")
+    assert_error(client.delete(f"{API}/products/{UNKNOWN_ID}"), 404, "not_found")
 
 
 def test_deleting_twice_is_not_found(client):
-    assert client.delete(f"{API}/products/CMP-100").status_code == 204
-    assert_error(client.delete(f"{API}/products/CMP-100"), 404, "not_found")
+    product = by_sku(client, "CMP-100")
+    assert client.delete(f"{API}/products/{product['id']}").status_code == 204
+    assert_error(client.delete(f"{API}/products/{product['id']}"), 404, "not_found")
 
 
 def test_a_deleted_sku_can_be_added_again(client):
-    client.delete(f"{API}/products/CMP-100")
+    old = by_sku(client, "CMP-100")
+    client.delete(f"{API}/products/{old['id']}")
     response = client.post(f"{API}/products", json={**PRESS, "sku": "CMP-100"})
     assert response.status_code == 201
-    assert client.get(f"{API}/products/cmp-100").json()["name"] == PRESS["name"]
+    new = by_sku(client, "cmp-100")
+    assert new["name"] == PRESS["name"] and new["id"] != old["id"]  # a new product, not the old one back

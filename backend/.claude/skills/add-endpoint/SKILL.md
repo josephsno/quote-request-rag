@@ -9,7 +9,7 @@ Read `../docs/CONVENTIONS.md` first. This is the checklist for applying it.
 
 ## 1. Design the URL
 
-- Under `/api/v1`, a plural noun: `/products`, `/products/{sku}`. No verbs, no trailing slash, lowercase with hyphens.
+- Under `/api/v1`, a plural noun: `/products`, `/products/{product_id}`. One item is always found by its UUID `id`; business keys such as a SKU are list filters (`?sku=`). No verbs, no trailing slash, lowercase with hyphens.
 - Filters and paging are `snake_case` query parameters.
 - Write the line you would put in the README (`GET /api/v1/products?category=Lifting`) before coding.
 
@@ -33,10 +33,10 @@ def list_things(pipeline: Pipeline, page: Paging, kind: str | None = None) -> Pa
     return paginate(things, page)
 
 
-@router.get("/{key}", response_model=Thing, responses=responses(404))
-def get_thing(key: str, pipeline: Pipeline) -> Thing:
+@router.get("/{thing_id}", response_model=Thing, responses=responses(404, 422))
+def get_thing(thing_id: uuid.UUID, pipeline: Pipeline) -> Thing:
     ...
-    raise NotFound(f"No thing has the key {key}.")
+    raise NotFound(f"No thing has the id {thing_id}.")
 ```
 
 - Plain `def`, not `async def`.

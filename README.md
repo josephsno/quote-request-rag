@@ -37,11 +37,11 @@ It works without an API key in **offline mode**: rule-based extraction and keywo
 | --- | --- |
 | `POST /api/v1/quotes/text` | match a request sent as JSON: `{"text": "..."}` |
 | `POST /api/v1/quotes/file` | match an uploaded `.txt`, `.pdf` or `.eml` (5 MB at most) |
-| `GET /api/v1/products?category=&limit=&offset=` | browse the catalog, one page at a time |
+| `GET /api/v1/products?category=&sku=&limit=&offset=` | browse the catalog, one page at a time; `?sku=` finds one product by SKU |
 | `POST /api/v1/products` | add a product |
-| `GET /api/v1/products/{sku}` | one product |
-| `PATCH /api/v1/products/{sku}` | change some of a product's fields (not its SKU) |
-| `DELETE /api/v1/products/{sku}` | remove a product (soft delete: the row is kept and hidden, and its SKU can be used again) |
+| `GET /api/v1/products/{id}` | one product |
+| `PATCH /api/v1/products/{id}` | change some of a product's fields, the SKU included |
+| `DELETE /api/v1/products/{id}` | remove a product (soft delete: the row is kept and hidden, and its SKU can be used again) |
 | `GET /api/v1/health` | status, mode, product count, and whether search is up to date |
 
 Every product also has an `id` (a UUIDv7, so ids sort by creation time), `created_at` and `updated_at`, all in UTC.

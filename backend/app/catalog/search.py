@@ -145,6 +145,7 @@ class ProductSearch:
     def _match(self, position: int, score: float, missing: list[str]) -> Match:
         product = self.products[position]
         return Match(
+            product_id=getattr(product, "id", None),
             sku=product.sku,
             name=product.name,
             score=round(score, 5),

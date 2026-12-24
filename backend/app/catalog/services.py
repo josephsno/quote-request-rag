@@ -5,6 +5,7 @@ and the quote pipeline use this class; nothing else touches the products table.
 """
 import logging
 import threading
+import uuid
 from pathlib import Path
 
 from sqlalchemy import func, select
@@ -51,9 +52,13 @@ class CatalogService:
 
     # Reading
 
-    def list_products(self, *, category: str | None, limit: int, offset: int) -> tuple[list[Product], int]:
+    def list_products(
+        self, *, category: str | None = None, sku: str | None = None, limit: int = 20, offset: int = 0
+    ) -> tuple[list[Product], int]:
         """One page of products in the order they were added (ids are UUIDv7), and how many match in all."""
         query = select(ProductRecord)
+        if sku:
+            query = query.where(func.lower(ProductRecord.sku) == sku.lower())
         if category:
             query = query.where(func.lower(ProductRecord.category) == category.lower())
         with self.database.session() as session:
@@ -61,9 +66,9 @@ class CatalogService:
             records = session.scalars(query.order_by(ProductRecord.id).limit(limit).offset(offset))
             return [Product.model_validate(r) for r in records], total
 
-    def get_product(self, sku: str) -> Product:
+    def get_product(self, product_id: uuid.UUID) -> Product:
         with self.database.session() as session:
-            return Product.model_validate(self._find(session, sku))
+            return Product.model_validate(self._find(session, product_id))
 
     # Changing. Each one commits, then rebuilds search. Queries never see soft-deleted rows.
 
@@ -78,9 +83,11 @@ class CatalogService:
         self._refresh()
         return product
 
-    def update_product(self, sku: str, data: ProductUpdate) -> Product:
+    def update_product(self, product_id: uuid.UUID, data: ProductUpdate) -> Product:
         with self.database.session() as session:
-            record = self._find(session, sku)
+            record = self._find(session, product_id)
+            if data.sku is not None and data.sku.lower() != record.sku.lower() and self._lookup(session, data.sku):
+                raise SkuTaken(f"A product with the SKU {data.sku} already exists.")
             for field, value in data.model_dump(exclude_unset=True).items():
                 setattr(record, field, value)
             session.flush()  # writes the change, which sets updated_at; read the record after that
@@ -88,23 +95,26 @@ class CatalogService:
         self._refresh()
         return product
 
-    def delete_product(self, sku: str) -> None:
+    def delete_product(self, product_id: uuid.UUID) -> None:
         """Soft delete: the row stays, with deleted_at set, and drops out of every query and search."""
         with self.database.session() as session:
-            self._find(session, sku).soft_delete()
+            self._find(session, product_id).soft_delete()
         self._refresh()
 
     # Inside
 
     @staticmethod
     def _lookup(session: Session, sku: str) -> ProductRecord | None:
-        # SKUs are matched without regard to case, as people type them both ways.
+        """The live product with this SKU, matched without regard to case, as people type them both ways."""
         return session.scalar(select(ProductRecord).where(func.lower(ProductRecord.sku) == sku.lower()))
 
-    def _find(self, session: Session, sku: str) -> ProductRecord:
-        record = self._lookup(session, sku)
+    @staticmethod
+    def _find(session: Session, product_id: uuid.UUID) -> ProductRecord:
+        # A select, not session.get(): get() can return a row from the session's memory
+        # without running a query, which would skip the filter that hides deleted rows.
+        record = session.scalar(select(ProductRecord).where(ProductRecord.id == product_id))
         if record is None:
-            raise NotFound(f"No product has the SKU {sku}.")
+            raise NotFound(f"No product has the id {product_id}.")
         return record
 
     def _build_search(self) -> ProductSearch:
