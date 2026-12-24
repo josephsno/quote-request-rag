@@ -58,6 +58,41 @@ describe("catalog list", () => {
     expect(screen.getByRole("link", { name: "Product 2" })).toBeInTheDocument();
   });
 
+  it("shows a product at a glance while its name is hovered or focused", async () => {
+    const { requests } = fakeCatalogApi(many(3));
+    renderApp("/catalog");
+    const link = await screen.findByRole("link", { name: "Product 2" });
+    const sent = requests.length;
+
+    await userEvent.hover(link);
+    const card = await screen.findByRole("tooltip");
+    expect(card).toHaveTextContent("Made-up product number 2.");
+    expect(card).toHaveTextContent("Catalog page 2");
+    await userEvent.hover(card); // the mouse can move onto it
+    await new Promise((resolve) => setTimeout(resolve, 200)); // longer than hiding takes
+    expect(card).toBeInTheDocument();
+    await userEvent.unhover(card);
+    await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeInTheDocument());
+
+    link.focus();
+    expect(await screen.findByRole("tooltip")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    expect(requests).toHaveLength(sent); // the list already has it all
+  });
+
+  it("doesn't show a card when the mouse only passes over", async () => {
+    fakeCatalogApi(many(3));
+    renderApp("/catalog");
+    const link = await screen.findByRole("link", { name: "Product 2" });
+
+    await userEvent.hover(link);
+    await userEvent.unhover(link);
+    await new Promise((resolve) => setTimeout(resolve, 350)); // longer than showing takes
+
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  });
+
   it("says when nothing matches, and clears the search", async () => {
     fakeCatalogApi(many(3));
     renderApp("/catalog?q=NOPE-1");

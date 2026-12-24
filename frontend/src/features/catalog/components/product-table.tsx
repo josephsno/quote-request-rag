@@ -2,7 +2,9 @@ import { Link } from "react-router";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { HoverCard } from "@/components/ui/hover-card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ProductPeek } from "@/features/catalog/components/product-peek";
 import { ProductSource } from "@/features/catalog/components/product-source";
 import type { Product } from "@/features/catalog/types";
 import { formatDate } from "@/utils/format-date";
@@ -18,7 +20,10 @@ interface ProductTableProps {
   onDelete: (product: Product) => void;
 }
 
-/** The catalog's products, one per row; on a phone, one card per product. */
+/**
+ * The catalog's products, one per row; on a phone, one card per product. Hovering a name shows
+ * the product at a glance.
+ */
 export function ProductTable({ products, loadingRows = 5, onEdit, onDelete }: ProductTableProps) {
   return (
     <div className={styles.wrap}>
@@ -43,8 +48,10 @@ export function ProductTable({ products, loadingRows = 5, onEdit, onDelete }: Pr
                     <span className={styles.sku}>{product.sku}</span>
                   </td>
                   <td className={styles.name} data-label="Name">
-                    <Link to={`/catalog/products/${product.id}`}>{product.name}</Link>
-                    <div className={`${styles.specs} ${styles.hideMobile}`}>{product.specs}</div>
+                    <HoverCard content={<ProductPeek product={product} />}>
+                      <Link to={`/catalog/products/${product.id}`}>{product.name}</Link>
+                      <div className={`${styles.specs} ${styles.hideMobile}`}>{product.specs}</div>
+                    </HoverCard>
                   </td>
                   <td data-label="Category">
                     <Badge>{product.category}</Badge>
