@@ -1,5 +1,8 @@
 import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
 
+import { Icon } from "@/components/ui/icon";
+import type { IconName } from "@/components/ui/icon-shapes";
+
 import styles from "./field.module.css";
 
 interface FieldProps {
@@ -38,8 +41,8 @@ export function Field({ label, htmlFor, hint, error, className, children }: Fiel
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   invalid?: boolean;
   mono?: boolean;
-  /** A symbol shown inside the input, on the left. */
-  icon?: string;
+  /** Shown inside the input, on the left. */
+  icon?: IconName;
 }
 
 export function Input({ invalid, mono, icon, className, ...props }: InputProps) {
@@ -57,7 +60,7 @@ export function Input({ invalid, mono, icon, className, ...props }: InputProps) 
   return (
     <div className={styles.withIcon}>
       <span className={styles.icon} aria-hidden="true">
-        {icon}
+        <Icon name={icon} />
       </span>
       {input}
     </div>

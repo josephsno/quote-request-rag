@@ -122,7 +122,7 @@ export function QuoteResultRoute() {
           {unreadAlert}
           <Card>
             <EmptyState
-              icon="?"
+              icon="question"
               title="We couldn't find any products in this request"
               action={<ButtonLink to="/quotes/new">Edit the request</ButtonLink>}
             >

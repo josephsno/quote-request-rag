@@ -20,7 +20,7 @@ Like a Figma file's pages:
 | `preview.html` | any screen at desktop and mobile size side by side |
 | `assets/design.css` | the tokens and component styles every page uses |
 | `assets/logo.svg` | the logo; the app has the same file in `frontend/public/logo.svg` |
-| `assets/design.js` | design-only behaviour: clickable tabs and chips, and embed mode for previews |
+| `assets/design.js` | design-only behaviour: the icons, clickable tabs and chips, and embed mode for previews |
 
 Each screen page has three parts:
 
@@ -33,6 +33,7 @@ The dark bar at the top, the state labels and the notes are design-only; they ar
 ## Rules
 
 - **Change a token in `assets/design.css`, never a colour or size on a page.** Every screen then stays consistent.
+- **Icons come from one set.** Write `<i data-icon="search"></i>`, never an emoji or a symbol: those look different on each computer. The shapes are in `assets/design.js`, the same as the app's `src/components/ui/icon-shapes.ts`.
 - **Use real data.** Product names, SKUs, specs and pages come from `backend/data/catalog.pdf`; error codes and messages come from the API. A mockup with invented data hides real problems, such as long names.
 - **Every screen shows its states**, not only the happy path.
 - **Text colours pass WCAG AA (4.5:1)** on every background. Check a new colour before using it.

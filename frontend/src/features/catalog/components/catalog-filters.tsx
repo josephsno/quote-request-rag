@@ -53,7 +53,7 @@ export function CatalogFilters({
           id="filter-search"
           type="search"
           maxLength={100}
-          icon="⌕"
+          icon="search"
           placeholder="Name, SKU or size"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}

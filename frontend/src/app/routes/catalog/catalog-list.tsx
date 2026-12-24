@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Card, CardFoot, CardHead } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Icon } from "@/components/ui/icon";
 import { Pagination } from "@/components/ui/pagination";
 import { useDeleteProduct } from "@/features/catalog/api/delete-product";
 import { useCategories } from "@/features/catalog/api/get-categories";
@@ -140,7 +141,7 @@ export function CatalogListRoute() {
         }
         actions={
           <Button variant="primary" onClick={openAdd}>
-            + Add product
+            <Icon name="plus" /> Add product
           </Button>
         }
       />
@@ -191,7 +192,7 @@ function NoProducts({ search, category, page, hrefFor, onAdd, onClear }: NoProdu
   if (search) {
     return (
       <EmptyState
-        icon="⌕"
+        icon="search"
         title={`Nothing matches “${search}”${category ? ` in ${category}` : ""}`}
         action={
           <div className={styles.emptyActions}>
@@ -209,7 +210,7 @@ function NoProducts({ search, category, page, hrefFor, onAdd, onClear }: NoProdu
   if (page > 1) {
     return (
       <EmptyState
-        icon="…"
+        icon="missing"
         title={`There is no page ${page}`}
         action={<ButtonLink to={hrefFor(1)}>Go to page 1</ButtonLink>}
       >
@@ -220,7 +221,7 @@ function NoProducts({ search, category, page, hrefFor, onAdd, onClear }: NoProdu
   if (category) {
     return (
       <EmptyState
-        icon="▤"
+        icon="package"
         title={`No products in ${category}`}
         action={<Button onClick={() => onClear("category", null)}>Show all categories</Button>}
       />
@@ -228,11 +229,11 @@ function NoProducts({ search, category, page, hrefFor, onAdd, onClear }: NoProdu
   }
   return (
     <EmptyState
-      icon="▤"
+      icon="package"
       title="The catalog is empty"
       action={
         <Button variant="primary" onClick={onAdd}>
-          + Add product
+          <Icon name="plus" /> Add product
         </Button>
       }
     >

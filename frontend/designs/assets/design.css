@@ -305,6 +305,12 @@ code,
 }
 .file-chip__icon--eml { background: var(--info-soft); color: var(--info); }
 
+/* Icons: drawn by design.js, in the size and colour of the text around them */
+[data-icon] { display: inline-flex; flex: none; vertical-align: -0.2em; }
+[data-icon] svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.alert__icon svg, .step__dot svg { stroke-width: 3.5; }
+.ai-summary__avatar [data-icon] { font-size: 14px; }
+
 /* Badges */
 .badge {
   display: inline-flex;
@@ -606,7 +612,7 @@ a.source:hover .source__doc { color: var(--accent); }
 /* A form in a modal: pops in like a bubble; wobbles instead of closing once something is typed */
 .modal--bubble { max-width: 960px; background: var(--bg); border-radius: 28px; animation: bubble-in 460ms cubic-bezier(0.3, 0.7, 0.4, 1); }
 .modal__head { padding: var(--s6) var(--s6) 0; display: flex; justify-content: space-between; gap: var(--s4); }
-.modal__close { flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--surface-sunken); color: var(--text-muted); font-size: var(--text-xl); line-height: 1; }
+.modal__close { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--surface-sunken); color: var(--text-muted); font-size: var(--text-xl); line-height: 1; }
 @keyframes bubble-in {
   0% { opacity: 0; transform: translateY(48px) scale(0.35); border-radius: 50%; }
   55% { opacity: 1; transform: translateY(-4px) scale(1.035, 1.02); border-radius: 56px; }

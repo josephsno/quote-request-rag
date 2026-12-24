@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
+import { Icon } from "@/components/ui/icon";
+
 import styles from "./modal.module.css";
 
 /** How long the closing animation runs before onClose; the same as in modal.module.css. */
@@ -103,7 +105,7 @@ export function Modal({ title, description, keepOpen = false, onClose, children 
             {description && <p>{description}</p>}
           </div>
           <button type="button" className={styles.close} aria-label="Close" onClick={close}>
-            ×
+            <Icon name="close" />
           </button>
         </div>
         <div className={styles.body}>{children(close)}</div>

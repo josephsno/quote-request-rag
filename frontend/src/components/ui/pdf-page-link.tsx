@@ -1,5 +1,6 @@
 import type { MouseEvent } from "react";
 
+import { Icon } from "@/components/ui/icon";
 import { openPdfPage, pdfPageHref, type PdfPage } from "@/lib/pdf-panel";
 
 import styles from "./pdf-page-link.module.css";
@@ -8,7 +9,7 @@ import styles from "./pdf-page-link.module.css";
 const MIN_PANEL_WIDTH = 760;
 
 /**
- * "📄 catalog.pdf · page 4": opens that page beside the screen. It is a real link, so it opens
+ * "catalog.pdf · page 4": opens that page beside the screen. It is a real link, so it opens
  * in a new tab with Ctrl-click, on a phone, or where the browser can't show PDFs in a page.
  */
 export function PdfPageLink(pdf: PdfPage) {
@@ -27,7 +28,7 @@ export function PdfPageLink(pdf: PdfPage) {
       rel="noreferrer"
       onClick={onClick}
     >
-      <span aria-hidden="true">📄</span>
+      <Icon name="file" />
       <span className={styles.doc}>{pdf.name}</span> · page {pdf.page}
     </a>
   );

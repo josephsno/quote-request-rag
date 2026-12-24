@@ -8,7 +8,7 @@ interface ButtonLinkProps extends LinkProps {
   size?: "md" | "sm";
 }
 
-/** A link that looks like a button: for going somewhere, such as "Edit" or "+ Add product". */
+/** A link that looks like a button: for going somewhere, such as "Edit" or "Add product". */
 export function ButtonLink({
   variant = "secondary",
   size = "md",

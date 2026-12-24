@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type DragEvent } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { FILE_TYPES, formatBytes } from "@/features/quotes/utils/quote-rules";
 
 import styles from "./file-dropzone.module.css";
@@ -81,7 +82,7 @@ export function FileDropzone({ file, error, disabled, onFile }: FileDropzoneProp
       onDrop={onDrop}
     >
       <div className={styles.icon} aria-hidden="true">
-        {error ? "!" : "↑"}
+        <Icon name={error ? "exclamation" : "upload"} />
       </div>
       {error && file ? (
         <>

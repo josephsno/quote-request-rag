@@ -1,5 +1,7 @@
 import { Link } from "react-router";
 
+import { Icon } from "@/components/ui/icon";
+
 import styles from "./pagination.module.css";
 
 interface PaginationProps {
@@ -12,7 +14,7 @@ interface PaginationProps {
   hrefFor: (page: number) => string;
 }
 
-/** Pages show at most this many numbers; the rest are reached with ‹ and ›. */
+/** Pages show at most this many numbers; the rest are reached with the arrows. */
 const MAX_NUMBERS = 7;
 
 /** "Showing 11–20 of 36", then page links. Shows nothing but the count when everything fits on one page. */
@@ -41,11 +43,11 @@ export function Pagination({ page, pageSize, total, hrefFor }: PaginationProps) 
         <div className={styles.pages}>
           {page > 1 ? (
             <Link to={hrefFor(page - 1)} aria-label="Previous page">
-              ‹
+              <Icon name="chevronLeft" />
             </Link>
           ) : (
             <span className={styles.disabled} aria-hidden="true">
-              ‹
+              <Icon name="chevronLeft" />
             </span>
           )}
           {numbers.map((n) => (
@@ -60,11 +62,11 @@ export function Pagination({ page, pageSize, total, hrefFor }: PaginationProps) 
           ))}
           {page < pageCount ? (
             <Link to={hrefFor(page + 1)} aria-label="Next page">
-              ›
+              <Icon name="chevronRight" />
             </Link>
           ) : (
             <span className={styles.disabled} aria-hidden="true">
-              ›
+              <Icon name="chevronRight" />
             </span>
           )}
         </div>

@@ -17,6 +17,9 @@
   font-size: 12px;
   color: #fff;
 }
+.icon svg {
+  stroke-width: 3.5;
+}
 .body {
   flex: 1;
 }

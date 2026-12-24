@@ -7,7 +7,7 @@ export function NotFound() {
   return (
     <EmptyState
       title="This page doesn't exist"
-      icon="?"
+      icon="question"
       action={<Link to="/quotes/new">Start a new quote</Link>}
     >
       The link may be old, or mistyped.

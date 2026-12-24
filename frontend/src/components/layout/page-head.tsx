@@ -8,7 +8,7 @@ interface PageHeadProps {
   breadcrumb?: ReactNode;
   /** A line under the title, or extra details such as the SKU. */
   description?: ReactNode;
-  /** Buttons on the right, such as "+ Add product". */
+  /** Buttons on the right, such as "Add product". */
   actions?: ReactNode;
 }
 

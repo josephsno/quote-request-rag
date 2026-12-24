@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 export function ProductNotFound() {
   return (
     <EmptyState
-      icon="∅"
+      icon="missing"
       title="This product isn't in the catalog"
       action={<ButtonLink to="/catalog">Back to the catalog</ButtonLink>}
     >

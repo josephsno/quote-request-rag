@@ -125,7 +125,7 @@ describe("catalog list", () => {
     expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
     await userEvent.click(within(dialog).getByRole("button", { name: "Delete product" }));
 
-    expect(await screen.findByText("✓ Product 2 deleted.")).toBeInTheDocument();
+    expect(await screen.findByText("Product 2 deleted.")).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     await waitFor(() => expect(rows()).toHaveLength(2));
     expect(products.map((p) => p.sku)).toEqual(["SKU-1", "SKU-3"]);
@@ -192,7 +192,7 @@ describe("product detail", () => {
     fakeCatalogApi([makeProduct(1, { page: null })]);
     renderApp(`/catalog/products/${makeProduct(1).id}`);
 
-    expect(await screen.findByText("✎ Added in the app")).toBeInTheDocument();
+    expect(await screen.findByText("Added in the app")).toBeInTheDocument();
   });
 
   it("shows not found for a deleted product or a bad id", async () => {
@@ -217,13 +217,13 @@ describe("product detail", () => {
     await userEvent.click(screen.getByRole("button", { name: "Delete product" }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe("/catalog"));
-    expect(await screen.findByText("✓ Product 1 deleted.")).toBeInTheDocument();
+    expect(await screen.findByText("Product 1 deleted.")).toBeInTheDocument();
   });
 });
 
 describe("add product", () => {
   async function openForm() {
-    await userEvent.click(await screen.findByRole("button", { name: "+ Add product" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Add product" }));
     return screen.getByRole("dialog", { name: "Add a product" });
   }
 
@@ -257,7 +257,7 @@ describe("add product", () => {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(router.state.location).toMatchObject({ pathname: "/catalog", search: "?page=2" });
-    expect(screen.getByRole("button", { name: "+ Add product" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Add product" })).toHaveFocus();
   });
 
   it("isn't closed by accident once something is typed, only by its buttons", async () => {
@@ -284,13 +284,15 @@ describe("add product", () => {
     expect(
       screen.getByText(/^Hydraulic Workshop Press\. Workshop\. Force 20 t/),
     ).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Add product" }));
+    await userEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Add product" }),
+    );
 
     expect(
       await screen.findByRole("heading", { name: "Hydraulic Workshop Press" }),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toMatch(/^\/catalog\/products\/.+/);
-    expect(screen.getByText("✓ Hydraulic Workshop Press added.")).toBeInTheDocument();
+    expect(screen.getByText("Hydraulic Workshop Press added.")).toBeInTheDocument();
     const post = requests.find((r) => r.method === "POST");
     expect(post?.body).toEqual({
       sku: "PRS-20",
@@ -307,7 +309,9 @@ describe("add product", () => {
     await openForm();
 
     await fillIn({ ...PRESS, SKU: "PRS 20", Name: "" });
-    await userEvent.click(screen.getByRole("button", { name: "Add product" }));
+    await userEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Add product" }),
+    );
 
     expect(screen.getByText(/Use letters, digits and hyphens only/)).toBeInTheDocument();
     expect(screen.getByText("Give the product a name.")).toBeInTheDocument();
@@ -321,7 +325,9 @@ describe("add product", () => {
     await openForm();
 
     await fillIn(PRESS);
-    await userEvent.click(screen.getByRole("button", { name: "Add product" }));
+    await userEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Add product" }),
+    );
 
     expect(
       await screen.findByText(/A product with the SKU PRS-20 already exists\./),
@@ -354,7 +360,7 @@ describe("edit product", () => {
 
     await rename(dialog, "Renamed product");
 
-    expect(await screen.findByText("✓ Changes saved.")).toBeInTheDocument();
+    expect(await screen.findByText("Changes saved.")).toBeInTheDocument();
     await closed();
     expect(await screen.findByRole("link", { name: "Renamed product" })).toBeInTheDocument();
     expect(router.state.location).toMatchObject({ pathname: "/catalog", search: "?page=2" });

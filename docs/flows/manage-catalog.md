@@ -9,7 +9,7 @@ Someone who looks after the catalog browses products and adds, changes or remove
 ```mermaid
 flowchart LR
   C[Catalog<br/>filter by category, or search] -->|open a row| D[Product]
-  C -->|+ Add product| F[Add product<br/>a bubble over the list]
+  C -->|Add product| F[Add product<br/>a bubble over the list]
   F -->|Cancel, ×, Escape| C
   F -->|Save| D
   C -->|Edit on a row| E[Edit product<br/>a bubble over the screen]
@@ -80,7 +80,7 @@ Products are always linked by `id`, never by SKU, because the SKU can be changed
 | Deleting fails | any | the dialog stays open and shows the message |
 | Nothing matches the search | 200 with `items: []` | "Nothing matches …" (and the category, if one is picked), with **Clear search** and **Add this product** |
 | No products in the category | 200 with `items: []` | an empty state with **Show all categories** |
-| The catalog is empty | 200 with `items: []` | "The catalog is empty", with **+ Add product** |
+| The catalog is empty | 200 with `items: []` | "The catalog is empty", with **Add product** |
 | A page past the end (`?page=9`) | 200 with `items: []` | "There is no page 9", with a link to page 1 |
 | The catalog PDF is no longer on the server | `not_found` (404) | the panel or tab shows the API's plain error, since the browser opens the file itself |
 | A product added in the app | 200 with `page: null` | the source says "added in the app" |
