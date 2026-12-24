@@ -7,38 +7,39 @@ import type { CategoryCount } from "@/features/catalog/types";
 import styles from "./catalog-filters.module.css";
 
 /** Wait this long after the last key before searching, so each keystroke isn't a request. */
-export const SKU_DEBOUNCE_MS = 300;
+export const SEARCH_DEBOUNCE_MS = 300;
 
 interface CatalogFiltersProps {
-  sku: string;
+  /** Words to find in the SKU, name, category or specs. */
+  search: string;
   category: string | null;
   categories: CategoryCount[];
-  onSkuChange: (sku: string) => void;
+  onSearchChange: (search: string) => void;
   onCategoryChange: (category: string | null) => void;
 }
 
-/** The SKU search and the category chips above the product table. */
+/** The search box and the category chips above the product table. */
 export function CatalogFilters({
-  sku,
+  search,
   category,
   categories,
-  onSkuChange,
+  onSearchChange,
   onCategoryChange,
 }: CatalogFiltersProps) {
-  // What's typed; `sku` is what the URL has. They differ for 300 ms while typing.
-  const [draft, setDraft] = useState(sku);
-  const [shownSku, setShownSku] = useState(sku);
-  if (sku !== shownSku) {
+  // What's typed; `search` is what the URL has. They differ for 300 ms while typing.
+  const [draft, setDraft] = useState(search);
+  const [shownSearch, setShownSearch] = useState(search);
+  if (search !== shownSearch) {
     // The URL changed from outside (Back, "Clear search"): show it in the box.
-    setShownSku(sku);
-    setDraft(sku);
+    setShownSearch(search);
+    setDraft(search);
   }
 
   useEffect(() => {
-    if (draft.trim() === sku) return;
-    const timer = setTimeout(() => onSkuChange(draft.trim()), SKU_DEBOUNCE_MS);
+    if (draft.trim() === search) return;
+    const timer = setTimeout(() => onSearchChange(draft.trim()), SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [draft, sku, onSkuChange]);
+  }, [draft, search, onSearchChange]);
 
   const options = [
     { value: null, label: "All" },
@@ -47,13 +48,13 @@ export function CatalogFilters({
 
   return (
     <div className={styles.filters}>
-      <Field label="Find by SKU" htmlFor="filter-sku" className={styles.sku}>
+      <Field label="Find a product" htmlFor="filter-search" className={styles.search}>
         <Input
-          id="filter-sku"
+          id="filter-search"
           type="search"
-          mono
+          maxLength={100}
           icon="⌕"
-          placeholder="HPT-2500"
+          placeholder="Name, SKU or size"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
         />

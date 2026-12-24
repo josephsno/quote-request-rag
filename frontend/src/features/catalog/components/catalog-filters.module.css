@@ -2,12 +2,12 @@
   display: grid;
   gap: var(--s3);
 }
-.sku {
+.search {
   max-width: 280px;
 }
 
 @media (max-width: 760px) {
-  .sku {
+  .search {
     max-width: none;
   }
 }

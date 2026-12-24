@@ -8,7 +8,7 @@ import threading
 import uuid
 from pathlib import Path
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from ..core.database import Database
@@ -17,6 +17,7 @@ from .loader import load_catalog
 from .models import ProductRecord
 from .schemas import CategoryCount, Product, ProductCreate, ProductUpdate
 from .search import Embedder, ProductSearch
+from .text import singular
 
 log = logging.getLogger(__name__)
 
@@ -53,10 +54,25 @@ class CatalogService:
     # Reading
 
     def list_products(
-        self, *, category: str | None = None, sku: str | None = None, limit: int = 20, offset: int = 0
+        self,
+        *,
+        category: str | None = None,
+        sku: str | None = None,
+        q: str | None = None,
+        limit: int = 20,
+        offset: int = 0,
     ) -> tuple[list[Product], int]:
-        """One page of products in the order they were added (ids are UUIDv7), and how many match in all."""
+        """One page of products in the order they were added (ids are UUIDv7), and how many match in all.
+
+        `q` is what a person types to find a product: each word must be part of its SKU, name,
+        category or specs. `sku` matches one whole SKU.
+        """
         query = select(ProductRecord)
+        searched = (ProductRecord.sku, ProductRecord.name, ProductRecord.category, ProductRecord.specs)
+        for word in (q or "").lower().split():
+            # "pallets" finds "pallet truck". autoescape: a typed % or _ is only a character.
+            part = singular(word)
+            query = query.where(or_(*(column.icontains(part, autoescape=True) for column in searched)))
         if sku:
             query = query.where(func.lower(ProductRecord.sku) == sku.lower())
         if category:

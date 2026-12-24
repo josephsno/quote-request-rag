@@ -58,8 +58,12 @@ export function fakeCatalogApi(initial: Product[]) {
     if (path === "/products" && method === "GET") {
       const category = searchParams.get("category")?.toLowerCase();
       const sku = searchParams.get("sku")?.toLowerCase();
+      const words = (searchParams.get("q") ?? "").toLowerCase().split(/\s+/);
       const matching = products.filter(
         (p) =>
+          words.every((w) =>
+            `${p.sku}|${p.name}|${p.category}|${p.specs}`.toLowerCase().includes(w),
+          ) &&
           (!category || p.category.toLowerCase() === category) &&
           (!sku || p.sku.toLowerCase() === sku),
       );

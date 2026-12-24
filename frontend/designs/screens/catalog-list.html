@@ -43,10 +43,10 @@
       <div class="card__head stack-sm">
         <div class="toolbar">
           <div class="field">
-            <label class="field__label" for="sku">Find by SKU</label>
+            <label class="field__label" for="search">Find a product</label>
             <div class="input-group">
               <span class="input-group__icon">⌕</span>
-              <input class="input input--mono" id="sku" placeholder="HPT-2500">
+              <input class="input" id="search" placeholder="Name, SKU or size">
             </div>
           </div>
         </div>
@@ -193,8 +193,8 @@
           <div class="card">
             <div class="empty">
               <div class="empty__icon">⌕</div>
-              <h3>No product has the SKU “HPT-9999”</h3>
-              <p class="small muted">Check the spelling, or clear the search to see every product.</p>
+              <h3>Nothing matches “HPT-9999”</h3>
+              <p class="small muted">Check the spelling, try fewer words, or clear the search.</p>
               <div class="row" style="margin-top:8px"><button class="btn btn--secondary">Clear search</button><a class="btn btn--primary" href="product-form.html">Add this product</a></div>
             </div>
           </div>
@@ -250,7 +250,7 @@
 
       <div class="notes">
         <div class="note"><strong>Paging.</strong> <code>limit=10</code>, <code>offset</code> from the page number; "of 36" is <code>total</code>. Keep the page and filters in the URL (<code>?category=Lifting&amp;page=2</code>), so Back and shared links work.</div>
-        <div class="note"><strong>Filters.</strong> Category chips send <code>?category=</code>. The SKU box sends <code>?sku=</code> after typing stops for 300 ms, and an exact hit can jump straight to the product.</div>
+        <div class="note"><strong>Filters.</strong> Category chips send <code>?category=</code>. The search box sends <code>?q=</code> after typing stops for 300 ms: every word must be in the SKU, name, category or specs.</div>
         <div class="note"><strong>Undo</strong> needs a restore endpoint that the API doesn't have yet. Until then, the toast has no Undo link.</div>
         <div class="note"><strong>Mobile.</strong> The table turns into one card per product (see Desktop + mobile).</div>
       </div>

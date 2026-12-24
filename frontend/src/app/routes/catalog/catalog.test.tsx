@@ -46,29 +46,29 @@ describe("catalog list", () => {
     expect(screen.getByRole("button", { name: "Safety" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("finds a product by SKU once typing stops", async () => {
+  it("finds products by words once typing stops", async () => {
     fakeCatalogApi(many(12));
     const router = renderApp("/catalog");
     await screen.findByRole("link", { name: "Product 1" });
 
-    await userEvent.type(screen.getByLabelText("Find by SKU"), "sku-7");
+    await userEvent.type(screen.getByLabelText("Find a product"), "safety product");
 
-    await waitFor(() => expect(router.state.location.search).toBe("?sku=sku-7"));
-    await waitFor(() => expect(rows()).toHaveLength(1));
-    expect(screen.getByRole("link", { name: "Product 7" })).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.search).toBe("?q=safety+product"));
+    await waitFor(() => expect(rows()).toHaveLength(6));
+    expect(screen.getByRole("link", { name: "Product 2" })).toBeInTheDocument();
   });
 
-  it("says when no product has the SKU, and clears the search", async () => {
+  it("says when nothing matches, and clears the search", async () => {
     fakeCatalogApi(many(3));
-    renderApp("/catalog?sku=NOPE-1");
+    renderApp("/catalog?q=NOPE-1");
 
     expect(
-      await screen.findByRole("heading", { name: "No product has the SKU “NOPE-1”" }),
+      await screen.findByRole("heading", { name: "Nothing matches “NOPE-1”" }),
     ).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Clear search" }));
 
     expect(await screen.findByRole("link", { name: "Product 1" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Find by SKU")).toHaveValue("");
+    expect(screen.getByLabelText("Find a product")).toHaveValue("");
   });
 
   it("says when the catalog is empty", async () => {
