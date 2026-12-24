@@ -67,5 +67,7 @@ class QuoteResponse(BaseModel):
     contact_email: str | None
     needed_by: str | None
     items: list[ItemResult]
+    # Email attachments that could not be read, by file name. They may ask for more products.
+    unread_attachments: list[str] = []
     latency_ms: int
     usage: Usage

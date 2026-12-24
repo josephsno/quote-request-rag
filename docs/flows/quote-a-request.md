@@ -38,7 +38,7 @@ sequenceDiagram
   end
   A->>S: one search per item: BM25 + embeddings, merged (RRF)
   S-->>A: top 3 matches, each with source page and missing specs
-  A-->>W: 200 QuoteResponse {items[], mode, latency_ms, usage}
+  A-->>W: 200 QuoteResponse {items[], unread_attachments[], mode, latency_ms, usage}
   W-->>U: results, needs_review first
   W->>A: POST /quotes/summary {company, needed_by, items[] with best match}
   alt OpenAI key set
@@ -78,6 +78,9 @@ The screen checks the text and the file before sending (empty, too long, wrong t
 | The text is empty or over the limit | `invalid_request` (422) | stays on New quote; the message sits under the text box |
 | The file is over 5 MB | `file_too_large` (413) | stays on New quote; the message sits on the drop zone |
 | The file isn't `.txt`, `.pdf` or `.eml`, or a PDF has no text (a scan) | `unreadable_file` (422) | the same, with the server's message (for example "This PDF has no text. It may be a scan, which needs OCR.") |
+| An email's only content is a PDF that can't be read, or it has no text at all | `unreadable_file` (422) | the same |
+| An email has readable text, but a PDF attached to it can't be read | 200 with `unread_attachments: ["scan.pdf"]` | the results, with a banner: "We couldn't read scan.pdf. It may be a scan. Open it yourself and check for more products." |
+| An email has only an HTML body | 200 | nothing special: its visible text is read, with each table row on one line |
 | The file's text is over the limit | `request_too_long` (422) | the same |
 | OpenAI fails or is down | `ai_unavailable` (502) | a banner: "The AI service failed. Please try again." The request is kept, with **Try again** |
 | The API can't be reached | `network_error` (from the client, status 0) | a banner with the message and **Try again**; the text is kept |

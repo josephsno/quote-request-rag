@@ -34,6 +34,7 @@ const QUOTE: QuoteResponse = {
     item("office chairs", "needs_review", [match("GEN-6")], 12),
     item("helmet", "matched", [match("HLM-WHT")], null),
   ],
+  unread_attachments: [],
   latency_ms: 12,
   usage: { input_tokens: 0, output_tokens: 0, embedding_tokens: 0, estimated_cost_usd: null },
 };

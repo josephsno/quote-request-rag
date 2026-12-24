@@ -6,7 +6,7 @@ All products, companies and requests here are made up. This is a portfolio demo,
 
 ## How it works
 
-1. **Read** the text from a `.txt`, `.pdf` or `.eml` file, including PDFs attached to emails.
+1. **Read** the text from a `.txt`, `.pdf` or `.eml` file, including HTML emails and PDFs attached to emails.
 2. **Extract** the requested items. OpenAI returns them in a fixed JSON structure.
 3. **Search** the catalog in two ways: keywords (BM25), for exact words, and embeddings, for meaning.
 4. **Rank** by joining both lists with reciprocal rank fusion. A product that lacks a size the customer asked for is marked down.
@@ -114,7 +114,7 @@ The OpenAI tests use a fake server, so they cost nothing.
 
 ## Limits
 
-- Scanned PDFs need OCR, which isn't included.
+- Scanned PDFs need OCR, which isn't included. A scan attached to a readable email is skipped, and the results name it.
 - Sizes must match exactly. "At least 1000 kg" isn't understood as a range.
 - The catalog reader expects the layout in `backend/data/catalog.pdf`. A real catalog needs its own reader.
 - The API has no login or rate limit, and anyone who can reach it can add, change or delete products. Add both before putting it online.
