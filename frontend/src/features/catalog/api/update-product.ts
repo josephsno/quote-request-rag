@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { catalogKeys } from "@/features/catalog/api/keys";
 import type { Product, ProductChanges } from "@/features/catalog/types";
-import { api } from "@/lib/api-client";
+import { api, ApiError } from "@/lib/api-client";
 
 export interface UpdateProductArgs {
   id: string;
@@ -22,6 +22,11 @@ export function useUpdateProduct() {
       queryClient.setQueryData(catalogKeys.detail(product.id), product);
       void queryClient.invalidateQueries({ queryKey: catalogKeys.lists() });
       void queryClient.invalidateQueries({ queryKey: catalogKeys.categories() });
+    },
+    onError: (error) => {
+      // Deleted meanwhile: load everything again, so it goes from the screen too.
+      if (error instanceof ApiError && error.code === "not_found")
+        void queryClient.invalidateQueries({ queryKey: catalogKeys.all });
     },
   });
 }

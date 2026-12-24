@@ -6,7 +6,6 @@ import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
 
 import { CatalogListRoute } from "@/app/routes/catalog/catalog-list";
 import { ProductDetailRoute } from "@/app/routes/catalog/product-detail";
-import { ProductEditRoute } from "@/app/routes/catalog/product-edit";
 import { NotFound } from "@/app/routes/not-found";
 import { QuoteNewRoute } from "@/app/routes/quotes/quote-new";
 import { QuoteResultRoute } from "@/app/routes/quotes/quote-result";
@@ -21,7 +20,6 @@ export const routes: RouteObject[] = [
       { path: "quotes/result", element: <QuoteResultRoute /> },
       { path: "catalog", element: <CatalogListRoute /> },
       { path: "catalog/products/:productId", element: <ProductDetailRoute /> },
-      { path: "catalog/products/:productId/edit", element: <ProductEditRoute /> },
       { path: "*", element: <NotFound /> },
     ],
   },

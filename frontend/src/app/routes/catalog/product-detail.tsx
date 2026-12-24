@@ -1,11 +1,10 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
 import { PageHead } from "@/components/layout/page-head";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ButtonLink } from "@/components/ui/button-link";
 import { useDeleteProduct } from "@/features/catalog/api/delete-product";
 import { useProduct } from "@/features/catalog/api/get-product";
 import { DeleteProductDialog } from "@/features/catalog/components/delete-product-dialog";
@@ -15,6 +14,7 @@ import { ApiError } from "@/lib/api-client";
 import { toast } from "@/lib/toast";
 
 import styles from "./catalog.module.css";
+import { EditProduct } from "./edit-product";
 import { isMissing } from "./is-missing";
 import { ProductLoading } from "./product-loading";
 import { ProductNotFound } from "./product-not-found";
@@ -26,6 +26,9 @@ export function ProductDetailRoute() {
   const product = useProduct(productId);
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
+  // The id, not true: a link in the form can open another product in this same route.
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const closeEdit = useCallback(() => setEditingId(null), []);
   const deletion = useDeleteProduct();
   const refreshHealth = useRefreshHealth();
 
@@ -75,9 +78,9 @@ export function ProductDetailRoute() {
         actions={
           <>
             <Button onClick={() => setConfirming(true)}>Delete</Button>
-            <ButtonLink to={`/catalog/products/${data.id}/edit`} variant="primary">
+            <Button variant="primary" onClick={() => setEditingId(data.id)}>
               Edit
-            </ButtonLink>
+            </Button>
           </>
         }
       />
@@ -85,6 +88,7 @@ export function ProductDetailRoute() {
         <SearchStatusAlert />
         <ProductDetails product={data} />
       </div>
+      {editingId === data.id && <EditProduct product={data} onClose={closeEdit} />}
       {confirming && (
         <DeleteProductDialog
           product={data}
