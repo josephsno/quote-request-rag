@@ -153,7 +153,7 @@ export function QuoteResultRoute() {
         {response.mode === "offline" && (
           <Alert tone="info" title="Offline mode.">
             Matching uses keywords only, so different wording (“hard hats” for “safety helmet”) can
-            be missed. Cost is $0.
+            be missed.
           </Alert>
         )}
         <div className={styles.items}>

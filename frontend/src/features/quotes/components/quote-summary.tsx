@@ -1,9 +1,9 @@
 import type { QuoteResponse } from "@/features/quotes/types";
-import { formatCost, formatLatency } from "@/features/quotes/utils/quote-rules";
+import { formatLatency } from "@/features/quotes/utils/quote-rules";
 
 import styles from "./quote-summary.module.css";
 
-/** Four tiles above the results: items, matched, needs review, and how long it took and cost. */
+/** Four tiles above the results: items, matched, needs review, and how long it took. */
 export function QuoteSummary({ response }: { response: QuoteResponse }) {
   const review = response.items.filter((i) => i.status === "needs_review").length;
   const tiles = [
@@ -11,7 +11,7 @@ export function QuoteSummary({ response }: { response: QuoteResponse }) {
     { label: "Matched", value: String(response.items.length - review), tone: styles.matched },
     { label: "Needs review", value: String(review), tone: styles.review },
     {
-      label: `Time · ${formatCost(response)}`,
+      label: "Time",
       value: formatLatency(response.latency_ms),
       tone: "",
     },
