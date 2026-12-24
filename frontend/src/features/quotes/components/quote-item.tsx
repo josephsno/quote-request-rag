@@ -1,9 +1,12 @@
 import { useId, useState } from "react";
+import { Link } from "react-router";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
+import { HoverCard } from "@/components/ui/hover-card";
 import { PdfPageLink } from "@/components/ui/pdf-page-link";
+import { MatchPeek } from "@/features/quotes/components/match-peek";
 import type { ItemResult, Match } from "@/features/quotes/types";
 import { parseQuantity, type Decision } from "@/features/quotes/utils/quote-decisions";
 import {
@@ -160,16 +163,25 @@ function MatchRow({
       className={`${styles.match} ${highlighted ? styles.best : ""}`}
       aria-current={chosen || undefined}
     >
-      <div className={styles.rank} aria-label={`Rank ${rank}`}>
+      <div
+        className={styles.rank}
+        aria-label={`Rank ${rank}`}
+        title={`Score ${match.score.toFixed(3)}`}
+      >
         {rank}
       </div>
       <div>
-        <div className={styles.name}>
-          {match.name} <span className={styles.sku}>{match.sku}</span>
-        </div>
-        <div className={styles.specs} title={`Score ${match.score.toFixed(3)}`}>
-          {match.source.excerpt}
-        </div>
+        <HoverCard content={<MatchPeek match={match} />}>
+          <div className={styles.name}>
+            {match.product_id ? (
+              <Link to={`/catalog/products/${match.product_id}`}>{match.name}</Link>
+            ) : (
+              match.name
+            )}{" "}
+            <span className={styles.sku}>{match.sku}</span>
+          </div>
+          <div className={styles.specs}>{match.source.excerpt}</div>
+        </HoverCard>
         <div className={styles.meta}>
           {match.source.page === null ? (
             <span className={styles.app}>✎ Added in the app, not in the catalog PDF</span>

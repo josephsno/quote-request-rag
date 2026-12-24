@@ -136,6 +136,9 @@
   align-items: center;
   flex-wrap: wrap;
 }
+.name a {
+  color: var(--text);
+}
 .sku {
   font-family: var(--mono);
   font-size: var(--text-sm);

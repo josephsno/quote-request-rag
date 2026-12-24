@@ -11,6 +11,8 @@ def test_text_request(client):
     assert item["quantity"] == 1 and item["status"] == "matched"
     assert item["matches"][0]["sku"] == "CMP-100"
     assert item["matches"][0]["source"]["page"] >= 1
+    assert item["matches"][0]["category"] == "Compressed air"
+    assert item["matches"][0]["description"].startswith("Workshop compressor")
 
 
 @pytest.mark.parametrize("name, count", [("request.pdf", 3), ("request.eml", 4)])

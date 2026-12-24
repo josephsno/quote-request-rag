@@ -91,6 +91,8 @@ class Match(BaseModel):
     product_id: uuid.UUID | None
     sku: str
     name: str
+    category: str
+    description: str
     score: float
     missing_specs: list[str]  # specs the customer asked for that this product lacks
     source: Source

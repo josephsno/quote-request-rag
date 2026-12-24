@@ -13,6 +13,8 @@ const match = (sku: string, missing: string[] = []): Match => ({
   sku,
   name: `Name ${sku}`,
   score: 0.5,
+  category: "Lifting",
+  description: "",
   missing_specs: missing,
   source: { document: "catalog.pdf", page: 1, excerpt: "" },
 });

@@ -11,7 +11,7 @@
   gap: var(--s3);
   font-size: var(--text-md);
 }
-.specs {
+.facts {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s1);
@@ -19,7 +19,7 @@
   padding: 0;
   list-style: none;
 }
-.specs li {
+.facts li {
   padding: 2px var(--s2);
   border-radius: var(--radius-sm);
   background: var(--accent-soft);
@@ -27,12 +27,12 @@
   font-size: var(--text-xs);
   font-weight: 600;
 }
-.description {
+.text {
   color: var(--text-muted);
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5; /* the rest is on the product's screen */
+  -webkit-line-clamp: 5;
 }
 .foot {
   display: flex;
