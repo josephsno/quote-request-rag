@@ -143,7 +143,7 @@
       <div class="notes">
         <div class="note"><strong>Check before sending.</strong> Apply the same rules in the browser (required fields, the SKU pattern <code>^[A-Za-z0-9][A-Za-z0-9-]*$</code>, lengths), so most mistakes never reach the API. The API still checks everything.</div>
         <div class="note"><strong>Map API errors to fields.</strong> <code>details[].field</code> is like <code>body.sku</code>: drop <code>body.</code> to find the field. Show <code>sku_taken</code> under SKU, with a link to the product that has it.</div>
-        <div class="note"><strong>Adding is a modal</strong> over the catalog list, with its own URL (<code>/catalog/new</code>). It pops in like a bubble and shrinks away on closing; no animation when the system asks for less motion. Focus starts on SKU. Once something is typed, Escape and a click outside make it wobble instead of closing. Editing stays a page.</div>
+        <div class="note"><strong>Adding is a modal</strong> over the catalog list, not a page: the URL stays <code>/catalog</code>. It pops in like a bubble and shrinks away on closing; no animation when the system asks for less motion. Focus starts on SKU. Once something is typed, Escape and a click outside make it wobble instead of closing. Editing stays a page.</div>
         <div class="note"><strong>After saving</strong>, go to the product's detail page and show a toast.</div>
         <div class="note"><strong>"How search sees it"</strong> updates as the user types. It is the text search reads, so people learn to write useful specs.</div>
       </div>

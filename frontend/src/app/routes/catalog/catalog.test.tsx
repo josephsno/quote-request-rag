@@ -154,6 +154,11 @@ describe("product detail", () => {
 });
 
 describe("add product", () => {
+  async function openForm() {
+    await userEvent.click(await screen.findByRole("button", { name: "+ Add product" }));
+    return screen.getByRole("dialog", { name: "Add a product" });
+  }
+
   async function fillIn(values: Record<string, string>) {
     for (const [label, value] of Object.entries(values)) {
       const input = within(screen.getByRole("dialog")).getByLabelText(label);
@@ -175,22 +180,22 @@ describe("add product", () => {
     const router = renderApp("/catalog?page=2");
     await screen.findByRole("link", { name: "Product 11" });
 
-    await userEvent.click(screen.getByRole("link", { name: "+ Add product" }));
-    expect(router.state.location.pathname).toBe("/catalog/new");
-    expect(screen.getByRole("dialog", { name: "Add a product" })).toBeInTheDocument();
+    await openForm();
+    // An overlay, not a page: the address doesn't change.
+    expect(router.state.location).toMatchObject({ pathname: "/catalog", search: "?page=2" });
     expect(screen.getByRole("link", { name: "Product 11" })).toBeInTheDocument();
     expect(screen.getByLabelText("SKU")).toHaveFocus();
 
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(router.state.location).toMatchObject({ pathname: "/catalog", search: "?page=2" });
-    expect(screen.getByRole("link", { name: "+ Add product" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "+ Add product" })).toHaveFocus();
   });
 
   it("isn't closed by accident once something is typed, only by its buttons", async () => {
     fakeCatalogApi(many(2));
-    const router = renderApp("/catalog/new");
-    const dialog = await screen.findByRole("dialog");
+    renderApp("/catalog");
+    const dialog = await openForm();
     await fillIn({ SKU: "PRS-20" });
 
     await userEvent.keyboard("{Escape}");
@@ -199,13 +204,13 @@ describe("add product", () => {
     expect(screen.getByLabelText("SKU")).toHaveValue("PRS-20");
 
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(router.state.location.pathname).toBe("/catalog"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
   it("adds a product and opens it", async () => {
     const { requests } = fakeCatalogApi(many(2));
-    const router = renderApp("/catalog/new");
-    await screen.findByRole("heading", { name: "Add a product" });
+    const router = renderApp("/catalog");
+    await openForm();
 
     await fillIn(PRESS);
     expect(
@@ -230,8 +235,8 @@ describe("add product", () => {
 
   it("checks the fields before sending anything", async () => {
     const { requests } = fakeCatalogApi([]);
-    renderApp("/catalog/new");
-    await screen.findByRole("heading", { name: "Add a product" });
+    renderApp("/catalog");
+    await openForm();
 
     await fillIn({ ...PRESS, SKU: "PRS 20", Name: "" });
     await userEvent.click(screen.getByRole("button", { name: "Add product" }));
@@ -244,8 +249,8 @@ describe("add product", () => {
 
   it("puts sku_taken under the SKU, with a link to the product that has it", async () => {
     fakeCatalogApi([makeProduct(1, { sku: "PRS-20" })]);
-    renderApp("/catalog/new");
-    await screen.findByRole("heading", { name: "Add a product" });
+    renderApp("/catalog");
+    await openForm();
 
     await fillIn(PRESS);
     await userEvent.click(screen.getByRole("button", { name: "Add product" }));

@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Outlet, useLocation, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 
 import { PageHead } from "@/components/layout/page-head";
 import { Alert } from "@/components/ui/alert";
@@ -19,6 +19,7 @@ import { SearchStatusAlert } from "@/features/health/components/search-status-al
 import { ApiError } from "@/lib/api-client";
 import { toast } from "@/lib/toast";
 
+import { AddProduct } from "./add-product";
 import styles from "./catalog.module.css";
 import { useRefreshHealth } from "./use-refresh-health";
 
@@ -26,12 +27,13 @@ export const PAGE_SIZE = 10;
 
 /**
  * /catalog?category=&sku=&page=: every product, filtered and paged, all held in the URL.
- * /catalog/new opens over it, in the <Outlet/>.
+ * Adding a product opens over it.
  */
 export function CatalogListRoute() {
   const [params, setParams] = useSearchParams();
-  // Adding opens over this list, and keeps its filters and page in the URL.
-  const addHref = `/catalog/new${useLocation().search}`;
+  const [adding, setAdding] = useState(false);
+  const openAdd = () => setAdding(true);
+  const closeAdd = useCallback(() => setAdding(false), []);
   const category = params.get("category");
   const sku = params.get("sku") ?? "";
   const page = Math.max(1, Math.floor(Number(params.get("page"))) || 1);
@@ -107,7 +109,7 @@ export function CatalogListRoute() {
         category={category}
         page={page}
         hrefFor={hrefFor}
-        addHref={addHref}
+        onAdd={openAdd}
         onClear={setFilter}
       />
     );
@@ -134,9 +136,9 @@ export function CatalogListRoute() {
             : `${catalogSize} ${catalogSize === 1 ? "product" : "products"}. Changes are used by the next quote, with no restart.`
         }
         actions={
-          <ButtonLink to={addHref} variant="primary">
+          <Button variant="primary" onClick={openAdd}>
             + Add product
-          </ButtonLink>
+          </Button>
         }
       />
       <div className={styles.stack}>
@@ -154,7 +156,7 @@ export function CatalogListRoute() {
           {body}
         </Card>
       </div>
-      <Outlet />
+      {adding && <AddProduct onClose={closeAdd} />}
       {toDelete && (
         <DeleteProductDialog
           product={toDelete}
@@ -176,12 +178,12 @@ interface NoProductsProps {
   category: string | null;
   page: number;
   hrefFor: (page: number) => string;
-  addHref: string;
+  onAdd: () => void;
   onClear: (key: "category" | "sku", value: null) => void;
 }
 
 /** Why the list is empty, and the way out of it. */
-function NoProducts({ sku, category, page, hrefFor, addHref, onClear }: NoProductsProps) {
+function NoProducts({ sku, category, page, hrefFor, onAdd, onClear }: NoProductsProps) {
   if (sku) {
     return (
       <EmptyState
@@ -190,9 +192,9 @@ function NoProducts({ sku, category, page, hrefFor, addHref, onClear }: NoProduc
         action={
           <div className={styles.emptyActions}>
             <Button onClick={() => onClear("sku", null)}>Clear search</Button>
-            <ButtonLink to={addHref} variant="primary">
+            <Button variant="primary" onClick={onAdd}>
               Add this product
-            </ButtonLink>
+            </Button>
           </div>
         }
       >
@@ -225,9 +227,9 @@ function NoProducts({ sku, category, page, hrefFor, addHref, onClear }: NoProduc
       icon="▤"
       title="The catalog is empty"
       action={
-        <ButtonLink to={addHref} variant="primary">
+        <Button variant="primary" onClick={onAdd}>
           + Add product
-        </ButtonLink>
+        </Button>
       }
     >
       Quotes can't match anything until there are products.
