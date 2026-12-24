@@ -505,6 +505,15 @@ a.source:hover .source__doc { color: var(--accent); }
 .table .actions { text-align: right; white-space: nowrap; }
 .table td.name a { font-weight: 600; color: var(--text); }
 
+/* Menu: a row's actions, behind three dots */
+.menu-button { width: 32px; padding: 0; font-size: var(--text-lg); }
+.menu-button svg { stroke-width: 3; }
+.menu { width: 150px; padding: var(--s1); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-lg); }
+.menu__item { display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: 36px; padding: 0 var(--s3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.menu__item:hover { background: var(--surface-sunken); text-decoration: none; }
+.menu__item--danger { color: var(--danger); }
+.menu__item--danger:hover { background: var(--danger-soft); }
+
 /* Pagination */
 .pagination { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; }
 .pagination__pages { display: flex; gap: var(--s1); }
@@ -687,7 +696,7 @@ a.source:hover .source__doc { color: var(--accent); }
   .table--cards tbody,
   .table--cards tr,
   .table--cards td { display: block; width: 100%; }
-  .table--cards tr { padding: var(--s3) var(--s4); border-bottom: 1px solid var(--border); }
+  .table--cards tr { position: relative; padding: var(--s3) var(--s4); border-bottom: 1px solid var(--border); }
   .table--cards td { border: 0; padding: 2px 0; }
   .table--cards td[data-label]::before {
     content: attr(data-label) "  ";
@@ -695,7 +704,7 @@ a.source:hover .source__doc { color: var(--accent); }
     color: var(--text-faint);
     font-weight: 600;
   }
-  .table--cards .actions { text-align: left; padding-top: var(--s2); }
+  .table--cards .actions { position: absolute; top: var(--s2); right: var(--s3); width: auto; }
   .table--cards .hide-mobile { display: none; }  /* the card layout above would otherwise show it */
   .hide-mobile { display: none; }
 }
