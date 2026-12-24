@@ -4,3 +4,7 @@ __pycache__/
 .pytest_cache/
 backend/data/index/
 backend/data/*.db
+
+# Dependencies are listed in backend/requirements.txt; a local Pipfile is personal and stays out.
+Pipfile
+Pipfile.lock
