@@ -9,6 +9,23 @@
   border-left-color: var(--review);
   border-color: var(--review-border);
 }
+.notSold {
+  border-left-color: var(--border-strong);
+}
+.notSold .request {
+  color: var(--text-muted);
+}
+.foot {
+  padding: var(--s2) var(--s5);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
 .head {
   padding: var(--s4) var(--s5);
   display: flex;
@@ -16,10 +33,12 @@
   align-items: flex-start;
 }
 .qty {
-  min-width: 44px;
+  min-width: 64px;
   height: 44px;
   border-radius: var(--radius-sm);
-  background: var(--surface-sunken);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  cursor: text;
   display: grid;
   place-items: center;
   align-content: center;
@@ -28,15 +47,25 @@
   line-height: 1.1;
   flex: none;
 }
+.qty:focus-within {
+  border-color: var(--accent);
+}
+.qty input {
+  width: 6ch;
+  padding: 0;
+  border: 0;
+  outline: 0; /* the box around it shows the focus */
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
 .qty small {
   display: block;
   font-size: 10px;
   color: var(--text-muted);
   font-weight: 600;
   line-height: 1;
-}
-.noQty {
-  color: var(--text-faint);
 }
 .title {
   flex: 1;

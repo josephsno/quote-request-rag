@@ -2,7 +2,7 @@
 
 ## Goal
 
-A salesperson turns a customer's quote request (pasted text, a PDF or an email) into catalog products, with the catalog page each one came from, and checks anything the system wasn't sure about.
+A salesperson turns a customer's quote request (pasted text, a PDF or an email) into catalog products, with the catalog page each one came from, settles anything the system wasn't sure about, and copies a reply to the customer.
 
 ## User flow
 
@@ -11,6 +11,8 @@ flowchart LR
   N[New quote<br/>paste text or upload a file] -->|Find products| P[Processing]
   P --> R[Results<br/>needs-review items first]
   R -->|meanwhile| M[Summary at the top<br/>typed out as it streams]
+  R -->|pick a product, change a quantity,<br/>or We don't sell this| R
+  R -->|every item settled: Copy reply| E[Reply on the clipboard]
   R -->|open a match| D[Product]
   R -->|New quote| N
   P -->|unreadable_file / file_too_large /<br/>request_too_long| N
@@ -57,13 +59,15 @@ An item is `matched` only when its best product is relevant (enough of the reque
 | --- | --- | --- | --- | --- |
 | 1 | New quote (`/quotes/new`) | pastes text, drops or browses for a `.txt`, `.pdf` or `.eml` up to 5 MB, or picks a sample | none | the text with a character count, or the file's name and size, and **Find products** |
 | 2 | Processing | waits | `POST /api/v1/quotes/text` or `POST /api/v1/quotes/file` | after 400 ms, a progress screen with four steps; a quicker answer skips it |
-| 3 | Results (`/quotes/result`) | reads the items, copies SKUs | none | who asked and by when, totals (items, matched, needs review, time taken), then one card per item: quantity, status, top 3 matches with excerpt, "All sizes match" or the sizes it lacks, and source page. **Copy SKUs** copies one `qty x SKU` line per matched item. |
+| 3 | Results (`/quotes/result`) | reads the items | none | who asked and by when, totals (items, matched, needs review, not sold if any, time taken), then one card per item: quantity, status, top 3 matches with excerpt, "All sizes match" or the sizes it lacks, and source page. **Copy SKUs** copies one `qty x SKU` line per item with a chosen product (1 when no quantity is known). |
 | 3b | Results, top | reads the summary, copies it | `POST /api/v1/quotes/summary` (server-sent events) | "Reading the results", then the summary typed out with a caret, **Stop** while writing, **Copy** when done. With a key it is written by the model ("Written by AI from the results below · check before sending"); offline, by fixed rules ("Written from the results without AI"). The cards below can be used meanwhile. |
+| 3c | Results | settles each item: **Use this one** on another match, a new quantity, or **We don't sell this**; **Undo** takes a choice back and keeps the quantity | none | the badge becomes "Chosen" or "Not sold", and the totals follow. A matched item starts with its best product chosen; one that needs review starts undecided. |
+| 3d | Results | presses **Copy reply** (off until every item is settled) | none | a plain-text reply on the clipboard: what we offer, what we don't sell, and the date the customer gave. It says when a product lacks a size that was asked for, asks for a missing quantity, and never promises a price, stock or delivery. |
 | 4 | Product (`/catalog/products/:id`) | opens a match to check it | `GET /api/v1/products/{product_id}` | the product's specs and where it came from |
 
-The summary is sent only the results (each item's best product), never the raw request. A finished summary is kept with the results, so coming back to them shows it without writing it again.
+The summary is sent only the results (each item's best product), never the raw request. A finished summary is kept with the results, so coming back to them shows it without writing it again. It isn't rewritten after the person changes an item; it then says "Written before your changes below".
 
-The request and the results are held in memory, not in the URL: going to the catalog and back keeps them, but refreshing the page loses them, and `/quotes/result` then goes back to New quote. **New quote** clears both.
+The request, the results and the person's changes are held in memory, not in the URL: going to the catalog and back keeps them, but refreshing the page loses them, and `/quotes/result` then goes back to New quote. **New quote** clears them all.
 
 The screen checks the text and the file before sending (empty, too long, wrong type, over 5 MB, empty file), with the same limits as the API, so those never reach the server.
 
@@ -79,7 +83,7 @@ The screen checks the text and the file before sending (empty, too long, wrong t
 | The API can't be reached | `network_error` (from the client, status 0) | a banner with the message and **Try again**; the text is kept |
 | Anything else | `internal_error` (500) | the same banner: "The request couldn't be matched.", with the message |
 | No items found in the request | 200 with `items: []` | "No products found", with **Edit the request** back to the kept text |
-| An item is `needs_review` | 200 | the card is marked and comes first, with a banner counting them; it says why. Its SKU isn't copied. |
+| An item is `needs_review` | 200 | the card is marked and comes first, with a banner counting them; it says why. Its SKU isn't copied, and **Copy reply** is off, until the person picks a product or says we don't sell it. |
 | ... because the best match lacks a size asked for | 200 | "The closest product doesn't have every size asked for", naming the sizes; the matches are shown, since one may still do |
 | ... because nothing relevant was found (its best match lacks no size) | 200 | "Nothing in the catalog matches." The matches are only guesses, so they are hidden behind **Show the closest anyway** (and **Hide them**) |
 | The summary can't start (OpenAI fails before the first word) | `ai_unavailable` (502) | the summary box: "The AI service failed. Please try again. The results below are complete.", with **Try again**; the cards are unaffected |
@@ -94,5 +98,6 @@ The screen checks the text and the file before sending (empty, too long, wrong t
 - Frontend: screens in [frontend/src/app/routes/quotes/](../../frontend/src/app/routes/quotes/), the rest in [frontend/src/features/quotes/](../../frontend/src/features/quotes/) (api, components, the in-memory session store, rules and samples)
 - Backend: [backend/app/quotes/](../../backend/app/quotes/) (routes, pipeline, readers, llm, offline), search in [backend/app/catalog/search.py](../../backend/app/catalog/search.py)
 - Tests: [backend/tests/quotes/](../../backend/tests/quotes/), accuracy in [backend/evals/](../../backend/evals/), screens in [quotes.test.tsx](../../frontend/src/app/routes/quotes/quotes.test.tsx)
+- Decisions and the reply: [quote-decisions.ts](../../frontend/src/features/quotes/utils/quote-decisions.ts)
 - Summary: [backend/app/quotes/summary.py](../../backend/app/quotes/summary.py) (offline sentences), `stream_summary` in [llm.py](../../backend/app/quotes/llm.py); on the screen, [ai-summary.tsx](../../frontend/src/features/quotes/components/ai-summary.tsx) and [use-quote-summary.ts](../../frontend/src/features/quotes/hooks/use-quote-summary.ts)
 - Design: [quote-new](../../frontend/designs/screens/quote-new.html), [quote-processing](../../frontend/designs/screens/quote-processing.html), [quote-results](../../frontend/designs/screens/quote-results.html)

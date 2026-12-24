@@ -353,6 +353,52 @@ describe("results", () => {
     expect(await screen.findByText("✓ Copied 2 SKUs.")).toBeInTheDocument();
   });
 
+  it("lets the person settle every item, then copy a reply", async () => {
+    const user = userEvent.setup();
+    const router = await showResults();
+    const reply = () => screen.getByRole("button", { name: "Copy reply" });
+    expect(reply()).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: "We don't sell ergonomic office chairs" }));
+    expect(
+      screen.getByRole("article", { name: "ergonomic office chairs: not sold" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/needs a person to check it/)).not.toBeInTheDocument();
+    expect(reply()).toBeEnabled();
+
+    await user.click(screen.getByRole("button", { name: "Use Hand Pallet Truck 2500" }));
+    const quantity = screen.getByLabelText("Quantity of workshop press");
+    await user.type(quantity, "4");
+    expect(screen.queryByText("No quantity given")).not.toBeInTheDocument();
+
+    // The changes survive a visit to the catalog.
+    await router.navigate("/catalog");
+    await router.navigate("/quotes/result");
+    expect(await screen.findByLabelText("Quantity of workshop press")).toHaveValue("4");
+
+    await user.click(reply());
+    const copied = await navigator.clipboard.readText();
+    expect(copied).toContain(
+      "- 2 x Hand Pallet Truck 2500 (HPT-2500)\n  Please note: this differs from the 800 mm you asked for.\n- 4 x Hydraulic Workshop Press (PRS-20)",
+    );
+    expect(copied).toContain("Sorry, we don't sell:\n- ergonomic office chairs");
+    expect(await screen.findByText("✓ Copied the reply.")).toBeInTheDocument();
+    expect(await screen.findByText("Written before your changes below")).toBeInTheDocument();
+    expect(summaryCalls).toHaveLength(1);
+  });
+
+  it("can undo a choice, keeping the quantity", async () => {
+    await showResults();
+    await userEvent.type(screen.getByLabelText("Quantity of workshop press"), "4");
+    await userEvent.click(screen.getByRole("button", { name: "We don't sell workshop press" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Undo the choice for workshop press" }),
+    );
+
+    expect(screen.getByRole("article", { name: "workshop press: matched" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Quantity of workshop press")).toHaveValue("4");
+  });
+
   it("says when the request held no products", async () => {
     await showResults({ ...ANSWER, items: [] });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ItemResult, Match, QuoteResponse } from "@/features/quotes/types";
+import type { ItemResult, Match } from "@/features/quotes/types";
 import {
   matchesAreGuesses,
   allSizesMatch,
@@ -9,7 +9,6 @@ import {
   formatBytes,
   orderItems,
   reviewReason,
-  skuLines,
 } from "@/features/quotes/utils/quote-rules";
 
 const match = (sku: string, missing: string[] = []): Match => ({
@@ -27,16 +26,6 @@ const item = (
   matches: Match[],
   quantity: number | null = 1,
 ): ItemResult => ({ description, status, matches, quantity });
-
-const response = (items: ItemResult[]): QuoteResponse => ({
-  mode: "offline",
-  company: null,
-  contact_email: null,
-  needed_by: null,
-  items,
-  latency_ms: 12,
-  usage: { input_tokens: 0, output_tokens: 0, embedding_tokens: 0, estimated_cost_usd: null },
-});
 
 describe("checking a request before sending it", () => {
   it("asks for text, and refuses text over the backend's limit", () => {
@@ -96,14 +85,5 @@ describe("results", () => {
     expect(allSizesMatch(item("x", "matched", [match("A"), match("B", ["100 l"])]))).toBe(true);
     expect(allSizesMatch(item("x", "matched", [match("A"), match("B")]))).toBe(false);
     expect(allSizesMatch(item("x", "matched", [match("A", ["100 l"])]))).toBe(false);
-  });
-
-  it("copies the best SKU of each matched item, with its quantity", () => {
-    const quote = response([
-      item("a", "matched", [match("HPT-2500S"), match("HPT-2500")], 2),
-      item("b", "needs_review", [match("GEN-6")], 12),
-      item("c", "matched", [match("HLM-WHT")], null),
-    ]);
-    expect(skuLines(quote)).toBe("2 x HPT-2500S\n1 x HLM-WHT");
   });
 });
