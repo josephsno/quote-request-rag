@@ -1,16 +1,16 @@
 .item {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left: 4px solid var(--matched);
+  --tint: var(--matched-soft);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
 }
 .review {
-  border-left-color: var(--review);
+  --tint: var(--review-soft);
   border-color: var(--review-border);
 }
 .notSold {
-  border-left-color: var(--border-strong);
+  --tint: var(--surface-sunken);
 }
 .notSold .request {
   color: var(--text-muted);
@@ -31,6 +31,8 @@
   display: flex;
   gap: var(--s4);
   align-items: flex-start;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: linear-gradient(90deg, var(--tint), transparent 70%);
 }
 .qty {
   min-width: 64px;

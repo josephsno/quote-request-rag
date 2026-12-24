@@ -485,6 +485,13 @@ describe("results", () => {
     expect(summaryCalls).toHaveLength(1); // kept, not written (and paid for) again
   });
 
+  it("offers the way back to the results from the home page", async () => {
+    const router = await showResults();
+    await userEvent.click(screen.getByRole("link", { name: "Quote Matcher" }));
+    await userEvent.click(await screen.findByRole("link", { name: "Back to your results" }));
+    expect(router.state.location.pathname).toBe("/quotes/result");
+  });
+
   it("keeps a half-written request after a refresh", async () => {
     fakeQuoteApi();
     renderApp("/quotes/new");

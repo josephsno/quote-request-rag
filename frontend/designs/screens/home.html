@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home · Quote Matcher design</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="stylesheet" href="../assets/design.css">
+</head>
+<body>
+  <div class="design-bar">
+    <div class="design-bar__inner">
+      <a href="../index.html">Quote Matcher design</a>
+      <span class="design-bar__crumb">Screens — Home</span>
+      <div class="design-bar__end">
+        <a href="../preview.html?screen=screens/home.html">Desktop + mobile</a>
+        <a href="quote-new.html">Next: new quote →</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="app-header" data-tone="dark">
+    <div class="app-header__inner">
+      <a class="brand" href="home.html"><img class="brand__mark" src="../assets/logo.svg" alt=""><span class="brand__name">Quote Matcher</span></a>
+      <nav class="nav">
+        <a href="quote-new.html">Quotes</a>
+        <a href="catalog-list.html">Catalog</a>
+      </nav>
+      <div class="app-header__end"><span class="badge badge--info"><span class="dot"></span>OpenAI mode</span></div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="hero" data-tone="dark">
+      <div>
+        <h1>Turn any quote request into the <em>right products</em></h1>
+        <p class="hero__lead">Paste a customer's message or upload their file. Every product they asked for is matched to your catalog, and anything uncertain is left for you to decide.</p>
+        <div class="row"><a class="btn btn--primary" href="quote-new.html">Start a quote <i data-icon="arrowRight"></i></a><a class="btn btn--secondary" href="catalog-list.html">Browse the catalog</a></div>
+      </div>
+      <div class="hero__picture" aria-hidden="true">
+        <img src="../assets/warehouse.webp" alt="">
+        <div class="hero__note hero__note--request" data-tone="light"><span class="hero__note-label"><i data-icon="mail"></i> They ask for</span>2 x hand pallet truck 2500 kg, 800 mm</div>
+        <div class="hero__note hero__note--match" data-tone="light"><span class="hero__note-label"><i data-icon="check"></i> You offer</span><strong>Short Fork Hand Pallet Truck</strong><span class="xs muted"><span class="badge badge--matched">All sizes match</span> catalog.pdf · page 1</span></div>
+      </div>
+    </div>
+    <ol class="home-steps">
+      <li class="home-step"><span class="home-step__icon"><i data-icon="mail"></i></span><h2>Drop in the request</h2><p class="muted">Paste the message, or upload the email or PDF your customer sent.</p></li>
+      <li class="home-step"><span class="home-step__icon"><i data-icon="search"></i></span><h2>See the matches</h2><p class="muted">Each product they asked for gets its closest catalog products, with the page to check.</p></li>
+      <li class="home-step"><span class="home-step__icon"><i data-icon="check"></i></span><h2>Copy the reply</h2><p class="muted">Settle anything we weren't sure about, then copy a reply that's ready to send.</p></li>
+    </ol>
+    <h2 style="margin-top:var(--s12)">Browse by category</h2>
+    <ul class="home-categories">
+      <li><a href="catalog-list.html"><strong>Cleaning</strong><span class="small muted">3 products</span></a></li>
+      <li><a href="catalog-list.html"><strong>Compressed air</strong><span class="small muted">5 products</span></a></li>
+      <li><a href="catalog-list.html"><strong>Lifting</strong><span class="small muted">6 products</span></a></li>
+      <li><a href="catalog-list.html"><strong>Material handling</strong><span class="small muted">6 products</span></a></li>
+      <li><a href="catalog-list.html"><strong>Power</strong><span class="small muted">2 products</span></a></li>
+      <li><a href="catalog-list.html"><strong>Power tools</strong><span class="small muted">3 products</span></a></li>
+      <li><a href="catalog-list.html"><strong>Safety</strong><span class="small muted">6 products</span></a></li>
+      <li><a href="catalog-list.html"><strong>Storage</strong><span class="small muted">3 products</span></a></li>
+      <li><a href="catalog-list.html"><strong>Welding</strong><span class="small muted">2 products</span></a></li>
+    </ul>
+  </main>
+
+  <section class="design-section">
+    <h2>Notes</h2>
+    <div class="notes">
+      <div class="note"><strong>With results open</strong>, "Browse the catalog" becomes "Back to your results".</div>
+      <div class="note"><strong>Categories</strong> come from <code>GET /api/v1/products/categories</code>. While loading, or when it fails, the section isn't there.</div>
+      <div class="note"><strong>The picture is decoration</strong>: screen readers skip it. The photo is CC0 (assets/README.md).</div>
+    </div>
+  </section>
+  <script src="../assets/design.js"></script>
+</body>
+</html>

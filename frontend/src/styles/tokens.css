@@ -3,14 +3,14 @@
  */
 :root {
   /* Neutrals: cool greys, so the status colours stand out */
-  --bg: #f5f6f8;
+  --bg: #f3f5fb;
   --surface: #ffffff;
-  --surface-sunken: #eef0f3;
-  --border: #dfe3e8;
-  --border-strong: #c5ccd5;
-  --text: #151a21;
-  --text-muted: #5a6472;
-  --text-faint: #646d79; /* the lightest grey that still passes WCAG AA (4.5:1) on bg, surface and surface-sunken */
+  --surface-sunken: #ebeef7;
+  --border: #e0e5f0;
+  --border-strong: #c3cbdd;
+  --text: #0e1530;
+  --text-muted: #525d78;
+  --text-faint: #5f6982; /* the lightest grey that still passes WCAG AA (4.5:1) on bg, surface and surface-sunken */
 
   /* One accent, for actions and focus */
   --accent: #1f4fd6;
@@ -22,6 +22,13 @@
      A confident match is --matched, not this. Text on either tint uses --text. */
   --brand: #7ee2b0;
   --brand-soft: #d9f6e7;
+
+  /* The band across the top of every screen, under the header, which is --ink */
+  --ink: #0b1433;
+  --band:
+    radial-gradient(60% 120% at 88% 0%, rgba(126, 226, 176, 0.2), transparent 70%),
+    linear-gradient(170deg, #0b1433 0%, #14256a 60%, #1f40ad 100%);
+  --band-overlap: 64px;
 
   /* Status: always paired with an icon or word, never colour alone */
   --matched: #17734a;
@@ -43,7 +50,7 @@
   --text-md: 14px;
   --text-lg: 16px;
   --text-xl: 20px;
-  --text-2xl: 24px;
+  --text-2xl: 30px;
   --text-3xl: 32px;
 
   /* Spacing: a 4 px scale */
@@ -57,12 +64,37 @@
   --s10: 40px;
   --s12: 48px;
 
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 14px;
-  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
-  --shadow: 0 1px 3px rgba(16, 24, 40, 0.08), 0 4px 12px rgba(16, 24, 40, 0.06);
-  --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.18);
+  --radius-sm: 9px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --shadow-sm: 0 1px 2px rgba(14, 21, 48, 0.05), 0 4px 16px rgba(14, 21, 48, 0.05);
+  --shadow: 0 2px 4px rgba(14, 21, 48, 0.05), 0 14px 32px rgba(14, 21, 48, 0.09);
+  --shadow-lg: 0 20px 50px rgba(8, 14, 38, 0.28);
 
   --content-width: 1180px;
+}
+
+/* The dark band and header: the same names with light values, so buttons, links and badges
+   inside work unchanged. Primary buttons turn the brand green there. */
+[data-tone="dark"] {
+  --surface: rgba(255, 255, 255, 0.1);
+  --surface-sunken: rgba(255, 255, 255, 0.16);
+  --border-strong: rgba(255, 255, 255, 0.32);
+  --text: #ffffff;
+  --text-muted: #c5cff0;
+  --accent: #7ee2b0;
+  --accent-hover: #a2edc7;
+  --accent-soft: rgba(255, 255, 255, 0.14);
+  --accent-text: #0b1433;
+  --info: #d5deff;
+  --info-soft: rgba(255, 255, 255, 0.14);
+}
+
+/* Light again, for a card that sits on the band. */
+[data-tone="light"] {
+  --surface: #ffffff;
+  --surface-sunken: #ebeef7;
+  --text: #0e1530;
+  --text-muted: #525d78;
+  --accent: #1f4fd6;
 }

@@ -13,7 +13,7 @@ interface AppShellProps {
 export function AppShell({ children, headerEnd }: AppShellProps) {
   return (
     <>
-      <header className={styles.header}>
+      <header className={styles.header} data-tone="dark">
         <div className={styles.inner}>
           <Link to="/" className={styles.brand}>
             <img src="/logo.svg" alt="" className={styles.mark} />
@@ -26,7 +26,9 @@ export function AppShell({ children, headerEnd }: AppShellProps) {
           {headerEnd && <div className={styles.end}>{headerEnd}</div>}
         </div>
       </header>
-      <main className={styles.main}>{children}</main>
+      <div className={styles.page}>
+        <main className={styles.main}>{children}</main>
+      </div>
     </>
   );
 }
