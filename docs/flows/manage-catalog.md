@@ -12,7 +12,8 @@ flowchart LR
   C -->|+ Add product| F[Add product<br/>a bubble over the list]
   F -->|Cancel, ×, Escape| C
   F -->|Save| D
-  D -->|Edit| E[Edit product]
+  C -->|Edit on a row| E[Edit product<br/>a bubble over the screen]
+  D -->|Edit| E
   E -->|Save: saved toast| D
   D -->|Delete| X{Confirm dialog}
   X -->|Delete: deleted toast| C
@@ -53,10 +54,10 @@ If rebuilding the search fails (for example OpenAI is down while making embeddin
 | 2 | Product (`/catalog/products/:id`) | opens a row | `GET /api/v1/products/{id}` | specs, description, source page, created and updated dates |
 | 2b | Catalog or Product | presses a source, such as "catalog.pdf · page 4" | `GET /api/v1/products/catalog-pdf` (opened by the browser at `#page=4`) | the catalog page in a panel at the right; a new tab on a phone |
 | 3 | Add product (an overlay on the Catalog; the URL stays `/catalog`) | fills SKU, name, category (suggested from the categories), specs, description; Add product | `POST /api/v1/products` | the new product, with an "added" toast |
-| 4 | Edit product (`/catalog/products/:id/edit`) | changes fields; Save changes (off until something changed) | `PATCH /api/v1/products/{id}` with only the changed fields | the product, with a "Changes saved." toast |
+| 4 | Edit product (an overlay on the Catalog or the Product; the URL stays the same) | changes fields; Save changes (off until something changed) | `PATCH /api/v1/products/{id}` with only the changed fields | the product, with a "Changes saved." toast |
 | 5 | Product, or a row's Delete → confirm dialog | Delete, then Delete product (Escape or Cancel closes it) | `DELETE /api/v1/products/{id}` | the Catalog, with a "deleted" toast |
 
-The Add product modal pops in like a bubble (without the animation if the person's system asks for less motion) over the list, which keeps its URL, filters and page. Once something is typed, Escape and a click outside only make it wobble, so a half-filled form isn't lost by accident; Cancel and × still close it.
+The Add and Edit modals pop in like a bubble (without the animation if the person's system asks for less motion) over the screen they were opened from, which keeps its URL, filters and page. Once something is typed, Escape and a click outside only make them wobble, so a half-filled form isn't lost by accident; Cancel and × still close them.
 
 After every change the app asks `GET /api/v1/health` again; if `search_up_to_date` is false, the catalog and product screens say the change is saved but quotes may not see it yet.
 
@@ -71,7 +72,8 @@ Products are always linked by `id`, never by SKU, because the SKU can be changed
 | A field is missing, too long, or the SKU has bad characters | none: the browser checks the backend's rules first | nothing is sent; each message sits under its field and the first one gets focus |
 | The API still refuses a field | `invalid_request` (422) | stays on the form; each message sits under its field (`details[].field`, such as `body.sku`) |
 | The SKU is used by another live product | `sku_taken` (409) | stays on the form; the error sits under SKU with a **View it** link to that product (found with `?sku=`); it goes away once the SKU is changed |
-| The product was deleted meanwhile (open, edit or delete) | `not_found` (404) | the not-found state, with a link back to the Catalog |
+| The product was deleted meanwhile (open or delete) | `not_found` (404) | the not-found state, with a link back to the Catalog |
+| The product was deleted while it was being edited | `not_found` (404) | over the Catalog: "Not saved. This product has been deleted since you opened it.", and it goes from the list; over the Product: the not-found state |
 | The id in the URL isn't a UUID | `invalid_request` (422) | the same not-found state |
 | Anything else, or the server can't be reached | `internal_error` (500), `network_error` | a "Not saved." banner above the form, which keeps what was typed; a list or product that can't load shows the message with **Try again** |
 | Deleting fails | any | the dialog stays open and shows the message |

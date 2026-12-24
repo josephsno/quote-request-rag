@@ -21,19 +21,22 @@ import { toast } from "@/lib/toast";
 
 import { AddProduct } from "./add-product";
 import styles from "./catalog.module.css";
+import { EditProduct } from "./edit-product";
 import { useRefreshHealth } from "./use-refresh-health";
 
 export const PAGE_SIZE = 10;
 
 /**
  * /catalog?category=&q=&page=: every product, filtered and paged, all held in the URL.
- * Adding a product opens over it.
+ * Adding and editing a product open over it.
  */
 export function CatalogListRoute() {
   const [params, setParams] = useSearchParams();
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<Product | null>(null);
   const openAdd = () => setAdding(true);
   const closeAdd = useCallback(() => setAdding(false), []);
+  const closeEdit = useCallback(() => setEditing(null), []);
   const category = params.get("category");
   const search = params.get("q") ?? "";
   const page = Math.max(1, Math.floor(Number(params.get("page"))) || 1);
@@ -116,7 +119,7 @@ export function CatalogListRoute() {
   } else {
     body = (
       <>
-        <ProductTable products={data?.items} onDelete={setToDelete} />
+        <ProductTable products={data?.items} onEdit={setEditing} onDelete={setToDelete} />
         {data && (
           <CardFoot>
             <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} hrefFor={hrefFor} />
@@ -157,6 +160,7 @@ export function CatalogListRoute() {
         </Card>
       </div>
       {adding && <AddProduct onClose={closeAdd} />}
+      {editing && <EditProduct product={editing} onClose={closeEdit} />}
       {toDelete && (
         <DeleteProductDialog
           product={toDelete}

@@ -3,7 +3,6 @@ import { Link } from "react-router";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { ButtonLink } from "@/components/ui/button-link";
 import { Card, CardBody, CardFoot } from "@/components/ui/card";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { useProducts } from "@/features/catalog/api/get-products";
@@ -26,8 +25,7 @@ interface ProductFormProps {
   /** Existing categories, offered as suggestions. */
   categories: string[];
   submitLabel: string;
-  /** What Cancel does: a URL to go to, or a function to call. */
-  onCancel: string | (() => void);
+  onCancel: () => void;
   /** Told whether anything differs from `initial`, each time a field changes. */
   onDirtyChange?: (dirty: boolean) => void;
   /** The product being edited, so a taken SKU isn't reported as its own. */
@@ -87,10 +85,13 @@ export function ProductForm({
   const skuError = errorFor("sku");
 
   // An error not about one field, such as a network failure, goes above the form.
-  const generalError =
-    error instanceof ApiError && Object.keys(fromApi).length === 0 && error.code !== "not_found"
-      ? error.message
-      : null;
+  let generalError: string | null = null;
+  if (error instanceof ApiError && Object.keys(fromApi).length === 0) {
+    generalError =
+      error.code === "not_found"
+        ? "This product has been deleted since you opened it."
+        : error.message;
+  }
 
   const unchanged = PRODUCT_FIELDS.every((f) => trimmed[f] === initial[f]);
 
@@ -222,15 +223,9 @@ export function ProductForm({
           <CardFoot className={styles.foot}>
             {footNote && <span className={styles.note}>{footNote}</span>}
             <div className={styles.footEnd}>
-              {typeof onCancel === "string" ? (
-                <ButtonLink to={onCancel} variant="ghost">
-                  Cancel
-                </ButtonLink>
-              ) : (
-                <Button variant="ghost" onClick={onCancel}>
-                  Cancel
-                </Button>
-              )}
+              <Button variant="ghost" onClick={onCancel}>
+                Cancel
+              </Button>
               <Button
                 type="submit"
                 variant="primary"

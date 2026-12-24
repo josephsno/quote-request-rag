@@ -270,32 +270,70 @@ describe("add product", () => {
 });
 
 describe("edit product", () => {
-  it("sends only the fields that changed", async () => {
-    const { requests } = fakeCatalogApi([makeProduct(1)]);
-    const router = renderApp(`/catalog/products/${makeProduct(1).id}/edit`);
-    await screen.findByRole("heading", { name: "Edit Product 1" });
-    const save = screen.getByRole("button", { name: "Save changes" });
-    expect(save).toBeDisabled(); // nothing changed yet
+  async function rename(dialog: HTMLElement, name: string) {
+    await userEvent.clear(within(dialog).getByLabelText("Name"));
+    await userEvent.type(within(dialog).getByLabelText("Name"), name);
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
+  }
+  const closed = () => waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 
-    await userEvent.clear(screen.getByLabelText("Name"));
-    await userEvent.type(screen.getByLabelText("Name"), "Renamed product");
-    await userEvent.click(save);
+  it("opens over the list, sends only what changed, and stays on the list", async () => {
+    const { requests } = fakeCatalogApi(many(12));
+    const router = renderApp("/catalog?page=2");
+    await userEvent.click(await screen.findByRole("button", { name: "Edit Product 11" }));
+    const dialog = screen.getByRole("dialog", { name: "Edit Product 11" });
+    expect(within(dialog).getByRole("button", { name: "Save changes" })).toBeDisabled();
 
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe(`/catalog/products/${makeProduct(1).id}`),
-    );
-    expect(await screen.findByRole("heading", { name: "Renamed product" })).toBeInTheDocument();
-    expect(screen.getByText("✓ Changes saved.")).toBeInTheDocument();
+    await rename(dialog, "Renamed product");
+
+    expect(await screen.findByText("✓ Changes saved.")).toBeInTheDocument();
+    await closed();
+    expect(await screen.findByRole("link", { name: "Renamed product" })).toBeInTheDocument();
+    expect(router.state.location).toMatchObject({ pathname: "/catalog", search: "?page=2" });
     const patch = requests.find((r) => r.method === "PATCH");
     expect(patch?.body).toEqual({ name: "Renamed product" });
   });
 
-  it("shows not found when the product is gone", async () => {
-    fakeCatalogApi([]);
-    renderApp(`/catalog/products/${makeProduct(1).id}/edit`);
+  it("opens over the product's own screen, which shows the change", async () => {
+    fakeCatalogApi([makeProduct(1)]);
+    const router = renderApp(`/catalog/products/${makeProduct(1).id}`);
+    await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
 
-    expect(
-      await screen.findByRole("heading", { name: "This product isn't in the catalog" }),
-    ).toBeInTheDocument();
+    await rename(screen.getByRole("dialog", { name: "Edit Product 1" }), "Renamed product");
+
+    await closed();
+    expect(screen.getByRole("heading", { name: "Renamed product" })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(`/catalog/products/${makeProduct(1).id}`);
+  });
+
+  it("closes when its link opens the product that has the SKU", async () => {
+    fakeCatalogApi([makeProduct(1), makeProduct(2)]);
+    renderApp(`/catalog/products/${makeProduct(1).id}`);
+    await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
+    const sku = within(screen.getByRole("dialog")).getByLabelText("SKU");
+    await userEvent.clear(sku);
+    await userEvent.type(sku, "SKU-2");
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+    await userEvent.click(await screen.findByRole("link", { name: "View it" }));
+
+    expect(await screen.findByRole("heading", { name: "Product 2" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("says so when the product was deleted meanwhile", async () => {
+    const { products } = fakeCatalogApi(many(2));
+    renderApp("/catalog");
+    await userEvent.click(await screen.findByRole("button", { name: "Edit Product 1" }));
+    products.shift(); // someone else deletes it
+
+    await rename(screen.getByRole("dialog"), "Renamed product");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Not saved. This product has been deleted since you opened it.",
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole("link", { name: "Product 1" })).not.toBeInTheDocument(),
+    );
   });
 });

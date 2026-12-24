@@ -2,7 +2,6 @@ import { Link } from "react-router";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ButtonLink } from "@/components/ui/button-link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProductSource } from "@/features/catalog/components/product-source";
 import type { Product } from "@/features/catalog/types";
@@ -15,11 +14,12 @@ interface ProductTableProps {
   products: Product[] | undefined;
   /** How many grey rows to show while loading. */
   loadingRows?: number;
+  onEdit: (product: Product) => void;
   onDelete: (product: Product) => void;
 }
 
 /** The catalog's products, one per row; on a phone, one card per product. */
-export function ProductTable({ products, loadingRows = 5, onDelete }: ProductTableProps) {
+export function ProductTable({ products, loadingRows = 5, onEdit, onDelete }: ProductTableProps) {
   return (
     <div className={styles.wrap}>
       <table className={styles.table}>
@@ -56,14 +56,14 @@ export function ProductTable({ products, loadingRows = 5, onDelete }: ProductTab
                     {formatDate(product.updated_at)}
                   </td>
                   <td className={styles.actions}>
-                    <ButtonLink
-                      to={`/catalog/products/${product.id}/edit`}
+                    <Button
                       variant="ghost"
                       size="sm"
                       aria-label={`Edit ${product.name}`}
+                      onClick={() => onEdit(product)}
                     >
                       Edit
-                    </ButtonLink>
+                    </Button>
                     <Button
                       variant="ghost"
                       size="sm"
