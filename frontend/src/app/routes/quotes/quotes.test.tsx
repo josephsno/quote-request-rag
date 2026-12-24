@@ -350,9 +350,7 @@ describe("results", () => {
     ).toHaveAttribute("href", `/catalog/products/${TRUCKS.matches[0]!.product_id}`);
 
     const press = screen.getByRole("article", { name: /workshop press/ });
-    expect(
-      within(press).getByText("✎ Added in the app, not in the catalog PDF"),
-    ).toBeInTheDocument();
+    expect(within(press).getByText("Added in the app, not in the catalog PDF")).toBeInTheDocument();
     expect(within(press).getByText("No quantity given")).toBeInTheDocument();
   });
 
@@ -392,7 +390,7 @@ describe("results", () => {
     await user.click(screen.getByRole("button", { name: "Copy SKUs" }));
 
     expect(await navigator.clipboard.readText()).toBe("2 x HPT-2500S\n1 x PRS-20");
-    expect(await screen.findByText("✓ Copied 2 SKUs.")).toBeInTheDocument();
+    expect(await screen.findByText("Copied 2 SKUs.")).toBeInTheDocument();
   });
 
   it("lets the person settle every item, then copy a reply", async () => {
@@ -426,7 +424,7 @@ describe("results", () => {
       "- 2 x Hand Pallet Truck 2500 (HPT-2500)\n  Please note: this differs from the 800 mm you asked for.\n- 4 x Hydraulic Workshop Press (PRS-20)",
     );
     expect(copied).toContain("Sorry, we don't sell:\n- ergonomic office chairs");
-    expect(await screen.findByText("✓ Copied the reply.")).toBeInTheDocument();
+    expect(await screen.findByText("Copied the reply.")).toBeInTheDocument();
     expect(await screen.findByText("Written before your changes below")).toBeInTheDocument();
     expect(summaryCalls).toHaveLength(1);
   });
@@ -548,7 +546,7 @@ describe("summary", () => {
     ).toBeInTheDocument();
     await user.click(within(summaryBox()).getByRole("button", { name: "Copy" }));
     expect(await navigator.clipboard.readText()).toBe(SUMMARY);
-    expect(await screen.findByText("✓ Copied the summary.")).toBeInTheDocument();
+    expect(await screen.findByText("Copied the summary.")).toBeInTheDocument();
   });
 
   it("says when it was written without AI", async () => {

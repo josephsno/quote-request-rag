@@ -20,6 +20,9 @@
   font-weight: 800;
   letter-spacing: 0.02em;
 }
+.avatar svg {
+  font-size: 14px;
+}
 .main {
   flex: 1;
   min-width: 0;

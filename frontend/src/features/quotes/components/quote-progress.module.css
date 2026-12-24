@@ -57,6 +57,9 @@
   font-size: 12px;
   flex: none;
 }
+.dot svg {
+  stroke-width: 3.5;
+}
 .done {
   color: var(--text-muted);
 }

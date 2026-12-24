@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 
+import { Icon } from "@/components/ui/icon";
 import { dismissToast, getToasts, subscribeToToasts } from "@/lib/toast";
 
 import styles from "./toaster.module.css";
@@ -11,9 +12,10 @@ export function Toaster() {
     <div className={styles.region} role="status" aria-live="polite">
       {toasts.map((t) => (
         <div key={t.id} className={styles.toast}>
-          <span>✓ {t.message}</span>
+          <Icon name="check" />
+          <span>{t.message}</span>
           <button className={styles.close} aria-label="Dismiss" onClick={() => dismissToast(t.id)}>
-            ×
+            <Icon name="close" />
           </button>
         </div>
       ))}

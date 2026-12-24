@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { HoverCard } from "@/components/ui/hover-card";
+import { Icon } from "@/components/ui/icon";
 import { PdfPageLink } from "@/components/ui/pdf-page-link";
 import { MatchPeek } from "@/features/quotes/components/match-peek";
 import type { ItemResult, Match } from "@/features/quotes/types";
@@ -199,7 +200,9 @@ function MatchRow({
         </HoverCard>
         <div className={styles.meta}>
           {match.source.page === null ? (
-            <span className={styles.app}>✎ Added in the app, not in the catalog PDF</span>
+            <span className={styles.app}>
+              <Icon name="pencil" /> Added in the app, not in the catalog PDF
+            </span>
           ) : (
             <PdfPageLink
               url={CATALOG_PDF_URL}

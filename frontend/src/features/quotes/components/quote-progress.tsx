@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { Card, CardBody } from "@/components/ui/card";
+import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import styles from "./quote-progress.module.css";
@@ -61,7 +62,7 @@ export function QuoteProgress({ fromFile }: QuoteProgressProps) {
                 aria-current={i === current ? "step" : undefined}
               >
                 <span className={styles.dot} aria-hidden="true">
-                  {i < current ? "✓" : ""}
+                  {i < current && <Icon name="check" />}
                 </span>
                 {step}
               </li>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import type { SummaryState } from "@/features/quotes/hooks/use-quote-summary";
 import type { QuoteResponse } from "@/features/quotes/types";
 import { useTypewriter } from "@/hooks/use-typewriter";
@@ -46,7 +47,7 @@ export function AiSummary({
       aria-busy={writing}
     >
       <div className={styles.avatar} aria-hidden="true">
-        {ai ? "AI" : "≡"}
+        {ai ? "AI" : <Icon name="lines" />}
       </div>
       <div className={styles.main}>
         <div className={styles.head}>
