@@ -16,11 +16,12 @@ describe("app routes", () => {
     expect(screen.getByRole("link", { name: "New quote" })).toHaveAttribute("aria-current", "page");
   });
 
-  it("opens the results screen", async () => {
+  it("sends the results screen back to New quote when there is no answer yet", async () => {
     mockFetch(() => jsonResponse(HEALTH));
-    renderApp("/quotes/result");
+    const router = renderApp("/quotes/result");
 
-    expect(await screen.findByRole("heading", { name: "Results" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "New quote" })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/quotes/new");
   });
 
   it("shows a not-found page for an unknown URL", async () => {

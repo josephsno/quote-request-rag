@@ -1,0 +1,26 @@
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 3px;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-sm);
+}
+.tab {
+  font: inherit;
+  font-weight: 600;
+  font-size: var(--text-sm);
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 6px 14px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.tab[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+.tab:disabled {
+  cursor: not-allowed;
+}

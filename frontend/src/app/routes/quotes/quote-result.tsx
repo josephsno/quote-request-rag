@@ -1,0 +1,149 @@
+import { Link, Navigate, useNavigate } from "react-router";
+
+import { PageHead } from "@/components/layout/page-head";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
+import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { QuoteItem } from "@/features/quotes/components/quote-item";
+import { QuoteSummary } from "@/features/quotes/components/quote-summary";
+import { resetQuoteSession, useQuoteSession } from "@/features/quotes/stores/quote-session";
+import type { QuoteResponse } from "@/features/quotes/types";
+import { orderItems, skuLines } from "@/features/quotes/utils/quote-rules";
+import { toast } from "@/lib/toast";
+
+import styles from "./quotes.module.css";
+
+async function copy(text: string, done: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(done);
+  } catch {
+    toast("Copying isn't allowed here. Select the text and copy it instead.");
+  }
+}
+
+/** "From buyer@example.com · Example Garage Ltd · needed by 15 January", from what the request said. */
+function requestedBy(response: QuoteResponse, sourceLabel: string) {
+  const parts = [
+    response.contact_email && (
+      <>
+        From <strong>{response.contact_email}</strong>
+      </>
+    ),
+    response.company,
+    response.needed_by && (
+      <>
+        needed by <strong>{response.needed_by}</strong>
+      </>
+    ),
+  ].filter(Boolean);
+  if (parts.length === 0) return `From ${sourceLabel}`;
+  return parts.map((part, i) => (
+    <span key={i}>
+      {i > 0 && " · "}
+      {part}
+    </span>
+  ));
+}
+
+/**
+ * /quotes/result: the last answer, needs-review items first. The answer is kept in memory
+ * only, so after a refresh there is nothing to show and this goes back to New quote.
+ */
+export function QuoteResultRoute() {
+  const { result } = useQuoteSession();
+  const navigate = useNavigate();
+  if (!result) return <Navigate to="/quotes/new" replace />;
+
+  const { response, sourceLabel } = result;
+  const items = orderItems(response.items);
+  const review = items.filter((i) => i.status === "needs_review").length;
+  const skus = skuLines(response);
+  const skuCount = skus ? skus.split("\n").length : 0;
+
+  function startOver() {
+    resetQuoteSession();
+    void navigate("/quotes/new");
+  }
+
+  const breadcrumb = (
+    <>
+      <Link to="/quotes/new">New quote</Link> / Results
+    </>
+  );
+
+  if (items.length === 0) {
+    return (
+      <>
+        <PageHead title="No products found" breadcrumb={breadcrumb} />
+        <Card>
+          <EmptyState
+            icon="?"
+            title="We couldn't find any products in this request"
+            action={<ButtonLink to="/quotes/new">Edit the request</ButtonLink>}
+          >
+            It may not list products, or it may describe them in a way we don't recognise. Try
+            putting each product on its own line, with a quantity.
+          </EmptyState>
+        </Card>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <PageHead
+        title={`${items.length} ${items.length === 1 ? "product" : "products"} requested`}
+        breadcrumb={breadcrumb}
+        description={requestedBy(response, sourceLabel)}
+        actions={
+          <>
+            <Button
+              disabled={skuCount === 0}
+              onClick={() =>
+                void copy(skus, `Copied ${skuCount} ${skuCount === 1 ? "SKU" : "SKUs"}.`)
+              }
+            >
+              Copy SKUs
+            </Button>
+            <Button variant="primary" onClick={startOver}>
+              New quote
+            </Button>
+          </>
+        }
+      />
+      <div className={styles.stack}>
+        <QuoteSummary response={response} />
+        {review > 0 && (
+          <Alert
+            tone="review"
+            title={
+              review === 1
+                ? "1 item needs a person to check it."
+                : `${review} items need a person to check them.`
+            }
+          >
+            {review === 1 ? "It is listed first." : "They are listed first."}
+          </Alert>
+        )}
+        {response.mode === "offline" && (
+          <Alert tone="info" title="Offline mode.">
+            Matching uses keywords only, so different wording (“hard hats” for “safety helmet”) can
+            be missed. Cost is $0.
+          </Alert>
+        )}
+        <div className={styles.items}>
+          {items.map((item, i) => (
+            <QuoteItem
+              key={`${item.description}-${i}`}
+              item={item}
+              onCopySku={(sku) => void copy(sku, `Copied ${sku}.`)}
+            />
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}

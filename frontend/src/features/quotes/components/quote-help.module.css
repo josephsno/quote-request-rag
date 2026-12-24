@@ -1,0 +1,46 @@
+.aside {
+  display: grid;
+  gap: var(--s4);
+}
+.aside h2 {
+  font-size: var(--text-md);
+  margin-bottom: var(--s3);
+}
+.how {
+  counter-reset: how;
+  display: grid;
+  gap: var(--s3);
+  padding: 0;
+  margin: 0;
+}
+.how li {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: var(--s2);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.how li::before {
+  counter-increment: how;
+  content: counter(how);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+}
+.lead {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin-bottom: var(--s3);
+}
+.samples {
+  display: flex;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}

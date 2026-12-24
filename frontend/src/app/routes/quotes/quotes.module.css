@@ -1,0 +1,21 @@
+/* Layout shared by the quote screens. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--s6);
+  align-items: start;
+}
+.stack {
+  display: grid;
+  gap: var(--s4);
+}
+.items {
+  display: grid;
+  gap: var(--s4);
+}
+
+@media (max-width: 760px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+}
