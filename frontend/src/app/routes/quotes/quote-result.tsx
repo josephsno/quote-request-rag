@@ -80,8 +80,8 @@ function ResultSummary({ result }: { result: QuoteResult }) {
 /**
  * /quotes/result: the last answer, needs-review items first, under a summary that is
  * written while the cards can already be used. The person settles each item, then copies the
- * reply. The answer is kept in memory
- * only, so after a refresh there is nothing to show and this goes back to New quote.
+ * reply. The answer is kept in
+ * the browser tab, so a refresh keeps it; with no answer, this goes back to New quote.
  */
 export function QuoteResultRoute() {
   const { result } = useQuoteSession();

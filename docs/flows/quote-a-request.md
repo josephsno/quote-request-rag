@@ -70,7 +70,7 @@ An item is `matched` only when its best product is relevant (enough of the reque
 
 The summary is sent only the results (each item's best product), never the raw request. A finished summary is kept with the results, so coming back to them shows it without writing it again. It isn't rewritten after the person changes an item; it then says "Written before your changes below".
 
-The request, the results and the person's changes are held in memory, not in the URL: going to the catalog and back keeps them, but refreshing the page loses them, and `/quotes/result` then goes back to New quote. **New quote** clears them all.
+The request, the results and the person's changes are kept in the browser tab (`sessionStorage`), never in the URL or on the server: going to the catalog and back, or refreshing, keeps them. Closing the tab clears them, unless the browser reopens that tab. A chosen file isn't kept after a refresh and has to be chosen again. `/quotes/result` with nothing kept, such as in a new tab, goes to New quote. **New quote** clears them all.
 
 The screen checks the text and the file before sending (empty, too long, wrong type, over 5 MB, empty file), with the same limits as the API, so those never reach the server.
 
@@ -98,7 +98,7 @@ The screen checks the text and the file before sending (empty, too long, wrong t
 | Matching ran offline | 200 with `mode: "offline"` | an info banner: keywords only, so other wording can be missed |
 | A match has `source.page: null` | 200 | "Added in the app, not in the catalog PDF" instead of a page number |
 | The catalog PDF is no longer on the server | `not_found` (404) | the panel or tab shows the API's plain error, since the browser opens the file itself |
-| The matched product was deleted since | `not_found` (404) on step 4 | the product's not-found screen, with **Back to the catalog**; the browser's back button returns to the results, which are still in memory |
+| The matched product was deleted since | `not_found` (404) on step 4 | the product's not-found screen, with **Back to the catalog**; the browser's back button returns to the results, which are still there |
 
 ## Where it lives
 
