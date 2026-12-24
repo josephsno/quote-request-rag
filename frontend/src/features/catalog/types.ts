@@ -33,6 +33,9 @@ export interface CategoryCount {
 /** GET /products filters and paging. A type, not an interface, so it fits the client's Query. */
 export type ProductsQuery = {
   category?: string;
+  /** Words to find in the SKU, name, category or specs. */
+  q?: string;
+  /** One whole SKU. */
   sku?: string;
   limit: number;
   offset: number;

@@ -8,7 +8,7 @@ Someone who looks after the catalog browses products and adds, changes or remove
 
 ```mermaid
 flowchart LR
-  C[Catalog<br/>filter by category or SKU] -->|open a row| D[Product]
+  C[Catalog<br/>filter by category, or search] -->|open a row| D[Product]
   C -->|+ Add product| F[Add product<br/>a bubble over the list]
   F -->|Cancel, ×, Escape| C
   F -->|Save| D
@@ -49,7 +49,7 @@ If rebuilding the search fails (for example OpenAI is down while making embeddin
 
 | # | Screen (app route) | Person does | API call | They see |
 | --- | --- | --- | --- | --- |
-| 1 | Catalog (`/catalog?category=&sku=&page=`) | picks a category chip, types a SKU (sent 300 ms after typing stops), pages | `GET /api/v1/products?category=&sku=&limit=10&offset=` and `GET /api/v1/products/categories` for the chips | a table of 10 products, "Showing 11–20 of 36" and page links |
+| 1 | Catalog (`/catalog?category=&q=&page=`) | picks a category chip, types a name, part of a SKU or a size (sent 300 ms after typing stops), pages | `GET /api/v1/products?category=&q=&limit=10&offset=` and `GET /api/v1/products/categories` for the chips | a table of 10 products, "Showing 11–20 of 36" and page links |
 | 2 | Product (`/catalog/products/:id`) | opens a row | `GET /api/v1/products/{id}` | specs, description, source page, created and updated dates |
 | 2b | Catalog or Product | presses a source, such as "catalog.pdf · page 4" | `GET /api/v1/products/catalog-pdf` (opened by the browser at `#page=4`) | the catalog page in a panel at the right; a new tab on a phone |
 | 3 | Add product (an overlay on the Catalog; the URL stays `/catalog`) | fills SKU, name, category (suggested from the categories), specs, description; Add product | `POST /api/v1/products` | the new product, with an "added" toast |
@@ -59,6 +59,8 @@ If rebuilding the search fails (for example OpenAI is down while making embeddin
 The Add product modal pops in like a bubble (without the animation if the person's system asks for less motion) over the list, which keeps its URL, filters and page. Once something is typed, Escape and a click outside only make it wobble, so a half-filled form isn't lost by accident; Cancel and × still close it.
 
 After every change the app asks `GET /api/v1/health` again; if `search_up_to_date` is false, the catalog and product screens say the change is saved but quotes may not see it yet.
+
+The search finds products with every word typed somewhere in the SKU, name, category or specs, in any order or case. "pallets" also finds "pallet". It looks for the words themselves, not their meaning, as quotes do.
 
 Products are always linked by `id`, never by SKU, because the SKU can be changed. Deleting is soft: the row stays in the database with `deleted_at` set and is hidden everywhere, and the SKU can be used again.
 
@@ -73,7 +75,7 @@ Products are always linked by `id`, never by SKU, because the SKU can be changed
 | The id in the URL isn't a UUID | `invalid_request` (422) | the same not-found state |
 | Anything else, or the server can't be reached | `internal_error` (500), `network_error` | a "Not saved." banner above the form, which keeps what was typed; a list or product that can't load shows the message with **Try again** |
 | Deleting fails | any | the dialog stays open and shows the message |
-| No product has the SKU | 200 with `items: []` | "No product has the SKU …", with **Clear search** and **Add this product** |
+| Nothing matches the search | 200 with `items: []` | "Nothing matches …" (and the category, if one is picked), with **Clear search** and **Add this product** |
 | No products in the category | 200 with `items: []` | an empty state with **Show all categories** |
 | The catalog is empty | 200 with `items: []` | "The catalog is empty", with **+ Add product** |
 | A page past the end (`?page=9`) | 200 with `items: []` | "There is no page 9", with a link to page 1 |

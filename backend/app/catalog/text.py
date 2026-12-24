@@ -38,10 +38,10 @@ def specs_in(text: str) -> set[str]:
 
 def tokens(text: str) -> list[str]:
     words = re.findall(r"\d+(?:\.\d+)?[a-z]*|[a-z]+", normalise(text))
-    return [_singular(word) for word in words if word not in STOPWORDS]
+    return [singular(word) for word in words if word not in STOPWORDS]
 
 
-def _singular(word: str) -> str:
+def singular(word: str) -> str:
     if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
         return word[:-1]
     return word

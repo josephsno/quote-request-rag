@@ -1,6 +1,6 @@
 """/api/v1/products: list, read, add, change and remove products.
 
-    GET    /api/v1/products?category=&sku=&limit=&offset=
+    GET    /api/v1/products?category=&q=&sku=&limit=&offset=
     GET    /api/v1/products/categories
     GET    /api/v1/products/catalog-pdf
     POST   /api/v1/products
@@ -33,9 +33,13 @@ def list_products(
     catalog: Catalog,
     page: Paging,
     category: Annotated[str | None, Query(description="Only this category, any case")] = None,
+    q: Annotated[
+        str | None,
+        Query(max_length=100, description="Only products with every one of these words in the SKU, name, category or specs"),
+    ] = None,
     sku: Annotated[str | None, Query(description="Only the product with this SKU, any case")] = None,
 ) -> Page[Product]:
-    items, total = catalog.list_products(category=category, sku=sku, limit=page.limit, offset=page.offset)
+    items, total = catalog.list_products(category=category, sku=sku, q=q, limit=page.limit, offset=page.offset)
     return page_of(items, total, page)
 
 

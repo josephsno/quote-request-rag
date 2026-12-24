@@ -26,7 +26,7 @@ import { useRefreshHealth } from "./use-refresh-health";
 export const PAGE_SIZE = 10;
 
 /**
- * /catalog?category=&sku=&page=: every product, filtered and paged, all held in the URL.
+ * /catalog?category=&q=&page=: every product, filtered and paged, all held in the URL.
  * Adding a product opens over it.
  */
 export function CatalogListRoute() {
@@ -35,12 +35,12 @@ export function CatalogListRoute() {
   const openAdd = () => setAdding(true);
   const closeAdd = useCallback(() => setAdding(false), []);
   const category = params.get("category");
-  const sku = params.get("sku") ?? "";
+  const search = params.get("q") ?? "";
   const page = Math.max(1, Math.floor(Number(params.get("page"))) || 1);
 
   const products = useProducts({
     category: category ?? undefined,
-    sku: sku || undefined,
+    q: search || undefined,
     limit: PAGE_SIZE,
     offset: (page - 1) * PAGE_SIZE,
   });
@@ -53,7 +53,7 @@ export function CatalogListRoute() {
 
   /** Changes filters in the URL. A new filter starts again at page 1. */
   const setFilter = useCallback(
-    (key: "category" | "sku", value: string | null, replace = false) => {
+    (key: "category" | "q", value: string | null, replace = false) => {
       setParams(
         (current) => {
           const next = new URLSearchParams(current);
@@ -62,12 +62,12 @@ export function CatalogListRoute() {
           next.delete("page");
           return next;
         },
-        { replace }, // typing a SKU replaces the entry, so Back doesn't step through each letter
+        { replace }, // typing replaces the entry, so Back doesn't step through each letter
       );
     },
     [setParams],
   );
-  const onSkuChange = useCallback((value: string) => setFilter("sku", value, true), [setFilter]);
+  const onSearchChange = useCallback((value: string) => setFilter("q", value, true), [setFilter]);
 
   const hrefFor = (n: number) => {
     const next = new URLSearchParams(params);
@@ -105,7 +105,7 @@ export function CatalogListRoute() {
   } else if (data && data.items.length === 0) {
     body = (
       <NoProducts
-        sku={sku}
+        search={search}
         category={category}
         page={page}
         hrefFor={hrefFor}
@@ -146,10 +146,10 @@ export function CatalogListRoute() {
         <Card>
           <CardHead>
             <CatalogFilters
-              sku={sku}
+              search={search}
               category={category}
               categories={categories.data ?? []}
-              onSkuChange={onSkuChange}
+              onSearchChange={onSearchChange}
               onCategoryChange={(value) => setFilter("category", value)}
             />
           </CardHead>
@@ -174,31 +174,31 @@ export function CatalogListRoute() {
 }
 
 interface NoProductsProps {
-  sku: string;
+  search: string;
   category: string | null;
   page: number;
   hrefFor: (page: number) => string;
   onAdd: () => void;
-  onClear: (key: "category" | "sku", value: null) => void;
+  onClear: (key: "category" | "q", value: null) => void;
 }
 
 /** Why the list is empty, and the way out of it. */
-function NoProducts({ sku, category, page, hrefFor, onAdd, onClear }: NoProductsProps) {
-  if (sku) {
+function NoProducts({ search, category, page, hrefFor, onAdd, onClear }: NoProductsProps) {
+  if (search) {
     return (
       <EmptyState
         icon="⌕"
-        title={`No product has the SKU “${sku}”`}
+        title={`Nothing matches “${search}”${category ? ` in ${category}` : ""}`}
         action={
           <div className={styles.emptyActions}>
-            <Button onClick={() => onClear("sku", null)}>Clear search</Button>
+            <Button onClick={() => onClear("q", null)}>Clear search</Button>
             <Button variant="primary" onClick={onAdd}>
               Add this product
             </Button>
           </div>
         }
       >
-        Check the spelling, or clear the search to see every product.
+        Check the spelling, try fewer words, or clear the search.
       </EmptyState>
     );
   }

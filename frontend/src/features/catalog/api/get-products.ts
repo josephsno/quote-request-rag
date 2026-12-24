@@ -1,4 +1,4 @@
-/** GET /api/v1/products: one page of products, filtered by category or SKU. */
+/** GET /api/v1/products: one page of products, filtered by category, words or SKU. */
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { catalogKeys } from "@/features/catalog/api/keys";

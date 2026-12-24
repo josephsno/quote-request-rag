@@ -65,6 +65,33 @@ def test_products_filter_by_category(client):
     assert all(p["category"] == "Material handling" for p in body["items"])
 
 
+@pytest.mark.parametrize(
+    "q, skus",
+    [
+        ("pallet truck", {"HPT-2000", "HPT-2500", "HPT-2500S", "EPT-1500"}),
+        ("TRUCKS pallets", {"HPT-2000", "HPT-2500", "HPT-2500S", "EPT-1500"}),  # any case, order or plural
+        ("hpt-25", {"HPT-2500", "HPT-2500S"}),  # part of a SKU
+        ("pallet 800 mm", {"HPT-2500S"}),  # words from the name and the specs
+        ("100%", set()),  # % is a character, not "anything"
+        ("unicorn", set()),
+    ],
+)
+def test_products_are_found_by_words(client, q, skus):
+    body = client.get(f"{API}/products", params={"q": q}).json()
+    assert {p["sku"] for p in body["items"]} == skus
+    assert body["total"] == len(skus)
+
+
+def test_search_works_with_a_category_and_ignores_blanks(client):
+    lifting = client.get(f"{API}/products", params={"q": "pallet truck", "category": "Lifting"}).json()
+    assert lifting["total"] == 0
+    assert client.get(f"{API}/products", params={"q": "  "}).json()["total"] == 36
+
+
+def test_long_search_is_refused(client):
+    assert_error(client.get(f"{API}/products", params={"q": "x" * 101}), 422, "invalid_request")
+
+
 def test_products_filter_by_sku_in_any_case(client):
     body = client.get(f"{API}/products", params={"sku": "hpt-2500"}).json()
     assert body["total"] == 1 and body["items"][0]["sku"] == "HPT-2500"
