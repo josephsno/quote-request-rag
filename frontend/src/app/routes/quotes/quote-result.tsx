@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { usePrefetchProduct } from "@/features/catalog/api/get-product";
 import { AiSummary } from "@/features/quotes/components/ai-summary";
 import { QuoteItem } from "@/features/quotes/components/quote-item";
 import { QuoteStatus } from "@/features/quotes/components/quote-status";
@@ -85,6 +86,7 @@ function ResultSummary({ result }: { result: QuoteResult }) {
 export function QuoteResultRoute() {
   const { result } = useQuoteSession();
   const navigate = useNavigate();
+  const prefetchProduct = usePrefetchProduct();
   if (!result) return <Navigate to="/quotes/new" replace />;
 
   const { response, sourceLabel, decisions = {} } = result;
@@ -183,6 +185,7 @@ export function QuoteResultRoute() {
                 choiceChanged={change?.choice !== undefined}
                 onDecide={(next) => saveDecision(index, next)}
                 onCopySku={(sku) => void copy(sku, `Copied ${sku}.`)}
+                onApproach={prefetchProduct}
               />
             );
           })}
