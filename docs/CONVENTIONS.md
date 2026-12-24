@@ -79,7 +79,8 @@ The backend is split into **apps by feature**, the way Django does it. Each app 
 
 - Every endpoint is under **`/api/v1`**. Only a change that breaks existing clients moves to `/api/v2`. Adding a field or an endpoint doesn't.
 - **Resources are plural nouns**: `/products`, `/quotes`. No verbs such as `/getProducts` or `/runQuote`.
-- **One item** is `/products/{sku}`. Use the natural key people already know (the SKU), not an internal number. Match it without regard to case.
+- **One item** is `/products/{product_id}`: the row's UUID `id`, which never changes. Name the path parameter `<thing>_id` and type it `uuid.UUID`, so a malformed id is a 422 `invalid_request`, not a 404.
+- **Business keys are filters, not paths.** Find a product by SKU with `GET /products?sku=HPT-2500`, matched without regard to case. Business keys can then change (a SKU can be renamed) without breaking links.
 - **Lowercase, words joined with hyphens** in paths (`/price-lists`). **No trailing slash.**
 - **Filters, sorting and paging are query parameters** in `snake_case`: `?category=Lifting&limit=20&offset=40`.
 - A sub-path may name a different **input form** of the same action: `POST /quotes/text` takes JSON, `POST /quotes/file` takes an upload. Both return the same `QuoteResponse`.

@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ..core.schemas import UtcDatetime
 
-# SKUs appear in URLs (/products/{sku}), so keep them to letters, digits and hyphens.
+# SKUs are typed and read by people, and used in ?sku= filters: letters, digits and hyphens only.
 Sku = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9][A-Za-z0-9-]*$")]
 Name = Annotated[str, Field(min_length=1, max_length=200)]
 Category = Annotated[str, Field(min_length=1, max_length=100)]
@@ -43,7 +43,7 @@ class Product(ProductFields):
 
 
 class ProductCreate(BaseModel):
-    # Refuse unknown fields, so a typo or an attempt to change the SKU is reported, not ignored.
+    # Refuse unknown fields, so a typo is reported, not ignored.
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     sku: Sku
@@ -54,11 +54,12 @@ class ProductCreate(BaseModel):
 
 
 class ProductUpdate(BaseModel):
-    """Only the fields that are sent change. The SKU can't change: it is how the product is found."""
+    """Only the fields that are sent change. A product is found by its id, so even the SKU can change."""
 
-    # Refuse unknown fields, so a typo or an attempt to change the SKU is reported, not ignored.
+    # Refuse unknown fields, so a typo is reported, not ignored.
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
+    sku: Sku | None = None
     name: Name | None = None
     category: Category | None = None
     specs: LongText | None = None
@@ -78,6 +79,9 @@ class Source(BaseModel):
 
 
 class Match(BaseModel):
+    # The product's id, for /api/v1/products/{id}. Empty only when search runs on products
+    # read straight from the PDF, outside the app (as some tests do).
+    product_id: uuid.UUID | None
     sku: str
     name: str
     score: float

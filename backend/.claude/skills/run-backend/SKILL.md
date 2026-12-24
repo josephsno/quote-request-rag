@@ -18,7 +18,8 @@ Windows, Git Bash. **Every command runs from `backend/`.** The venv lives one le
 for i in $(seq 1 30); do curl -s http://127.0.0.1:8000/api/v1/health && break; sleep 1; done
 curl -s -F "file=@data/requests/request.eml" http://127.0.0.1:8000/api/v1/quotes/file
 curl -s "http://127.0.0.1:8000/api/v1/products?limit=5"
-curl -s http://127.0.0.1:8000/api/v1/products/NOPE   # should be {"error": {"code": "not_found", ...}}
+curl -s "http://127.0.0.1:8000/api/v1/products?sku=HPT-2500"   # one product; its id is for /products/{id}
+curl -s http://127.0.0.1:8000/api/v1/products/01a2a556-0000-7000-8000-000000000000   # {"error": {"code": "not_found", ...}}
 ```
 
 Expected: health shows `"products": 36`. The sample email gives 4 items; the office chairs are `needs_review`, because the catalog doesn't sell chairs.

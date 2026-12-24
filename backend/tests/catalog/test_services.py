@@ -13,6 +13,11 @@ from ..conftest import DATA
 NEW = ProductCreate(sku="NEW-1", name="Test Ladder", category="Access", specs="Height 3 m", description="A ladder.")
 
 
+def id_of(catalog, sku: str):
+    [product], _ = catalog.list_products(sku=sku)
+    return product.id
+
+
 class FlakyEmbedder:
     """Works until told to fail, like OpenAI going down while the app runs."""
 
@@ -38,14 +43,14 @@ def test_change_is_kept_when_search_cannot_be_rebuilt():
     catalog = CatalogService.open(Database("sqlite://"), DATA / "catalog.pdf", embedder=embedder)
     embedder.fail = True
 
-    catalog.create_product(NEW)
+    created = catalog.create_product(NEW)
 
-    assert catalog.get_product("NEW-1").name == "Test Ladder"  # saved
+    assert catalog.get_product(created.id).name == "Test Ladder"  # saved
     assert not catalog.search_up_to_date
     assert len(catalog.search.products) == 36  # the old search keeps working
 
     embedder.fail = False
-    catalog.delete_product("NEW-1")
+    catalog.delete_product(created.id)
     assert catalog.search_up_to_date
 
 
@@ -53,7 +58,7 @@ def test_search_works_with_no_products():
     catalog = CatalogService.open(Database("sqlite://"), DATA / "catalog.pdf")
     _, total = catalog.list_products(category=None, limit=100, offset=0)
     for product in catalog.list_products(category=None, limit=100, offset=0)[0]:
-        catalog.delete_product(product.sku)
+        catalog.delete_product(product.id)
     assert total == 36 and catalog.search.products == []
     assert catalog.search.search(["anything"]) == [(False, [])]
 
@@ -66,7 +71,7 @@ def deleted_rows(catalog) -> list[str]:
 
 def test_delete_keeps_the_row_but_hides_it():
     catalog = CatalogService.open(Database("sqlite://"), DATA / "catalog.pdf")
-    catalog.delete_product("CMP-100")
+    catalog.delete_product(id_of(catalog, "CMP-100"))
 
     assert deleted_rows(catalog) == ["CMP-100"]  # still in the table
     assert catalog.list_products(category=None, limit=100, offset=0)[1] == 35
@@ -75,9 +80,9 @@ def test_delete_keeps_the_row_but_hides_it():
 
 def test_a_deleted_sku_can_be_used_again():
     catalog = CatalogService.open(Database("sqlite://"), DATA / "catalog.pdf")
-    catalog.delete_product("CMP-100")
+    catalog.delete_product(id_of(catalog, "CMP-100"))
     again = catalog.create_product(NEW.model_copy(update={"sku": "cmp-100"}))
-    assert catalog.get_product("CMP-100").id == again.id
+    assert id_of(catalog, "CMP-100") == again.id
     assert deleted_rows(catalog) == ["CMP-100"]  # the old row is still there, still deleted
 
 
@@ -85,5 +90,5 @@ def test_deleting_everything_does_not_bring_the_pdf_back():
     database = Database("sqlite://")
     catalog = CatalogService.open(database, DATA / "catalog.pdf")
     for product in catalog.list_products(category=None, limit=100, offset=0)[0]:
-        catalog.delete_product(product.sku)
+        catalog.delete_product(product.id)
     assert CatalogService.open(database, DATA / "catalog.pdf").search.products == []
