@@ -1,6 +1,7 @@
 """Checks reading the catalog, the text helpers and hybrid search, without the API."""
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from app.catalog.loader import load_catalog
@@ -44,3 +45,25 @@ def test_size_we_do_not_sell_needs_review(search):
 def test_unknown_product_needs_review(search):
     [(sure, _)] = search.search(["ergonomic office chair"])
     assert not sure
+
+
+class HoistEmbedder:
+    """Finds a chain hoist closest in meaning to "engine hoist", and the engine crane second, as OpenAI does."""
+
+    model = "fake"
+
+    def embed(self, texts: list[str]) -> np.ndarray:
+        def vector(text: str) -> tuple[float, float]:
+            if "Manual Chain Hoist 1000" in text or text.startswith("engine hoist"):
+                return (1, 0)
+            return (0.8, 0.6) if "Folding Workshop Crane" in text else (0, 1)
+
+        return np.array([vector(text) for text in texts], dtype=np.float32)
+
+
+def test_the_customers_words_decide_a_tie():
+    # Keywords put the crane first ("for removing engines"), meaning puts the chain hoist first.
+    search = ProductSearch(load_catalog(CATALOG), HoistEmbedder())
+    [(_, matches)] = search.search(["engine hoist, 1000 kg"])
+    assert [m.sku for m in matches[:2]] == ["ENG-1000", "CHB-1000"]
+    assert matches[0].score == matches[1].score  # a tie, so this test is about breaking it

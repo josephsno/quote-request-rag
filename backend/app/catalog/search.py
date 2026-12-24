@@ -3,7 +3,7 @@
 Keyword search (BM25) is good at exact words and part numbers.
 Embedding search is good at meaning ("something to lift pallets").
 A product that lacks a measurement the customer asked for loses part of both scores.
-Reciprocal rank fusion (RRF) then joins the two rankings.
+Reciprocal rank fusion (RRF) then joins the two rankings. When they tie, the customer's own words decide.
 """
 import hashlib
 import math
@@ -132,7 +132,10 @@ class ProductSearch:
             similarity = self.vectors @ query_vector  # unit vectors, so this is cosine
             _add_ranks(fused, similarity * penalty, keep=np.ones(len(similarity), dtype=bool))
 
-        order = [int(i) for i in np.argsort(-fused, kind="stable")[:limit] if fused[i] > 0]
+        # RRF only sees ranks, so two products tie when, say, each ranking puts the other one first.
+        # Then the better keyword score wins; without it, whichever is earlier in the catalog would.
+        ranked = np.lexsort((-keyword_scores, -fused))  # the last key sorts first
+        order = [int(i) for i in ranked[:limit] if fused[i] > 0]
         if not order:
             return False, []
         best = order[0]

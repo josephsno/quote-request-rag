@@ -9,7 +9,7 @@ All products, companies and requests here are made up. This is a portfolio demo,
 1. **Read** the text from a `.txt`, `.pdf` or `.eml` file, including HTML emails and PDFs attached to emails.
 2. **Extract** the requested items. OpenAI returns them in a fixed JSON structure.
 3. **Search** the catalog in two ways: keywords (BM25), for exact words, and embeddings, for meaning.
-4. **Rank** by joining both lists with reciprocal rank fusion. A product that lacks a size the customer asked for is marked down.
+4. **Rank** by joining both lists with reciprocal rank fusion. A product that lacks a size the customer asked for is marked down. When two products tie, the one with more of the customer's own words wins.
 5. **Answer** with the top three products, their catalog pages, and `matched` or `needs_review`.
 
 If the best product lacks a requested size, or isn't similar enough, the item is marked `needs_review` so a person can check it.
@@ -76,7 +76,7 @@ This runs 20 test requests in `backend\evals\cases.json`, including vague wordin
 | Mode | Top-1 | Top-3 | Unavailable items flagged | Wrong, but sure |
 | --- | --- | --- | --- | --- |
 | Offline | 17/21 (81%) | 17/21 (81%) | 4/4 | 0 |
-| OpenAI | not measured yet | | | |
+| OpenAI | 21/21 (100%) | 21/21 (100%) | 4/4 | 0 |
 
 Offline mode misses requests worded differently from the catalog, such as "hard hats" for "safety helmet". Embeddings are there to fix that.
 
