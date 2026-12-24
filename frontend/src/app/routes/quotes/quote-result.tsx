@@ -12,11 +12,18 @@ import { QuoteSummary } from "@/features/quotes/components/quote-summary";
 import { useQuoteSummary } from "@/features/quotes/hooks/use-quote-summary";
 import {
   resetQuoteSession,
+  saveDecision,
   useQuoteSession,
   type QuoteResult,
 } from "@/features/quotes/stores/quote-session";
 import type { QuoteResponse } from "@/features/quotes/types";
-import { orderItems, skuLines } from "@/features/quotes/utils/quote-rules";
+import {
+  countDecisions,
+  decisionFor,
+  replyText,
+  skuLines,
+} from "@/features/quotes/utils/quote-decisions";
+import { orderItems } from "@/features/quotes/utils/quote-rules";
 import { toast } from "@/lib/toast";
 
 import styles from "./quotes.module.css";
@@ -61,6 +68,7 @@ function ResultSummary({ result }: { result: QuoteResult }) {
     <AiSummary
       {...summary}
       mode={result.response.mode}
+      outdated={Object.keys(result.decisions ?? {}).length > 0}
       onStop={summary.stop}
       onRetry={summary.retry}
       onCopy={(text) => void copy(text, "Copied the summary.")}
@@ -70,7 +78,8 @@ function ResultSummary({ result }: { result: QuoteResult }) {
 
 /**
  * /quotes/result: the last answer, needs-review items first, under a summary that is
- * written while the cards can already be used. The answer is kept in memory
+ * written while the cards can already be used. The person settles each item, then copies the
+ * reply. The answer is kept in memory
  * only, so after a refresh there is nothing to show and this goes back to New quote.
  */
 export function QuoteResultRoute() {
@@ -78,10 +87,10 @@ export function QuoteResultRoute() {
   const navigate = useNavigate();
   if (!result) return <Navigate to="/quotes/new" replace />;
 
-  const { response, sourceLabel } = result;
+  const { response, sourceLabel, decisions = {} } = result;
   const items = orderItems(response.items);
-  const review = items.filter((i) => i.status === "needs_review").length;
-  const skus = skuLines(response);
+  const review = countDecisions(response, decisions).undecided;
+  const skus = skuLines(response, decisions);
   const skuCount = skus ? skus.split("\n").length : 0;
 
   function startOver() {
@@ -129,15 +138,21 @@ export function QuoteResultRoute() {
             >
               Copy SKUs
             </Button>
-            <Button variant="primary" onClick={startOver}>
-              New quote
+            <Button onClick={startOver}>New quote</Button>
+            <Button
+              variant="primary"
+              disabled={review > 0}
+              aria-describedby={review > 0 ? "items-left" : undefined}
+              onClick={() => void copy(replyText(response, decisions), "Copied the reply.")}
+            >
+              Copy reply
             </Button>
           </>
         }
       />
       <div className={styles.stack}>
         <ResultSummary result={result} />
-        <QuoteSummary response={response} />
+        <QuoteSummary response={response} decisions={decisions} />
         {review > 0 && (
           <Alert
             tone="review"
@@ -147,7 +162,9 @@ export function QuoteResultRoute() {
                 : `${review} items need a person to check them.`
             }
           >
-            {review === 1 ? "It is listed first." : "They are listed first."}
+            <span id="items-left">
+              Pick a product or say we don&apos;t sell it, then copy the reply.
+            </span>
           </Alert>
         )}
         {response.mode === "offline" && (
@@ -157,13 +174,20 @@ export function QuoteResultRoute() {
           </Alert>
         )}
         <div className={styles.items}>
-          {items.map((item, i) => (
-            <QuoteItem
-              key={`${item.description}-${i}`}
-              item={item}
-              onCopySku={(sku) => void copy(sku, `Copied ${sku}.`)}
-            />
-          ))}
+          {items.map((item) => {
+            const index = response.items.indexOf(item);
+            const change = decisions[index];
+            return (
+              <QuoteItem
+                key={index}
+                item={item}
+                decision={decisionFor(item, change)}
+                choiceChanged={change?.choice !== undefined}
+                onDecide={(next) => saveDecision(index, next)}
+                onCopySku={(sku) => void copy(sku, `Copied ${sku}.`)}
+              />
+            );
+          })}
         </div>
       </div>
     </>

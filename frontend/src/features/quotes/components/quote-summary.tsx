@@ -1,15 +1,22 @@
 import type { QuoteResponse } from "@/features/quotes/types";
+import { countDecisions, type DecisionChanges } from "@/features/quotes/utils/quote-decisions";
 import { formatLatency } from "@/features/quotes/utils/quote-rules";
 
 import styles from "./quote-summary.module.css";
 
-/** Four tiles above the results: items, matched, needs review, and how long it took. */
-export function QuoteSummary({ response }: { response: QuoteResponse }) {
-  const review = response.items.filter((i) => i.status === "needs_review").length;
+interface QuoteSummaryProps {
+  response: QuoteResponse;
+  decisions: DecisionChanges;
+}
+
+/** Tiles above the results: where the items stand after the person's changes, and the time taken. */
+export function QuoteSummary({ response, decisions }: QuoteSummaryProps) {
+  const { chosen, notSold, undecided } = countDecisions(response, decisions);
   const tiles = [
     { label: "Items", value: String(response.items.length), tone: "" },
-    { label: "Matched", value: String(response.items.length - review), tone: styles.matched },
-    { label: "Needs review", value: String(review), tone: styles.review },
+    { label: "Matched", value: String(chosen), tone: styles.matched },
+    { label: "Needs review", value: String(undecided), tone: styles.review },
+    ...(notSold > 0 ? [{ label: "Not sold", value: String(notSold), tone: "" }] : []),
     {
       label: "Time",
       value: formatLatency(response.latency_ms),

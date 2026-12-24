@@ -9,6 +9,8 @@ import styles from "./ai-summary.module.css";
 
 interface AiSummaryProps extends SummaryState {
   mode: QuoteResponse["mode"];
+  /** The person changed the results since, so the text may no longer be right. */
+  outdated: boolean;
   onStop: () => void;
   onRetry: () => void;
   onCopy: (text: string) => void;
@@ -20,7 +22,16 @@ interface AiSummaryProps extends SummaryState {
  * when the screen opened is shown at once. The text is plain: rendered as text, never as
  * HTML or markdown.
  */
-export function AiSummary({ mode, status, text, error, onStop, onRetry, onCopy }: AiSummaryProps) {
+export function AiSummary({
+  mode,
+  outdated,
+  status,
+  text,
+  error,
+  onStop,
+  onRetry,
+  onCopy,
+}: AiSummaryProps) {
   const [finishedOnOpen] = useState(status === "done");
   const shown = useTypewriter(text, finishedOnOpen || status === "stopped");
   const ai = mode === "openai";
@@ -43,9 +54,11 @@ export function AiSummary({ mode, status, text, error, onStop, onRetry, onCopy }
           <span className={styles.meta}>
             {writing
               ? "Writing…"
-              : ai
-                ? "Written by AI from the results below · check before sending"
-                : "Written from the results without AI"}
+              : outdated
+                ? "Written before your changes below"
+                : ai
+                  ? "Written by AI from the results below · check before sending"
+                  : "Written from the results without AI"}
           </span>
           <div className={styles.actions}>
             {status === "writing" && !waiting && (

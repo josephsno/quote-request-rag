@@ -1,8 +1,8 @@
 /**
  * Rules for quote requests and answers that don't depend on React: the backend's limits,
- * checked before sending, and how results are ordered, explained and copied.
+ * checked before sending, and how results are ordered and explained.
  */
-import type { ItemResult, QuoteResponse } from "@/features/quotes/types";
+import type { ItemResult } from "@/features/quotes/types";
 
 /** The backend's limits (backend/app/core/config.py). */
 export const MAX_TEXT_CHARS = 20_000;
@@ -81,14 +81,6 @@ export function allSizesMatch(item: ItemResult): boolean {
   return Boolean(
     best && best.missing_specs.length === 0 && others.some((m) => m.missing_specs.length),
   );
-}
-
-/** The best SKU of each matched item with its quantity, one per line, ready to paste. */
-export function skuLines(response: QuoteResponse): string {
-  return response.items
-    .filter((item) => item.status === "matched" && item.matches[0])
-    .map((item) => `${item.quantity ?? 1} x ${item.matches[0]!.sku}`)
-    .join("\n");
 }
 
 /** "2.1 s" or "40 ms" */
