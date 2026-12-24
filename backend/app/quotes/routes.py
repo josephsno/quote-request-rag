@@ -10,8 +10,8 @@ from ..core.config import settings
 from ..core.exceptions import PayloadTooLarge, Unprocessable
 from ..core.handlers import responses
 from .deps import Pipeline
-from .models import QuoteResponse
 from .readers import read_upload
+from .schemas import QuoteResponse
 
 router = APIRouter(prefix="/quotes", tags=["quotes"])
 

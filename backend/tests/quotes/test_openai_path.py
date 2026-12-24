@@ -1,14 +1,14 @@
 """Checks the OpenAI path against a fake OpenAI server, so it costs nothing."""
 import json
-from dataclasses import replace
 
 import httpx
 from fastapi.testclient import TestClient
 from openai import OpenAI
 
 from app import main
-from app.core.config import settings
 from app.quotes.pipeline import QuotePipeline
+
+from ..conftest import make_settings
 
 
 def fake_openai(calls, fail=False):
@@ -37,7 +37,7 @@ def fake_openai(calls, fail=False):
 
 def test_meaning_finds_what_keywords_miss(tmp_path):
     calls = []
-    config = replace(settings, index_dir=tmp_path, price_input=1.0, price_output=2.0, price_embedding=0.0)
+    config = make_settings(tmp_path, price_input=1.0, price_output=2.0, price_embedding=0.0)
     pipeline = QuotePipeline(config, client=fake_openai(calls))
     response = pipeline.run("Need 20 hard hats")
 
@@ -54,16 +54,16 @@ def test_meaning_finds_what_keywords_miss(tmp_path):
 
 def test_catalog_is_embedded_once(tmp_path):
     calls = []
-    config = replace(settings, index_dir=tmp_path)
+    config = make_settings(tmp_path)
     QuotePipeline(config, client=fake_openai(calls))
     QuotePipeline(config, client=fake_openai(calls))
     assert len(calls) == 1
 
 
 def test_openai_failure_gives_a_clean_error(tmp_path, monkeypatch):
-    monkeypatch.setattr(main, "settings", replace(settings, api_key=""))
+    monkeypatch.setattr(main, "settings", make_settings(tmp_path, api_key=""))
     with TestClient(main.app) as client:
-        good = QuotePipeline(replace(settings, index_dir=tmp_path), client=fake_openai([]))
+        good = QuotePipeline(make_settings(tmp_path, api_key=""), client=fake_openai([]))
         good.llm.client = fake_openai([], fail=True)
         client.app.state.pipeline = good
         response = client.post("/api/v1/quotes/text", json={"text": "1 x drill"})

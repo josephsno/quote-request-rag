@@ -1,14 +1,14 @@
 """Dependencies for catalog routes, so they never reach into app state themselves."""
-from typing import Annotated
+from typing import Annotated, TypeAlias
 
 from fastapi import Depends, Request
 
-from .search import ProductSearch
+from .services import CatalogService
 
 
-def _catalog(request: Request) -> ProductSearch:
+def _catalog(request: Request) -> CatalogService:
     return request.app.state.catalog  # set once at startup in app/main.py
 
 
 # Use as a route parameter: `def route(catalog: Catalog): ...`
-Catalog = Annotated[ProductSearch, Depends(_catalog)]
+Catalog: TypeAlias = Annotated[CatalogService, Depends(_catalog)]

@@ -7,7 +7,7 @@ import numpy as np
 from openai import OpenAI, OpenAIError
 
 from ..core.exceptions import AppError
-from .models import ExtractedRequest, Usage
+from .schemas import ExtractedRequest, Usage
 
 INSTRUCTIONS = """You read quote requests sent to an equipment distributor.
 List every product the customer asks for, one item per product.

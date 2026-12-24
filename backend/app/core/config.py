@@ -24,7 +24,9 @@ class Settings:
     price_input: float | None = _price("PRICE_INPUT_PER_1M")
     price_output: float | None = _price("PRICE_OUTPUT_PER_1M")
     price_embedding: float | None = _price("PRICE_EMBEDDING_PER_1M")
-    catalog_path: Path = ROOT / "data" / "catalog.pdf"
+    # Any SQLAlchemy URL. The SQLite file is created, and filled from catalog_path, on first start.
+    database_url: str = os.getenv("DATABASE_URL", "").strip() or f"sqlite:///{ROOT / 'data' / 'app.db'}"
+    catalog_path: Path = ROOT / "data" / "catalog.pdf"  # where an empty database gets its products
     index_dir: Path = ROOT / "data" / "index"
     max_upload_bytes: int = 5 * 1024 * 1024
     max_text_chars: int = 20_000

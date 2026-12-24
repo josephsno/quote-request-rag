@@ -44,8 +44,13 @@ class Page(BaseModel, Generic[T]):
     offset: int
 
 
+def page_of(items: Sequence[T], total: int, page: PageParams) -> Page[T]:
+    """Wrap one page that was already cut, such as by a database query with LIMIT and OFFSET."""
+    return Page[T](items=list(items), total=total, limit=page.limit, offset=page.offset)
+
+
 def paginate(items: Sequence[T], page: PageParams) -> Page[T]:
-    """Cut one page from a list that is already filtered and sorted."""
+    """Cut one page from a list in memory that is already filtered and sorted."""
     return Page[T](
         items=list(items[page.offset : page.offset + page.limit]),
         total=len(items),

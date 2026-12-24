@@ -3,7 +3,12 @@ from .conftest import API, assert_error
 
 
 def test_health(client):
-    assert client.get(f"{API}/health").json() == {"status": "ok", "mode": "offline", "products": 36}
+    assert client.get(f"{API}/health").json() == {
+        "status": "ok",
+        "mode": "offline",
+        "products": 36,
+        "search_up_to_date": True,
+    }
 
 
 def test_unknown_route_uses_the_error_format(client):

@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from ..catalog.models import Match
+from ..catalog.schemas import Match
 
 
 class RequestedItem(BaseModel):

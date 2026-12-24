@@ -34,6 +34,12 @@ class PayloadTooLarge(AppError):
     message = "The file is too large."
 
 
+class Conflict(AppError):
+    status = 409
+    code = "conflict"
+    message = "This clashes with something that already exists."
+
+
 class Unprocessable(AppError):
     status = 422
     code = "unprocessable"

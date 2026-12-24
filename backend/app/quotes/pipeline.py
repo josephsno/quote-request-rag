@@ -3,26 +3,26 @@ import time
 
 from openai import OpenAI
 
-from ..catalog.loader import load_catalog
-from ..catalog.search import ProductSearch
+from ..catalog.services import CatalogService
 from ..core.config import Settings
+from ..core.database import Database
 from .llm import OpenAIClient
-from .models import ItemResult, QuoteResponse, Usage
 from .offline import extract_offline
+from .schemas import ItemResult, QuoteResponse, Usage
 
 
 class QuotePipeline:
-    def __init__(self, settings: Settings, client: OpenAI | None = None):
+    def __init__(self, settings: Settings, client: OpenAI | None = None, database: Database | None = None):
         self.settings = settings
         if client is None and settings.api_key:
             client = OpenAI(api_key=settings.api_key, timeout=30, max_retries=2)
         self.llm = OpenAIClient(client, settings.model, settings.embedding_model) if client else None
         self.mode = "openai" if self.llm else "offline"
-        self.search = ProductSearch(
-            load_catalog(settings.catalog_path),
+        self.catalog = CatalogService.open(
+            database or Database(settings.database_url),
+            settings.catalog_path,
             embedder=self.llm.with_usage(Usage()) if self.llm else None,
             index_dir=settings.index_dir,
-            document=settings.catalog_path.name,
         )
 
     def run(self, text: str) -> QuoteResponse:
@@ -52,7 +52,7 @@ class QuotePipeline:
 
     def find(self, descriptions: list[str], usage: Usage, limit: int = 3):
         embedder = self.llm.with_usage(usage) if self.llm else None
-        return self.search.search(descriptions, limit, embedder)
+        return self.catalog.search.search(descriptions, limit, embedder)
 
     def _cost(self, usage: Usage) -> float | None:
         if not self.llm:

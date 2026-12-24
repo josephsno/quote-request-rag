@@ -11,10 +11,20 @@ API = "/api/v1"
 DATA = Path(__file__).resolve().parent.parent / "data"
 
 
+def make_settings(tmp_path, **changes):
+    """Settings that never touch the real database or vector cache."""
+    return replace(
+        main.settings, database_url=f"sqlite:///{tmp_path / 'test.db'}", index_dir=tmp_path / "index", **changes
+    )
+
+
 @pytest.fixture
-def client(monkeypatch):
-    """The real app in offline mode: no API key, so no network and no cost."""
-    monkeypatch.setattr(main, "settings", replace(main.settings, api_key=""))
+def client(monkeypatch, tmp_path):
+    """The real app in offline mode, on a fresh database filled from catalog.pdf.
+
+    No API key, so no network and no cost.
+    """
+    monkeypatch.setattr(main, "settings", make_settings(tmp_path, api_key=""))
     with TestClient(main.app) as test_client:
         yield test_client
 

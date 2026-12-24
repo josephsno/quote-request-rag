@@ -14,33 +14,66 @@ backend/              Python API (FastAPI)
       config.py       every setting, read from the environment
       exceptions.py   AppError and its subclasses (no FastAPI)
       handlers.py     turns exceptions into the error format; responses() for /docs
-      pagination.py   Paging, Page[T], paginate()
-    catalog/          products: reading the catalog PDF and searching it
-      models.py  loader.py  search.py  text.py  deps.py  routes.py
+      pagination.py   Paging, Page[T], page_of(), paginate()
+      database.py     Database (engine and sessions)
+      models.py       Model: the base every table inherits (UUID id, timestamps, soft delete)
+      ids.py          uuid7(): ids that sort by creation time
+      schemas.py      field types shared by schemas, such as UtcDatetime
+    catalog/          products: stored in the database, searched, managed through the API
+      models.py  schemas.py  services.py  loader.py  search.py  text.py  deps.py  routes.py
     quotes/           quote requests: reading files, extracting items, matching them
-      models.py  pipeline.py  llm.py  offline.py  readers.py  deps.py  routes.py
+      schemas.py  pipeline.py  llm.py  offline.py  readers.py  deps.py  routes.py
   tests/              mirrors app/: tests/catalog/, tests/quotes/, conftest.py, test_main.py
   evals/              accuracy checks on evals/cases.json
   scripts/            one-off tools, such as making the demo catalog
-  data/               catalog.pdf and sample requests (all made up)
+  data/               catalog.pdf, sample requests (all made up), and app.db (local, not committed)
 frontend/             (to come)
 docs/                 this file
 ```
 
 The backend is split into **apps by feature**, the way Django does it. Each app holds the same kinds of file:
 
-| File | Holds | Imports FastAPI? |
-| --- | --- | --- |
-| `models.py` | the app's Pydantic data shapes | no |
-| business modules (`search.py`, `pipeline.py`, ...) | the logic | no |
-| `deps.py` | what its routes ask for (`Catalog`, `Pipeline`) | yes |
-| `routes.py` | its `router`, mounted under `/api/v1` by `main.py` | yes |
+| File | Holds | Django equivalent | Imports FastAPI? |
+| --- | --- | --- | --- |
+| `models.py` | database tables (SQLAlchemy), only if the app stores data | `models.py` | no |
+| `schemas.py` | Pydantic shapes the API sends and receives | forms / DRF serializers | no |
+| `services.py` | the logic on top of the tables; the only code that reads or writes them | model managers | no |
+| other logic modules (`search.py`, `pipeline.py`, ...) | the rest of the work | | no |
+| `deps.py` | what its routes ask for (`Catalog`, `Pipeline`) | | yes |
+| `routes.py` | its `router`: URL patterns and the functions that answer them | `views.py` + the app's `urls.py` | yes |
+
+`main.py` plays the part of the project's `urls.py`: it mounts each app's router under `/api/v1`.
+
+**Routes stay thin.** A route takes the HTTP input, calls one service method and returns the result. Logic lives in services, so the pipeline, scripts and tests can use it without HTTP.
+
+**Tables and API shapes are separate** (`ProductRecord` in `models.py`, `Product` in `schemas.py`), so either can change without forcing the other to.
 
 **Apps only import downwards:** `quotes` → `catalog` → `core`. Catalog never imports quotes, and core imports no app. If two apps need the same thing, it moves down to core.
 
 **FastAPI stays at the edge:** only `routes.py`, `deps.py`, `core/handlers.py`, `core/pagination.py` and `main.py` import it. The logic can then run from a script, an eval or a test without a server.
 
 **A new app** gets its own folder with an `__init__.py` docstring that names its URLs and what it depends on, the files above that it needs, a test folder `tests/<app>/`, and one line in `main.py` to mount its router.
+
+## Database
+
+- `core/database.py` gives a `Database`: one per process, created at startup. SQLite by default, at `backend/data/app.db`; set `DATABASE_URL` for anything else, such as Postgres.
+- **Every table subclasses `Model`** ([backend/app/core/models.py](../backend/app/core/models.py)), never `Base` directly. That gives it, without declaring them:
+
+  | Column | What |
+  | --- | --- |
+  | `id` | the primary key: a UUIDv7, made in Python. These sort by creation time, so `order_by(X.id)` is creation order. |
+  | `created_at` | set once, when the row is added (UTC) |
+  | `updated_at` | set again on every change made through SQLAlchemy (UTC) |
+  | `deleted_at` | empty while the row is live; set by `soft_delete()` |
+
+- **Deleting is soft.** Call `record.soft_delete()`, never `session.delete()`. Every query on a `Model` table leaves deleted rows out on its own; to include them, add `.execution_options(include_deleted=True)`, and say why in a comment.
+- **A unique column must be unique among live rows only**, with a partial unique index (`postgresql_where` and `sqlite_where` set to `deleted_at IS NULL`), or a deleted row blocks its value forever. See `uq_products_live_sku` in `catalog/models.py`.
+- In the API, send `id`, `created_at` and `updated_at`, with times as `UtcDatetime` (`core/schemas.py`), so they end in `Z` from any database. Don't send `deleted_at`: clients never see deleted rows.
+- **Each service method is one unit of work**: `with self.database.session() as session:` commits when the block ends and rolls back if it raises. Never keep a session across requests.
+- Return schemas from services (`Product.model_validate(record)`), never records, so nothing outside the service touches the database by accident.
+- Tables are made with `create_all` at startup, which adds missing tables but **never changes an existing one**. Until migrations (Alembic) are set up, a change to a table means dropping it on every database that has it. That is only acceptable while the data is seed data.
+- An empty database is filled from `catalog.pdf` on first start. After that, the database is the source of truth: the PDF is only an import.
+- Tests and evals never use `app.db`. Tests get a fresh file under `tmp_path` (`make_settings` in `tests/conftest.py`); evals use an in-memory database filled from the PDF, so their scores stay comparable.
 
 ## URLs
 
@@ -84,6 +117,7 @@ Codes in use:
 | `request_too_long` | 422 | the text is over `max_text_chars` |
 | `file_too_large` | 413 | the upload is over `max_upload_bytes` |
 | `not_found` | 404 | no such item or route |
+| `sku_taken` | 409 | a product with that SKU already exists (any case) |
 | `method_not_allowed` | 405 | wrong HTTP method |
 | `ai_unavailable` | 502 | OpenAI failed or returned nothing usable |
 | `internal_error` | 500 | a bug; the details go to the log, not the user |
@@ -94,7 +128,7 @@ Every endpoint that returns a list is paged, even a short one, so clients never 
 
 - Query parameters: `limit` (1 to 100, default 20) and `offset` (default 0).
 - Response: `Page[T]`, `{"items": [...], "total": 36, "limit": 20, "offset": 0}`. `total` counts every match, not just this page.
-- In a route: take `page: Paging`, filter and sort, then `return paginate(items, page)`. Return type `Page[Thing]`.
+- In a route: take `page: Paging`. For a database query, pass `page.limit` and `page.offset` to the service and `return page_of(items, total, page)`. For a list already in memory, `return paginate(items, page)`. Return type `Page[Thing]`.
 - **Sort in a fixed order** before paging, or items move between pages.
 - Offset paging is right while lists are small and rarely change. A large or fast-changing list should use cursor paging; add it next to `paginate` when one appears.
 
@@ -106,12 +140,14 @@ Use these before writing something new.
 | --- | --- | --- |
 | the catalog in a route | `catalog: Catalog` | `app/catalog/deps.py` |
 | the pipeline in a route | `pipeline: Pipeline` | `app/quotes/deps.py` |
-| paging a list | `page: Paging`, `paginate()`, `Page[T]` | `app/core/pagination.py` |
+| paging a list | `page: Paging`, `page_of()`, `paginate()`, `Page[T]` | `app/core/pagination.py` |
 | sending an error | `raise NotFound(...)`, or subclass `AppError` | `app/core/exceptions.py` |
 | errors in `/docs` | `responses(404, 422)` | `app/core/handlers.py` |
 | a setting | add a field to `Settings`, and the variable to `.env.example` | `app/core/config.py` |
-| a product, or a search result | `Product`, `Match`, `Source` | `app/catalog/models.py` |
-| counting tokens and cost | `Usage`, `OpenAIClient.with_usage()` | `app/quotes/models.py`, `app/quotes/llm.py` |
+| reading or changing products | `CatalogService` | `app/catalog/services.py` |
+| a database session | `with database.session() as session:` | `app/core/database.py` |
+| a product, or a search result | `Product`, `ProductCreate`, `ProductUpdate`, `Match`, `Source` | `app/catalog/schemas.py` |
+| counting tokens and cost | `Usage`, `OpenAIClient.with_usage()` | `app/quotes/schemas.py`, `app/quotes/llm.py` |
 | anything that embeds text | the `Embedder` protocol | `app/catalog/search.py` |
 | measurements and words | `normalise()`, `specs_in()`, `tokens()` | `app/catalog/text.py` |
 

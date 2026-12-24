@@ -1,5 +1,5 @@
 """Dependencies for quote routes, so they never reach into app state themselves."""
-from typing import Annotated
+from typing import Annotated, TypeAlias
 
 from fastapi import Depends, Request
 
@@ -11,4 +11,4 @@ def _pipeline(request: Request) -> QuotePipeline:
 
 
 # Use as a route parameter: `def route(pipeline: Pipeline): ...`
-Pipeline = Annotated[QuotePipeline, Depends(_pipeline)]
+Pipeline: TypeAlias = Annotated[QuotePipeline, Depends(_pipeline)]

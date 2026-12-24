@@ -15,10 +15,12 @@ Read `../docs/CONVENTIONS.md` first. This is the checklist for applying it.
 
 ## 2. Put it in the right file
 
-- **Which app owns it?** Products and search belong to `app/catalog/`; quote requests to `app/quotes/`. A new feature that fits neither gets a new app folder (`__init__.py` with a docstring naming its URLs and dependencies, `models.py`, `deps.py`, `routes.py`, `tests/<app>/`), and one line in the router loop in `app/main.py`.
+- **Which app owns it?** Products and search belong to `app/catalog/`; quote requests to `app/quotes/`. A new feature that fits neither gets a new app folder (`__init__.py` with a docstring naming its URLs and dependencies, `models.py` if it stores data, `schemas.py`, `services.py`, `deps.py`, `routes.py`, `tests/<app>/`), and one line in the router loop in `app/main.py`.
 - The route goes in that app's `routes.py`, whose docstring's first line lists its URLs. It uses `router = APIRouter(prefix="/<resource>", tags=["<resource>"])`.
 - The logic goes in the app's logic modules (`search.py`, `pipeline.py` and so on), which never import FastAPI. The route only translates HTTP to a call.
-- Data shapes go in the app's `models.py`. A request body that only one route uses stays in `routes.py`.
+- Database tables go in the app's `models.py` and subclass `Model` from `app/core/models.py` (it gives `id`, timestamps and soft delete). Make unique columns unique among live rows (`uq_products_live_sku` shows how). A `DELETE` route calls `soft_delete()`; API shapes in `schemas.py` (one for input, such as `ProductCreate`, one for output, such as `Product`). Set `extra="forbid"` on input shapes.
+- Reading and writing tables happens only in the app's `services.py`, one `with database.session()` per method, returning schemas. The route calls one service method.
+- A list from the database: the service takes `limit` and `offset` and returns `(items, total)`; the route returns `page_of(items, total, page)`.
 - What the route needs from startup comes through the app's `deps.py`, never `request.app.state`.
 - Imports only go downwards: `quotes` → `catalog` → `core`. If two apps need the same thing, move it to `core`.
 

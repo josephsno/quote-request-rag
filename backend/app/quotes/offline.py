@@ -5,7 +5,7 @@ and tests run for free, and as a baseline to compare the LLM against.
 """
 import re
 
-from .models import ExtractedRequest, RequestedItem
+from .schemas import ExtractedRequest, RequestedItem
 
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 MEASURE_AHEAD = r"(?!(?:kgs?|kilos?|mm|cm|m|l|v|w|kw|bar|t|tons?|tonnes?|litres?|metres?|volts?)\b)"

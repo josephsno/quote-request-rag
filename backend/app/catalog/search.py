@@ -13,7 +13,7 @@ from typing import Protocol
 
 import numpy as np
 
-from .models import Match, Product, Source
+from .schemas import Match, ProductFields, Source
 from .text import specs_in, tokens
 
 RRF_K = 60  # the usual value for RRF; higher makes the top ranks matter less
@@ -37,7 +37,7 @@ class KeywordIndex:
     def __init__(self, texts: list[str], k1: float = 1.5, b: float = 0.75):
         self.docs = [Counter(tokens(text)) for text in texts]
         self.lengths = [sum(doc.values()) for doc in self.docs]
-        self.average = sum(self.lengths) / len(self.lengths)
+        self.average = sum(self.lengths) / len(self.lengths) if self.docs else 1.0
         self.k1, self.b = k1, b
         self.seen_in = Counter(word for doc in self.docs for word in doc)
 
@@ -68,7 +68,7 @@ class KeywordIndex:
 class ProductSearch:
     def __init__(
         self,
-        products: list[Product],
+        products: list[ProductFields],
         embedder: Embedder | None = None,
         index_dir: Path | None = None,
         document: str = "catalog.pdf",
@@ -80,17 +80,28 @@ class ProductSearch:
         self.vectors = self._catalog_vectors(index_dir) if embedder else None
 
     def _catalog_vectors(self, index_dir: Path | None) -> np.ndarray:
-        """Embed the catalog once and reuse it until the catalog or model changes."""
+        """Embed each product once, and reuse its vector until its text or the model changes.
+
+        Vectors are saved per product, so after one product changes only that one is embedded again.
+        """
         texts = [p.search_text for p in self.products]
-        key = hashlib.sha256("\n".join([self.embedder.model, *texts]).encode()).hexdigest()[:16]
-        path = index_dir / f"{key}.npy" if index_dir else None
+        if not texts:
+            return np.zeros((0, 0), dtype=np.float32)
+        model = self.embedder.model
+        keys = [hashlib.sha256(f"{model}\n{text}".encode()).hexdigest()[:16] for text in texts]
+        path = index_dir / f"vectors-{hashlib.sha256(model.encode()).hexdigest()[:8]}.npz" if index_dir else None
+        saved: dict[str, np.ndarray] = {}
         if path and path.exists():
-            return np.load(path)
-        vectors = self.embedder.embed(texts)
-        if path:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            np.save(path, vectors)
-        return vectors
+            with np.load(path) as stored:
+                saved = {key: stored[key] for key in stored.files}
+        todo = [(key, text) for key, text in zip(keys, texts) if key not in saved]
+        if todo:
+            for (key, _), vector in zip(todo, self.embedder.embed([text for _, text in todo])):
+                saved[key] = vector
+            if path:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                np.savez(path, **{key: saved[key] for key in keys})  # drops vectors of removed products
+        return np.stack([saved[key] for key in keys])
 
     def search(
         self, queries: list[str], limit: int = 3, embedder: Embedder | None = None
@@ -107,6 +118,8 @@ class ProductSearch:
         ]
 
     def _search_one(self, query, query_vector, limit):
+        if not self.products:
+            return False, []
         wanted = specs_in(query)
         missing = [sorted(wanted - specs_in(p.search_text)) for p in self.products]
         penalty = np.array([MISSING_SPEC_PENALTY if lacking else 1.0 for lacking in missing])
@@ -136,7 +149,11 @@ class ProductSearch:
             name=product.name,
             score=round(score, 5),
             missing_specs=missing,
-            source=Source(document=self.document, page=product.page, excerpt=product.specs),
+            source=Source(
+                document=self.document if product.page else None,
+                page=product.page,
+                excerpt=product.specs,
+            ),
         )
 
 

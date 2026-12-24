@@ -1,0 +1,128 @@
+"""Reading and changing products, with search kept in step with the database.
+
+Every change goes through CatalogService, so search is rebuilt after each one. Routes
+and the quote pipeline use this class; nothing else touches the products table.
+"""
+import logging
+import threading
+from pathlib import Path
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from ..core.database import Database
+from ..core.exceptions import AppError, Conflict, NotFound
+from .loader import load_catalog
+from .models import ProductRecord
+from .schemas import Product, ProductCreate, ProductUpdate
+from .search import Embedder, ProductSearch
+
+log = logging.getLogger(__name__)
+
+
+class SkuTaken(Conflict):
+    code = "sku_taken"
+
+
+class CatalogService:
+    def __init__(
+        self,
+        database: Database,
+        embedder: Embedder | None = None,
+        index_dir: Path | None = None,
+        document: str = "catalog.pdf",
+    ):
+        self.database = database
+        self.embedder, self.index_dir, self.document = embedder, index_dir, document
+        self.search_up_to_date = True
+        self._rebuilding = threading.Lock()  # two changes at once must not rebuild in parallel
+        self.search = self._build_search()
+
+    @classmethod
+    def open(cls, database: Database, catalog_pdf: Path, **options) -> "CatalogService":
+        """Create the tables, fill an empty database from the catalog PDF, and build search."""
+        database.create_tables()
+        with database.session() as session:
+            # Count deleted products too: deleting every product must not bring the PDF back.
+            every_product = select(func.count()).select_from(ProductRecord).execution_options(include_deleted=True)
+            if not session.scalar(every_product):
+                session.add_all(ProductRecord(**p.model_dump()) for p in load_catalog(catalog_pdf))
+        return cls(database, document=catalog_pdf.name, **options)
+
+    # Reading
+
+    def list_products(self, *, category: str | None, limit: int, offset: int) -> tuple[list[Product], int]:
+        """One page of products in the order they were added (ids are UUIDv7), and how many match in all."""
+        query = select(ProductRecord)
+        if category:
+            query = query.where(func.lower(ProductRecord.category) == category.lower())
+        with self.database.session() as session:
+            total = session.scalar(select(func.count()).select_from(query.subquery()))
+            records = session.scalars(query.order_by(ProductRecord.id).limit(limit).offset(offset))
+            return [Product.model_validate(r) for r in records], total
+
+    def get_product(self, sku: str) -> Product:
+        with self.database.session() as session:
+            return Product.model_validate(self._find(session, sku))
+
+    # Changing. Each one commits, then rebuilds search. Queries never see soft-deleted rows.
+
+    def create_product(self, data: ProductCreate) -> Product:
+        with self.database.session() as session:
+            if self._lookup(session, data.sku):
+                raise SkuTaken(f"A product with the SKU {data.sku} already exists.")
+            record = ProductRecord(**data.model_dump())
+            session.add(record)
+            session.flush()
+            product = Product.model_validate(record)
+        self._refresh()
+        return product
+
+    def update_product(self, sku: str, data: ProductUpdate) -> Product:
+        with self.database.session() as session:
+            record = self._find(session, sku)
+            for field, value in data.model_dump(exclude_unset=True).items():
+                setattr(record, field, value)
+            session.flush()  # writes the change, which sets updated_at; read the record after that
+            product = Product.model_validate(record)
+        self._refresh()
+        return product
+
+    def delete_product(self, sku: str) -> None:
+        """Soft delete: the row stays, with deleted_at set, and drops out of every query and search."""
+        with self.database.session() as session:
+            self._find(session, sku).soft_delete()
+        self._refresh()
+
+    # Inside
+
+    @staticmethod
+    def _lookup(session: Session, sku: str) -> ProductRecord | None:
+        # SKUs are matched without regard to case, as people type them both ways.
+        return session.scalar(select(ProductRecord).where(func.lower(ProductRecord.sku) == sku.lower()))
+
+    def _find(self, session: Session, sku: str) -> ProductRecord:
+        record = self._lookup(session, sku)
+        if record is None:
+            raise NotFound(f"No product has the SKU {sku}.")
+        return record
+
+    def _build_search(self) -> ProductSearch:
+        with self.database.session() as session:
+            records = session.scalars(select(ProductRecord).order_by(ProductRecord.id))
+            products = [Product.model_validate(r) for r in records]
+        return ProductSearch(products, self.embedder, self.index_dir, self.document)
+
+    def _refresh(self) -> None:
+        """Rebuild search from the database. If embedding fails, keep the old search.
+
+        The change is already saved by then, so it is not undone. Search catches up on the
+        next change or restart, and /health reports it as out of date until then.
+        """
+        with self._rebuilding:
+            try:
+                self.search = self._build_search()  # swapped in whole, so a quote never sees half of it
+                self.search_up_to_date = True
+            except AppError:
+                log.warning("Search could not be rebuilt after a product change", exc_info=True)
+                self.search_up_to_date = False

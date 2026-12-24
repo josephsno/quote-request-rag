@@ -8,6 +8,7 @@ Three numbers matter most:
 """
 import json
 import statistics
+from dataclasses import replace
 from pathlib import Path
 
 from app.core.config import settings
@@ -57,7 +58,9 @@ def evaluate(pipeline: QuotePipeline, cases: list[dict]) -> dict:
 
 def main() -> None:
     cases = json.loads((Path(__file__).parent / "cases.json").read_text(encoding="utf-8"))
-    r = evaluate(QuotePipeline(settings), cases)
+    # A fresh in-memory database filled from catalog.pdf, so products added or changed
+    # through the API never change the scores, and the numbers stay comparable over time.
+    r = evaluate(QuotePipeline(replace(settings, database_url="sqlite://")), cases)
 
     def share(pair):
         return f"{pair[0]}/{pair[1]} ({pair[0] / pair[1]:.0%})"

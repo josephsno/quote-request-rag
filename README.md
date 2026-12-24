@@ -38,8 +38,15 @@ It works without an API key in **offline mode**: rule-based extraction and keywo
 | `POST /api/v1/quotes/text` | match a request sent as JSON: `{"text": "..."}` |
 | `POST /api/v1/quotes/file` | match an uploaded `.txt`, `.pdf` or `.eml` (5 MB at most) |
 | `GET /api/v1/products?category=&limit=&offset=` | browse the catalog, one page at a time |
+| `POST /api/v1/products` | add a product |
 | `GET /api/v1/products/{sku}` | one product |
-| `GET /api/v1/health` | status, mode and product count |
+| `PATCH /api/v1/products/{sku}` | change some of a product's fields (not its SKU) |
+| `DELETE /api/v1/products/{sku}` | remove a product (soft delete: the row is kept and hidden, and its SKU can be used again) |
+| `GET /api/v1/health` | status, mode, product count, and whether search is up to date |
+
+Every product also has an `id` (a UUIDv7, so ids sort by creation time), `created_at` and `updated_at`, all in UTC.
+
+Products are stored in a database: a SQLite file at `backend\data\app.db` by default, or any database in `DATABASE_URL`. On first start it is filled from `backend\data\catalog.pdf`. Changes are searchable in the next quote, with no restart. Delete `app.db` to start again from the PDF.
 
 Lists come back as `{"items", "total", "limit", "offset"}`. Every error has the same shape, `{"error": {"code", "message", "details"}}`. See [docs/CONVENTIONS.md](docs/CONVENTIONS.md) for the rules the code follows.
 
@@ -75,7 +82,8 @@ The OpenAI tests use a fake server, so they cost nothing.
 ## Design choices
 
 - **One record per product**, not fixed-size chunks, so a product is never cut in half or mixed with another.
-- **Vectors in a NumPy file**, because a small catalog doesn't need a vector database. For a large or often-changing catalog, I'd move to pgvector or Chroma.
+- **Vectors in a NumPy file, one per product**, because a small catalog doesn't need a vector database. After a product changes, only that product is embedded again. For a large or often-changing catalog, I'd move to pgvector, next to the products in Postgres.
+- **Products in SQLite through SQLAlchemy**, so the demo needs nothing installed and Postgres is one setting away.
 - **Request text is treated as data.** The model only fills in a fixed structure and can't take actions, which limits what a hidden instruction can do.
 
 ## Limits
@@ -83,5 +91,5 @@ The OpenAI tests use a fake server, so they cost nothing.
 - Scanned PDFs need OCR, which isn't included.
 - Sizes must match exactly. "At least 1000 kg" isn't understood as a range.
 - The catalog reader expects the layout in `backend/data/catalog.pdf`. A real catalog needs its own reader.
-- The API has no login or rate limit. Add both before putting it online.
+- The API has no login or rate limit, and anyone who can reach it can add, change or delete products. Add both before putting it online.
 - The `needs_review` cut-offs in `backend/app/search.py` need tuning on real requests.
