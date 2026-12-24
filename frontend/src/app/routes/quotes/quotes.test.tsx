@@ -282,7 +282,7 @@ describe("results", () => {
       "hand pallet truck 2500 kg, fork length 800 mm: matched",
       "workshop press: matched",
     ]);
-    expect(screen.getByText("1 item needs a person to check it.")).toBeInTheDocument();
+    expect(screen.getByText("1 needs review")).toBeInTheDocument();
     expect(within(items[0]!).getByText("Nothing in the catalog matches.")).toBeInTheDocument();
   });
 
@@ -319,8 +319,8 @@ describe("results", () => {
     expect(screen.getByText("buyer@example.com")).toBeInTheDocument();
     expect(screen.getByText(/Example Garage Ltd/, { selector: "span" })).toBeInTheDocument();
     expect(screen.getByText("15 January")).toBeInTheDocument();
-    const label = screen.getAllByText("Needs review").find((el) => el.tagName === "DT");
-    expect(label?.nextElementSibling).toHaveTextContent("1");
+    expect(screen.getByText("2 matched")).toBeInTheDocument();
+    expect(screen.getByText("Matched in 12 ms")).toBeInTheDocument();
     expect(screen.getByText("Offline mode.")).toBeInTheDocument();
   });
 
@@ -363,7 +363,9 @@ describe("results", () => {
     expect(
       screen.getByRole("article", { name: "ergonomic office chairs: not sold" }),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/needs a person to check it/)).not.toBeInTheDocument();
+    expect(screen.queryByText("1 needs review")).not.toBeInTheDocument();
+    expect(screen.getByText("1 not sold")).toBeInTheDocument();
+    expect(screen.getByText(/Every item is settled/)).toBeInTheDocument();
     expect(reply()).toBeEnabled();
 
     await user.click(screen.getByRole("button", { name: "Use Hand Pallet Truck 2500" }));
