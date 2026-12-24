@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quote Matcher design</title>
+  <link rel="stylesheet" href="assets/design.css">
+  <style>
+    /* Cover page: a grid of the design's pages, like a Figma file's page list. Design-only. */
+    .cover { background: #0f1319; color: #e8edf3; }
+    .cover__inner { max-width: var(--content-width); margin: 0 auto; padding: var(--s12) var(--s6) var(--s10); }
+    .cover h1 { font-size: var(--text-3xl); display: flex; align-items: center; gap: var(--s3); }
+    .cover p { color: #9aa5b4; max-width: 640px; margin-top: var(--s3); font-size: var(--text-lg); }
+    .cover .row { margin-top: var(--s5); }
+    .cover .badge { background: #222936; color: #c9d1dc; }
+    .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s4); }
+    .page-card { display: grid; gap: 6px; padding: var(--s5); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); box-shadow: var(--shadow-sm); }
+    .page-card:hover { border-color: var(--accent); text-decoration: none; box-shadow: var(--shadow); }
+    .page-card__kind { font-size: var(--text-xs); font-weight: 650; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+    .page-card strong { font-size: var(--text-lg); }
+    .page-card span { font-size: var(--text-sm); color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <header class="cover">
+    <div class="cover__inner">
+      <h1><span class="brand__mark" style="width:40px;height:40px;font-size:17px;border-radius:10px">QM</span> Quote Matcher — design</h1>
+      <p>Screens for the quote-request frontend: turn a customer's request into catalog products, and keep the catalog up to date.</p>
+      <div class="row">
+        <span class="badge"><span class="dot" style="color:#f0b429"></span>In progress</span>
+        <span class="badge">API: /api/v1</span>
+        <span class="badge">Desktop and mobile</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="design-section">
+    <h2>System</h2>
+    <p class="lead">What every screen is built from.</p>
+    <div class="pages">
+      <a class="page-card" href="foundations.html"><span class="page-card__kind">Foundations</span><strong>Colour, type, spacing</strong><span>The tokens, as CSS variables, with contrast checked.</span></a>
+      <a class="page-card" href="components.html"><span class="page-card__kind">Components</span><strong>Building blocks</strong><span>Buttons, fields, upload, badges, quote item, table, paging, feedback, dialog.</span></a>
+      <a class="page-card" href="flows.html"><span class="page-card__kind">Flows</span><strong>How screens connect</strong><span>Each step's API call and error paths, and the app's routes.</span></a>
+    </div>
+  </section>
+
+  <section class="design-section">
+    <h2>Screens — Quotes</h2>
+    <p class="lead">Each screen has its states (loading, empty, errors) and notes for developers below it.</p>
+    <div class="pages">
+      <a class="page-card" href="screens/quote-new.html"><span class="page-card__kind">1 · Quotes</span><strong>New quote</strong><span>Paste text or upload a PDF or email.</span></a>
+      <a class="page-card" href="screens/quote-processing.html"><span class="page-card__kind">2 · Quotes</span><strong>Processing</strong><span>Skeleton and steps while matching runs.</span></a>
+      <a class="page-card" href="screens/quote-results.html"><span class="page-card__kind">3 · Quotes</span><strong>Results</strong><span>Matches with sources; needs-review first.</span></a>
+    </div>
+  </section>
+
+  <section class="design-section">
+    <h2>Screens — Catalog</h2>
+    <div class="pages">
+      <a class="page-card" href="screens/catalog-list.html"><span class="page-card__kind">4 · Catalog</span><strong>Product list</strong><span>Category and SKU filters, paging, delete.</span></a>
+      <a class="page-card" href="screens/product-detail.html"><span class="page-card__kind">5 · Catalog</span><strong>Product</strong><span>Specs, source page, id and dates.</span></a>
+      <a class="page-card" href="screens/product-form.html"><span class="page-card__kind">6 · Catalog</span><strong>Add or edit</strong><span>Validation that matches the API.</span></a>
+    </div>
+  </section>
+
+  <section class="design-section">
+    <h2>Tools</h2>
+    <div class="pages">
+      <a class="page-card" href="preview.html"><span class="page-card__kind">Preview</span><strong>Desktop + mobile</strong><span>Any screen at both sizes, side by side.</span></a>
+    </div>
+  </section>
+</body>
+</html>

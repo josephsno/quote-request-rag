@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Results · Quote Matcher design</title>
+  <link rel="stylesheet" href="../assets/design.css">
+</head>
+<body>
+  <div class="design-bar">
+    <div class="design-bar__inner">
+      <a href="../index.html">Quote Matcher design</a>
+      <span class="design-bar__crumb">Screens — Quotes / Results</span>
+      <div class="design-bar__end">
+        <a href="../preview.html?screen=screens/quote-results.html">Desktop + mobile</a>
+        <a href="product-detail.html">Next: product →</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="app-header__inner">
+      <a class="brand" href="quote-new.html"><span class="brand__mark">QM</span><span class="brand__name">Quote Matcher</span></a>
+      <nav class="nav">
+        <a href="quote-new.html" aria-current="page">Quotes</a>
+        <a href="catalog-list.html">Catalog</a>
+      </nav>
+      <div class="app-header__end"><span class="badge badge--info"><span class="dot"></span>OpenAI mode</span></div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="page-head">
+      <div class="breadcrumb"><a href="quote-new.html">New quote</a> / Results</div>
+      <div class="spread">
+        <div>
+          <h1>4 products requested</h1>
+          <p class="muted">From <strong>buyer@example.com</strong> · Example Garage Ltd · needed by <strong>15 January</strong></p>
+        </div>
+        <div class="row">
+          <button class="btn btn--secondary">Copy SKUs</button>
+          <a class="btn btn--primary" href="quote-new.html">New quote</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="stats">
+        <div class="stat"><div class="stat__value">4</div><div class="stat__label">Items</div></div>
+        <div class="stat stat--matched"><div class="stat__value">3</div><div class="stat__label">Matched</div></div>
+        <div class="stat stat--review"><div class="stat__value">1</div><div class="stat__label">Needs review</div></div>
+        <div class="stat"><div class="stat__value">2.1 s</div><div class="stat__label">Time · $0.0004</div></div>
+      </div>
+
+      <div class="alert alert--review">
+        <div class="alert__icon">!</div>
+        <div class="alert__body"><span class="alert__title">1 item needs a person to check it.</span> It is listed first.</div>
+      </div>
+
+      <div class="items">
+        <!-- Needs review first: it's the one that needs work -->
+        <article class="item item--review">
+          <div class="item__head">
+            <div class="item__qty">12<small>qty</small></div>
+            <div class="item__title">
+              <div class="item__request">ergonomic office chairs</div>
+              <div class="item__quote">“12 x ergonomic office chairs”</div>
+            </div>
+            <span class="badge badge--review"><span class="dot"></span>Needs review</span>
+          </div>
+          <div class="item__review-msg"><strong>No good match.</strong> The catalog may not sell this. The closest product is shown below, but it is probably wrong.</div>
+          <div class="matches">
+            <div class="match match--best">
+              <div class="match__rank">1</div>
+              <div>
+                <div class="match__name">Diesel Generator 6 kW <span class="sku">GEN-6</span></div>
+                <div class="match__specs">Output 6 kW, 230 V, electric start</div>
+                <div class="match__meta"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · page 5</span></div>
+              </div>
+              <div class="match__actions"><a class="btn btn--ghost btn--sm" href="product-detail.html">View</a></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="item">
+          <div class="item__head">
+            <div class="item__qty">2<small>qty</small></div>
+            <div class="item__title">
+              <div class="item__request">hand pallet truck 2500 kg, fork length 800 mm</div>
+              <div class="item__quote">“2 x hand pallet truck 2500 kg, fork length 800 mm”</div>
+            </div>
+            <span class="badge badge--matched"><span class="dot"></span>Matched</span>
+          </div>
+          <div class="matches">
+            <div class="match match--best">
+              <div class="match__rank">1</div>
+              <div>
+                <div class="match__name">Short Fork Hand Pallet Truck <span class="sku">HPT-2500S</span></div>
+                <div class="match__specs">Capacity 2500 kg, fork length 800 mm, polyurethane wheels</div>
+                <div class="match__meta"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · page 1</span><span class="badge badge--matched">All sizes match</span></div>
+              </div>
+              <div class="match__actions"><button class="btn btn--ghost btn--sm">Copy SKU</button><a class="btn btn--ghost btn--sm" href="product-detail.html">View</a></div>
+            </div>
+            <div class="match">
+              <div class="match__rank">2</div>
+              <div>
+                <div class="match__name">Hand Pallet Truck 2500 <span class="sku">HPT-2500</span></div>
+                <div class="match__specs">Capacity 2500 kg, fork length 1150 mm, polyurethane wheels</div>
+                <div class="match__meta"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · page 1</span><span class="xs muted">Lacks</span><span class="tag">800 mm</span></div>
+              </div>
+              <div class="match__actions"><a class="btn btn--ghost btn--sm" href="product-detail.html">View</a></div>
+            </div>
+            <div class="match">
+              <div class="match__rank">3</div>
+              <div>
+                <div class="match__name">Hand Pallet Truck 2000 <span class="sku">HPT-2000</span></div>
+                <div class="match__specs">Capacity 2000 kg, fork length 1150 mm, nylon wheels</div>
+                <div class="match__meta"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · page 1</span><span class="xs muted">Lacks</span><span class="tag">2500 kg</span><span class="tag">800 mm</span></div>
+              </div>
+              <div class="match__actions"><a class="btn btn--ghost btn--sm" href="product-detail.html">View</a></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="item">
+          <div class="item__head">
+            <div class="item__qty">1<small>qty</small></div>
+            <div class="item__title">
+              <div class="item__request">air compressor 100 l 230 V</div>
+              <div class="item__quote">“1 x air compressor 100 l 230 V”</div>
+            </div>
+            <span class="badge badge--matched"><span class="dot"></span>Matched</span>
+          </div>
+          <div class="matches">
+            <div class="match match--best">
+              <div class="match__rank">1</div>
+              <div>
+                <div class="match__name">Air Compressor 100 <span class="sku">CMP-100</span></div>
+                <div class="match__specs">Tank 100 l, 230 V, 2.2 kW, 10 bar</div>
+                <div class="match__meta"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · page 4</span><span class="badge badge--matched">All sizes match</span></div>
+              </div>
+              <div class="match__actions"><button class="btn btn--ghost btn--sm">Copy SKU</button><a class="btn btn--ghost btn--sm" href="product-detail.html">View</a></div>
+            </div>
+            <div class="match">
+              <div class="match__rank">2</div>
+              <div>
+                <div class="match__name">Air Compressor 50 <span class="sku">CMP-50</span></div>
+                <div class="match__specs">Tank 50 l, 230 V, 1.5 kW, 8 bar</div>
+                <div class="match__meta"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · page 4</span><span class="xs muted">Lacks</span><span class="tag">100 l</span></div>
+              </div>
+              <div class="match__actions"><a class="btn btn--ghost btn--sm" href="product-detail.html">View</a></div>
+            </div>
+            <div class="match">
+              <div class="match__rank">3</div>
+              <div>
+                <div class="match__name">Air Compressor 200 <span class="sku">CMP-200</span></div>
+                <div class="match__specs">Tank 200 l, 400 V, 4 kW, 10 bar</div>
+                <div class="match__meta"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · page 4</span><span class="xs muted">Lacks</span><span class="tag">100 l</span><span class="tag">230 V</span></div>
+              </div>
+              <div class="match__actions"><a class="btn btn--ghost btn--sm" href="product-detail.html">View</a></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="item">
+          <div class="item__head">
+            <div class="item__qty">5<small>qty</small></div>
+            <div class="item__title">
+              <div class="item__request">safety helmet white</div>
+              <div class="item__quote">“5 x safety helmet white”</div>
+            </div>
+            <span class="badge badge--matched"><span class="dot"></span>Matched</span>
+          </div>
+          <div class="matches">
+            <div class="match match--best">
+              <div class="match__rank">1</div>
+              <div>
+                <div class="match__name">Safety Helmet White <span class="sku">HLM-WHT</span></div>
+                <div class="match__specs">ABS shell, adjustable ratchet</div>
+                <div class="match__meta"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · page 7</span></div>
+              </div>
+              <div class="match__actions"><button class="btn btn--ghost btn--sm">Copy SKU</button><a class="btn btn--ghost btn--sm" href="product-detail.html">View</a></div>
+            </div>
+            <div class="match">
+              <div class="match__rank">2</div>
+              <div>
+                <div class="match__name">Auto-Darkening Welding Helmet <span class="sku">WHM-AUTO</span></div>
+                <div class="match__specs">Shade 9 to 13, solar powered</div>
+                <div class="match__meta"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · page 6</span></div>
+              </div>
+              <div class="match__actions"><a class="btn btn--ghost btn--sm" href="product-detail.html">View</a></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <div class="design-only">
+    <section class="design-section">
+      <h2>States</h2>
+      <p class="lead">Variations of a result that the design has to handle.</p>
+
+      <div class="state">
+        <div class="state__label"><span>Product added in the app</span><span><code>source.document</code> and <code>source.page</code> are null</span></div>
+        <div class="state__frame">
+          <article class="item">
+            <div class="item__head">
+              <div class="item__qty">1<small>qty</small></div>
+              <div class="item__title"><div class="item__request">hydraulic workshop press 20 t</div></div>
+              <span class="badge badge--matched"><span class="dot"></span>Matched</span>
+            </div>
+            <div class="matches">
+              <div class="match match--best">
+                <div class="match__rank">1</div>
+                <div>
+                  <div class="match__name">Hydraulic Workshop Press <span class="sku">PRS-20</span></div>
+                  <div class="match__specs">Force 20 t, working height 950 mm</div>
+                  <div class="match__meta"><span class="source source--app">✎ Added in the app, not in the catalog PDF</span></div>
+                </div>
+                <div class="match__actions"><a class="btn btn--ghost btn--sm" href="product-detail.html">View</a></div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="state">
+        <div class="state__label"><span>No quantity, no matches</span><span><code>quantity: null</code> · <code>matches: []</code></span></div>
+        <div class="state__frame">
+          <article class="item item--review">
+            <div class="item__head">
+              <div class="item__qty" style="color:var(--text-faint)">–<small>qty</small></div>
+              <div class="item__title">
+                <div class="item__request">industrial dehumidifier</div>
+                <div class="item__quote">No quantity given</div>
+              </div>
+              <span class="badge badge--review"><span class="dot"></span>Needs review</span>
+            </div>
+            <div class="item__review-msg"><strong>Nothing in the catalog matches.</strong> Check whether we sell this under another name.</div>
+          </article>
+        </div>
+      </div>
+
+      <div class="state">
+        <div class="state__label"><span>Nothing found in the request</span><span><code>items: []</code></span></div>
+        <div class="state__frame">
+          <div class="card">
+            <div class="empty">
+              <div class="empty__icon">?</div>
+              <h3>We couldn't find any products in this request</h3>
+              <p class="muted small" style="max-width:420px">It may not list products, or it may describe them in a way we don't recognise. Try putting each product on its own line, with a quantity.</p>
+              <a class="btn btn--secondary" href="quote-new.html" style="margin-top:8px">Edit the request</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="state">
+        <div class="state__label"><span>Offline mode</span><span><code>mode: "offline"</code> · no API key</span></div>
+        <div class="state__frame">
+          <div class="alert alert--info">
+            <div class="alert__icon">i</div>
+            <div class="alert__body"><span class="alert__title">Offline mode.</span> Matching uses keywords only, so different wording (“hard hats” for “safety helmet”) can be missed. Cost is $0.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="note"><strong>Order.</strong> Items that need review come first; the rest keep the order of the request.</div>
+        <div class="note"><strong>Sizes.</strong> <code>missing_specs</code> are shown as red tags after "Lacks". An empty list on the best match shows "All sizes match" only when the request asked for sizes.</div>
+        <div class="note"><strong>Scores are not shown.</strong> They only mean something relative to each other, so rank (1, 2, 3) says it better. Keep them in a tooltip for debugging.</div>
+        <div class="note"><strong>View</strong> opens <code>/catalog/products/{match.product_id}</code>. <strong>Copy SKUs</strong> copies the best SKU of each matched item with its quantity, one per line.</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../assets/design.js"></script>
+</body>
+</html>

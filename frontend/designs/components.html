@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Components · Quote Matcher design</title>
+  <link rel="stylesheet" href="assets/design.css">
+</head>
+<body>
+  <div class="design-bar">
+    <div class="design-bar__inner">
+      <a href="index.html">Quote Matcher design</a>
+      <span class="design-bar__crumb">Components</span>
+      <div class="design-bar__end"><a href="flows.html">Next: flows →</a></div>
+    </div>
+  </div>
+
+  <section class="design-section">
+    <h1>Components</h1>
+    <p class="lead" style="margin-top:8px">Every building block the screens use, with its variants. Class names are in <code>assets/design.css</code>; the real frontend's components should keep these names and states.</p>
+  </section>
+
+  <section class="design-section">
+    <h2>Buttons</h2>
+    <p class="lead">One primary button per view. Danger is only for deleting, and only inside a confirmation.</p>
+    <div class="gallery gallery--2">
+      <div class="specimen-box stack-sm">
+        <div class="xs">Variants · <code>.btn--primary / --secondary / --ghost / --danger</code></div>
+        <div class="row"><button class="btn btn--primary">Find products</button><button class="btn btn--secondary">Copy SKUs</button><button class="btn btn--ghost">Cancel</button><button class="btn btn--danger">Delete product</button></div>
+      </div>
+      <div class="specimen-box stack-sm">
+        <div class="xs">Sizes and states · <code>--sm / --lg / .is-loading / [disabled]</code></div>
+        <div class="row"><button class="btn btn--primary btn--sm">Small</button><button class="btn btn--primary btn--lg">Large</button><button class="btn btn--primary is-loading">Loading</button><button class="btn btn--primary" disabled>Disabled</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="design-section">
+    <h2>Form fields</h2>
+    <div class="gallery gallery--3">
+      <div class="specimen-box field">
+        <div class="xs">Default</div>
+        <label class="field__label" for="c1">Name</label>
+        <input class="input" id="c1" value="Air Compressor 100">
+        <span class="field__hint">Hint text under the field.</span>
+      </div>
+      <div class="specimen-box field">
+        <div class="xs">Error</div>
+        <label class="field__label" for="c2">SKU</label>
+        <input class="input input--mono is-invalid" id="c2" value="hpt-2500">
+        <span class="field__error">A product with the SKU hpt-2500 already exists.</span>
+      </div>
+      <div class="specimen-box field">
+        <div class="xs">Search</div>
+        <label class="field__label" for="c3">Find by SKU</label>
+        <div class="input-group"><span class="input-group__icon">⌕</span><input class="input input--mono" id="c3" placeholder="HPT-2500"></div>
+      </div>
+    </div>
+    <div class="gallery gallery--2" style="margin-top:16px">
+      <div class="specimen-box stack-sm">
+        <div class="xs">Segmented control · <code>.segmented</code></div>
+        <div class="segmented" role="tablist" data-tabs>
+          <button role="tab" aria-selected="true">Paste text</button>
+          <button role="tab" aria-selected="false">Upload file</button>
+        </div>
+      </div>
+      <div class="specimen-box stack-sm">
+        <div class="xs">Filter chips · <code>.chips</code></div>
+        <div class="chips"><button class="chip" aria-pressed="true">All</button><button class="chip" aria-pressed="false">Lifting</button><button class="chip" aria-pressed="false">Safety</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="design-section">
+    <h2>File upload</h2>
+    <div class="gallery gallery--3">
+      <div class="stack-sm"><div class="xs faint">Empty</div><div class="dropzone"><div class="dropzone__icon">↑</div><strong>Drop a file, or <a href="#">browse</a></strong><span class="xs muted">.pdf, .eml or .txt, up to 5 MB</span></div></div>
+      <div class="stack-sm"><div class="xs faint">Dragging over</div><div class="dropzone is-dragging"><div class="dropzone__icon">↓</div><strong>Drop to upload</strong><span class="xs muted">&nbsp;</span></div></div>
+      <div class="stack-sm"><div class="xs faint">Refused</div><div class="dropzone is-invalid"><div class="dropzone__icon" style="background:#fff;color:var(--danger)">!</div><strong>scan.pdf</strong><span class="xs" style="color:var(--danger)">This PDF has no text.</span></div></div>
+    </div>
+    <div class="gallery gallery--2" style="margin-top:16px">
+      <div class="file-chip"><div class="file-chip__icon">PDF</div><div style="flex:1"><strong>request.pdf</strong><div class="xs muted">31 KB</div></div><button class="btn btn--ghost btn--sm">Remove</button></div>
+      <div class="file-chip"><div class="file-chip__icon file-chip__icon--eml">EML</div><div style="flex:1"><strong>request.eml</strong><div class="xs muted">4 KB · 1 PDF attachment</div></div><button class="btn btn--ghost btn--sm">Remove</button></div>
+    </div>
+  </section>
+
+  <section class="design-section">
+    <h2>Badges, tags and references</h2>
+    <p class="lead">Status badges always carry a dot and a word. Red tags are sizes a product lacks. A source says where a match came from.</p>
+    <div class="specimen-box stack">
+      <div class="row"><span class="badge badge--matched"><span class="dot"></span>Matched</span><span class="badge badge--review"><span class="dot"></span>Needs review</span><span class="badge badge--info"><span class="dot"></span>OpenAI mode</span><span class="badge"><span class="dot"></span>Offline mode</span><span class="badge">Compressed air</span><span class="badge badge--outline">100 l</span></div>
+      <div class="row"><span class="xs muted">Lacks</span><span class="tag">800 mm</span><span class="tag">2500 kg</span><span class="sku">HPT-2500S</span></div>
+      <div class="row"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · page 4</span><span class="source source--app">✎ Added in the app, not in the catalog PDF</span></div>
+    </div>
+  </section>
+
+  <section class="design-section">
+    <h2>Quote item</h2>
+    <p class="lead">One requested line with up to three matches. The left edge carries the status. The best match is ranked 1, with alternatives under it.</p>
+    <div class="gallery gallery--2">
+      <article class="item">
+        <div class="item__head">
+          <div class="item__qty">2<small>qty</small></div>
+          <div class="item__title"><div class="item__request">hand pallet truck 2500 kg, 800 mm</div></div>
+          <span class="badge badge--matched"><span class="dot"></span>Matched</span>
+        </div>
+        <div class="matches">
+          <div class="match match--best"><div class="match__rank">1</div><div><div class="match__name">Short Fork Hand Pallet Truck <span class="sku">HPT-2500S</span></div><div class="match__meta"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · page 1</span></div></div><div></div></div>
+          <div class="match"><div class="match__rank">2</div><div><div class="match__name">Hand Pallet Truck 2500 <span class="sku">HPT-2500</span></div><div class="match__meta"><span class="xs muted">Lacks</span><span class="tag">800 mm</span></div></div><div></div></div>
+        </div>
+      </article>
+      <article class="item item--review">
+        <div class="item__head">
+          <div class="item__qty">12<small>qty</small></div>
+          <div class="item__title"><div class="item__request">ergonomic office chairs</div></div>
+          <span class="badge badge--review"><span class="dot"></span>Needs review</span>
+        </div>
+        <div class="item__review-msg"><strong>No good match.</strong> The catalog may not sell this.</div>
+        <div class="matches">
+          <div class="match match--best"><div class="match__rank">1</div><div><div class="match__name">Diesel Generator 6 kW <span class="sku">GEN-6</span></div></div><div></div></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="design-section">
+    <h2>Summary tiles</h2>
+    <div class="stats">
+      <div class="stat"><div class="stat__value">4</div><div class="stat__label">Items</div></div>
+      <div class="stat stat--matched"><div class="stat__value">3</div><div class="stat__label">Matched</div></div>
+      <div class="stat stat--review"><div class="stat__value">1</div><div class="stat__label">Needs review</div></div>
+      <div class="stat"><div class="stat__value">2.1 s</div><div class="stat__label">Time · $0.0004</div></div>
+    </div>
+  </section>
+
+  <section class="design-section">
+    <h2>Table and pagination</h2>
+    <p class="lead">Lists are always paged (the API's <code>Page</code>: items, total, limit, offset). On mobile, <code>.table--cards</code> turns each row into a card.</p>
+    <div class="card">
+      <table class="table table--cards">
+        <thead><tr><th>SKU</th><th>Name</th><th>Category</th><th class="actions"></th></tr></thead>
+        <tbody>
+          <tr><td data-label="SKU"><span class="sku">CMP-100</span></td><td class="name" data-label="Name"><a href="screens/product-detail.html">Air Compressor 100</a></td><td data-label="Category"><span class="badge">Compressed air</span></td><td class="actions"><button class="btn btn--ghost btn--sm">Edit</button></td></tr>
+          <tr><td data-label="SKU"><span class="sku">GEN-6</span></td><td class="name" data-label="Name"><a href="#">Diesel Generator 6 kW</a></td><td data-label="Category"><span class="badge">Power</span></td><td class="actions"><button class="btn btn--ghost btn--sm">Edit</button></td></tr>
+        </tbody>
+      </table>
+      <div class="card__foot pagination">
+        <span class="small muted">Showing <strong>11–20</strong> of <strong>36</strong></span>
+        <div class="pagination__pages"><a href="#">‹</a><a href="#">1</a><a href="#" aria-current="page">2</a><a href="#">3</a><a href="#">4</a><a href="#">›</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="design-section">
+    <h2>Feedback</h2>
+    <div class="stack">
+      <div class="alert alert--danger"><div class="alert__icon">!</div><div class="alert__body"><div class="alert__title">The AI service failed. Please try again.</div><div class="small">From <code>error.message</code>; it is safe to show as it is.</div></div></div>
+      <div class="alert alert--review"><div class="alert__icon">!</div><div class="alert__body"><span class="alert__title">1 item needs a person to check it.</span></div></div>
+      <div class="alert alert--info"><div class="alert__icon">i</div><div class="alert__body"><span class="alert__title">Offline mode.</span> Matching uses keywords only.</div></div>
+      <div class="alert alert--success"><div class="alert__icon">✓</div><div class="alert__body"><span class="alert__title">Product saved.</span></div></div>
+      <div class="row"><div class="toast">✓ Hydraulic Workshop Press added.</div></div>
+    </div>
+    <div class="gallery gallery--2" style="margin-top:16px">
+      <div class="card"><div class="empty"><div class="empty__icon">⌕</div><h3>No results</h3><p class="small muted">An empty state says what happened and what to do next.</p></div></div>
+      <div class="card card__body stack-sm"><div class="xs faint">Loading · <code>.skeleton</code></div><div class="skeleton" style="width:60%"></div><div class="skeleton" style="width:85%"></div><div class="skeleton" style="width:40%"></div>
+        <div class="steps" style="margin-top:12px"><div class="step is-done"><span class="step__dot">✓</span>Done step</div><div class="step is-active"><span class="step__dot"></span>Current step</div><div class="step"><span class="step__dot"></span>Next step</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="design-section">
+    <h2>Dialog</h2>
+    <div class="modal-backdrop" style="border-radius:var(--radius)">
+      <div class="modal">
+        <div class="modal__body stack-sm"><h3>Delete Air Compressor 100?</h3><p class="muted">It will no longer be matched in quotes.</p></div>
+        <div class="modal__foot"><button class="btn btn--secondary">Cancel</button><button class="btn btn--danger">Delete product</button></div>
+      </div>
+    </div>
+  </section>
+
+  <script src="assets/design.js"></script>
+</body>
+</html>

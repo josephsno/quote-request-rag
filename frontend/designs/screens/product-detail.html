@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product · Quote Matcher design</title>
+  <link rel="stylesheet" href="../assets/design.css">
+</head>
+<body>
+  <div class="design-bar">
+    <div class="design-bar__inner">
+      <a href="../index.html">Quote Matcher design</a>
+      <span class="design-bar__crumb">Screens — Catalog / Product detail</span>
+      <div class="design-bar__end">
+        <a href="../preview.html?screen=screens/product-detail.html">Desktop + mobile</a>
+        <a href="product-form.html">Next: edit →</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="app-header__inner">
+      <a class="brand" href="quote-new.html"><span class="brand__mark">QM</span><span class="brand__name">Quote Matcher</span></a>
+      <nav class="nav">
+        <a href="quote-new.html">Quotes</a>
+        <a href="catalog-list.html" aria-current="page">Catalog</a>
+      </nav>
+      <div class="app-header__end"><span class="badge badge--info"><span class="dot"></span>OpenAI mode</span></div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="page-head">
+      <div class="breadcrumb"><a href="catalog-list.html">Catalog</a> / Compressed air</div>
+      <div class="spread">
+        <div class="stack-sm">
+          <h1>Air Compressor 100</h1>
+          <div class="row"><span class="sku">CMP-100</span><span class="badge">Compressed air</span></div>
+        </div>
+        <div class="row">
+          <button class="btn btn--secondary">Delete</button>
+          <a class="btn btn--primary" href="product-form.html">Edit</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="layout-detail">
+      <section class="card">
+        <div class="card__body stack">
+          <dl class="dl">
+            <dt>Specs</dt>
+            <dd>Tank 100 l, 230 V, 2.2 kW, 10 bar</dd>
+            <dt>Description</dt>
+            <dd>Workshop compressor for regular use of air tools.</dd>
+            <dt>Sizes we read</dt>
+            <dd class="row"><span class="badge badge--outline">100 l</span><span class="badge badge--outline">230 V</span><span class="badge badge--outline">2.2 kW</span><span class="badge badge--outline">10 bar</span></dd>
+          </dl>
+        </div>
+      </section>
+
+      <aside class="stack">
+        <section class="card card__body stack-sm">
+          <h4>Source</h4>
+          <p class="source">📄 <span class="source__doc">catalog.pdf</span> · page 4</p>
+          <p class="xs muted">Imported from the catalog PDF. Quotes that match this product point people here to check it.</p>
+        </section>
+        <section class="card card__body">
+          <dl class="dl" style="grid-template-columns: 90px 1fr">
+            <dt>ID</dt>
+            <dd class="mono xs" style="word-break:break-all">01a2a558-2e77-7546-a1c0-77f3d2b0c9e4</dd>
+            <dt>Added</dt>
+            <dd class="small">24 Dec 2026, 09:12</dd>
+            <dt>Changed</dt>
+            <dd class="small">24 Dec 2026, 09:40</dd>
+          </dl>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div class="design-only">
+    <section class="design-section">
+      <h2>States</h2>
+
+      <div class="state">
+        <div class="state__label"><span>Added in the app</span><span><code>page: null</code></span></div>
+        <div class="state__frame" style="max-width:360px">
+          <section class="card card__body stack-sm">
+            <h4>Source</h4>
+            <p class="source source--app">✎ Added in the app</p>
+            <p class="xs muted">Not in the catalog PDF, so there is no page to check.</p>
+          </section>
+        </div>
+      </div>
+
+      <div class="state">
+        <div class="state__label"><span>Not found</span><span><code>not_found</code> (404): deleted, or a bad link</span></div>
+        <div class="state__frame">
+          <div class="card">
+            <div class="empty">
+              <div class="empty__icon">∅</div>
+              <h3>This product isn't in the catalog</h3>
+              <p class="small muted">It may have been deleted, or the link may be wrong.</p>
+              <a class="btn btn--secondary" href="catalog-list.html" style="margin-top:8px">Back to the catalog</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="note"><strong>URL.</strong> <code>/catalog/products/{id}</code>, using the product's UUID, never the SKU, so links survive a SKU change.</div>
+        <div class="note"><strong>"Sizes we read"</strong> shows the measurements search found in the specs (the backend's <code>specs_in()</code>). These decide which products count as matching a size. The API doesn't return them yet: it needs a field on <code>Product</code>, or the frontend leaves this row out.</div>
+        <div class="note"><strong>Times</strong> come from the API in UTC (<code>...Z</code>); show them in the user's own time zone.</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../assets/design.js"></script>
+</body>
+</html>

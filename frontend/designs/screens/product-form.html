@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add or edit product · Quote Matcher design</title>
+  <link rel="stylesheet" href="../assets/design.css">
+</head>
+<body>
+  <div class="design-bar">
+    <div class="design-bar__inner">
+      <a href="../index.html">Quote Matcher design</a>
+      <span class="design-bar__crumb">Screens — Catalog / Add or edit product</span>
+      <div class="design-bar__end">
+        <a href="../preview.html?screen=screens/product-form.html">Desktop + mobile</a>
+        <a href="catalog-list.html">Back to list</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="app-header__inner">
+      <a class="brand" href="quote-new.html"><span class="brand__mark">QM</span><span class="brand__name">Quote Matcher</span></a>
+      <nav class="nav">
+        <a href="quote-new.html">Quotes</a>
+        <a href="catalog-list.html" aria-current="page">Catalog</a>
+      </nav>
+      <div class="app-header__end"><span class="badge badge--info"><span class="dot"></span>OpenAI mode</span></div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="page-head">
+      <div class="breadcrumb"><a href="catalog-list.html">Catalog</a> / New product</div>
+      <h1>Add a product</h1>
+      <p class="muted">It is searchable in the next quote.</p>
+    </div>
+
+    <div class="layout-split">
+      <form class="card" onsubmit="return false">
+        <div class="card__body form-grid">
+          <div class="field">
+            <label class="field__label" for="f-sku">SKU</label>
+            <input class="input input--mono" id="f-sku" value="PRS-20">
+            <span class="field__hint">Letters, digits and hyphens. Unique.</span>
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-cat">Category</label>
+            <input class="input" id="f-cat" value="Workshop" list="categories">
+            <datalist id="categories">
+              <option>Material handling</option><option>Lifting</option><option>Compressed air</option><option>Power</option>
+              <option>Welding</option><option>Safety</option><option>Storage</option><option>Cleaning</option><option>Power tools</option>
+            </datalist>
+            <span class="field__hint">Pick one, or type a new one.</span>
+          </div>
+          <div class="field span-2">
+            <label class="field__label" for="f-name">Name</label>
+            <input class="input" id="f-name" value="Hydraulic Workshop Press">
+          </div>
+          <div class="field span-2">
+            <label class="field__label" for="f-specs">Specs</label>
+            <input class="input" id="f-specs" value="Force 20 t, working height 950 mm">
+            <span class="field__hint">Write sizes with their units (20 t, 950 mm, 230 V). Search uses them to tell similar products apart.</span>
+          </div>
+          <div class="field span-2">
+            <label class="field__label" for="f-desc">Description</label>
+            <textarea class="textarea" id="f-desc" style="min-height:110px">Floor press for bearings, bushes and bending.</textarea>
+            <span class="field__hint counter">45 / 2,000</span>
+          </div>
+        </div>
+        <div class="card__foot spread">
+          <a class="btn btn--ghost" href="catalog-list.html">Cancel</a>
+          <button class="btn btn--primary">Add product</button>
+        </div>
+      </form>
+
+      <aside class="card card__body stack-sm">
+        <h4>How search sees it</h4>
+        <p class="small muted">Quotes are matched on the name, category, specs and description together:</p>
+        <p class="small" style="background:var(--surface-sunken); padding:var(--s3); border-radius:var(--radius-sm)">Hydraulic Workshop Press. Workshop. Force 20 t, working height 950 mm. Floor press for bearings, bushes and bending.</p>
+        <p class="xs muted">Sizes found: <span class="badge badge--outline">20000 kg</span> <span class="badge badge--outline">950 mm</span></p>
+      </aside>
+    </div>
+  </main>
+
+  <div class="design-only">
+    <section class="design-section">
+      <h2>States</h2>
+
+      <div class="state">
+        <div class="state__label"><span>Edit</span><span><code>PATCH /api/v1/products/{id}</code>: send only the fields that changed</span></div>
+        <div class="state__frame">
+          <div class="page-head" style="margin-bottom:var(--s4)">
+            <div class="breadcrumb"><a href="#">Catalog</a> / <a href="#">Air Compressor 100</a> / Edit</div>
+            <h1>Edit Air Compressor 100</h1>
+          </div>
+          <div class="card">
+            <div class="card__body form-grid">
+              <div class="field">
+                <label class="field__label" for="e-sku">SKU</label>
+                <input class="input input--mono" id="e-sku" value="CMP-100">
+                <span class="field__hint">Changing it is fine: links use the product's id.</span>
+              </div>
+              <div class="field">
+                <label class="field__label" for="e-cat">Category</label>
+                <input class="input" id="e-cat" value="Compressed air">
+              </div>
+            </div>
+            <div class="card__foot spread"><span class="xs muted">Last changed 24 Dec 2026, 09:40</span><div class="row"><button class="btn btn--ghost">Cancel</button><button class="btn btn--primary">Save changes</button></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="state">
+        <div class="state__label"><span>Field errors</span><span><code>invalid_request</code> (422): <code>details[].field</code> → the field · <code>sku_taken</code> (409)</span></div>
+        <div class="state__frame">
+          <div class="card">
+            <div class="card__body form-grid">
+              <div class="field">
+                <label class="field__label" for="x-sku">SKU</label>
+                <input class="input input--mono is-invalid" id="x-sku" value="hpt-2500">
+                <span class="field__error">A product with the SKU hpt-2500 already exists. <a href="product-detail.html">View it</a></span>
+              </div>
+              <div class="field">
+                <label class="field__label" for="x-sku2">SKU</label>
+                <input class="input input--mono is-invalid" id="x-sku2" value="PRS 20">
+                <span class="field__error">Use letters, digits and hyphens only.</span>
+              </div>
+              <div class="field span-2">
+                <label class="field__label" for="x-name">Name</label>
+                <input class="input is-invalid" id="x-name" value="">
+                <span class="field__error">Give the product a name.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="note"><strong>Check before sending.</strong> Apply the same rules in the browser (required fields, the SKU pattern <code>^[A-Za-z0-9][A-Za-z0-9-]*$</code>, lengths), so most mistakes never reach the API. The API still checks everything.</div>
+        <div class="note"><strong>Map API errors to fields.</strong> <code>details[].field</code> is like <code>body.sku</code>: drop <code>body.</code> to find the field. Show <code>sku_taken</code> under SKU, with a link to the product that has it.</div>
+        <div class="note"><strong>After saving</strong>, go to the product's detail page and show a toast.</div>
+        <div class="note"><strong>"How search sees it"</strong> updates as the user types. It is the text search reads, so people learn to write useful specs.</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../assets/design.js"></script>
+</body>
+</html>

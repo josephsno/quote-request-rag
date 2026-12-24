@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Processing · Quote Matcher design</title>
+  <link rel="stylesheet" href="../assets/design.css">
+</head>
+<body>
+  <div class="design-bar">
+    <div class="design-bar__inner">
+      <a href="../index.html">Quote Matcher design</a>
+      <span class="design-bar__crumb">Screens — Quotes / Processing</span>
+      <div class="design-bar__end">
+        <a href="../preview.html?screen=screens/quote-processing.html">Desktop + mobile</a>
+        <a href="quote-results.html">Next: results →</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="app-header__inner">
+      <a class="brand" href="quote-new.html"><span class="brand__mark">QM</span><span class="brand__name">Quote Matcher</span></a>
+      <nav class="nav">
+        <a href="quote-new.html" aria-current="page">Quotes</a>
+        <a href="catalog-list.html">Catalog</a>
+      </nav>
+      <div class="app-header__end"><span class="badge badge--info"><span class="dot"></span>OpenAI mode</span></div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="page-head">
+      <div class="breadcrumb"><a href="quote-new.html">New quote</a> / Results</div>
+      <h1>Matching your request…</h1>
+    </div>
+
+    <div class="layout-split">
+      <div class="items" aria-busy="true" aria-live="polite">
+        <div class="stats">
+          <div class="stat"><div class="skeleton" style="width:40%; height:24px"></div><div class="skeleton" style="width:70%; margin-top:10px"></div></div>
+          <div class="stat"><div class="skeleton" style="width:40%; height:24px"></div><div class="skeleton" style="width:70%; margin-top:10px"></div></div>
+          <div class="stat"><div class="skeleton" style="width:40%; height:24px"></div><div class="skeleton" style="width:70%; margin-top:10px"></div></div>
+          <div class="stat"><div class="skeleton" style="width:40%; height:24px"></div><div class="skeleton" style="width:70%; margin-top:10px"></div></div>
+        </div>
+        <div class="item" style="border-left-color:var(--border)">
+          <div class="item__head">
+            <div class="item__qty skeleton" style="height:44px"></div>
+            <div class="item__title"><div class="skeleton" style="width:55%; height:16px"></div><div class="skeleton" style="width:30%; margin-top:8px"></div></div>
+          </div>
+          <div class="matches">
+            <div class="match"><div class="skeleton" style="width:24px; height:24px; border-radius:50%"></div><div><div class="skeleton" style="width:45%"></div><div class="skeleton" style="width:70%; margin-top:8px"></div></div><div></div></div>
+            <div class="match"><div class="skeleton" style="width:24px; height:24px; border-radius:50%"></div><div><div class="skeleton" style="width:40%"></div><div class="skeleton" style="width:60%; margin-top:8px"></div></div><div></div></div>
+          </div>
+        </div>
+        <div class="item" style="border-left-color:var(--border)">
+          <div class="item__head">
+            <div class="item__qty skeleton" style="height:44px"></div>
+            <div class="item__title"><div class="skeleton" style="width:50%; height:16px"></div><div class="skeleton" style="width:25%; margin-top:8px"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="card card__body stack">
+        <h4>Working on it</h4>
+        <div class="steps">
+          <div class="step is-done"><span class="step__dot">✓</span>Reading the email and its PDF</div>
+          <div class="step is-active"><span class="step__dot"></span>Picking out the products asked for</div>
+          <div class="step"><span class="step__dot"></span>Searching the catalog</div>
+          <div class="step"><span class="step__dot"></span>Ranking and checking sizes</div>
+        </div>
+        <p class="xs muted">Usually a few seconds. Offline mode is almost instant.</p>
+      </aside>
+    </div>
+  </main>
+
+  <div class="design-only">
+    <section class="design-section">
+      <h2>Notes</h2>
+      <div class="notes">
+        <div class="note"><strong>One request, no real progress events.</strong> The API answers in one response, so the steps advance on a timer (about 0.8 s each) and the last one waits for the answer. Never show a step as done that might fail.</div>
+        <div class="note"><strong>Skip this screen when it's fast.</strong> If the answer arrives in under 400 ms (offline mode), go straight to the results, without flashing the skeleton.</div>
+        <div class="note"><strong>Accessibility.</strong> The results area has <code>aria-busy="true"</code> while loading, and the step text is in a polite live region.</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../assets/design.js"></script>
+</body>
+</html>
