@@ -23,15 +23,8 @@
   text-decoration: none;
 }
 .mark {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background: var(--accent);
-  color: var(--accent-text);
-  display: grid;
-  place-items: center;
-  font-size: 13px;
-  font-weight: 800;
+  width: 28px;
+  height: 28px;
 }
 .nav {
   display: flex;
@@ -69,7 +62,7 @@
   .brand {
     font-size: 0;
     gap: 0;
-  } /* keep only the QM mark */
+  } /* keep only the logo */
   .main {
     padding: var(--s6) var(--s4) var(--s10);
   }

@@ -19,6 +19,7 @@ Like a Figma file's pages:
 | `screens/*.html` | one file per screen, each with its states and developer notes under it |
 | `preview.html` | any screen at desktop and mobile size side by side |
 | `assets/design.css` | the tokens and component styles every page uses |
+| `assets/logo.svg` | the logo; the app has the same file in `frontend/public/logo.svg` |
 | `assets/design.js` | design-only behaviour: clickable tabs and chips, and embed mode for previews |
 
 Each screen page has three parts:

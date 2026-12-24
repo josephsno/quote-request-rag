@@ -16,9 +16,7 @@ export function AppShell({ children, headerEnd }: AppShellProps) {
       <header className={styles.header}>
         <div className={styles.inner}>
           <Link to="/" className={styles.brand}>
-            <span className={styles.mark} aria-hidden="true">
-              QM
-            </span>
+            <img src="/logo.svg" alt="" className={styles.mark} />
             Quote Matcher
           </Link>
           <nav className={styles.nav} aria-label="Main">
