@@ -2,7 +2,7 @@
 
 How code in this repo is organised and written. Follow these for new code. If a rule gets in the way, change the rule here in the same commit, so this file stays true.
 
-The backend sections are settled. The frontend section will be filled in once the designs are agreed.
+The sections apply to both sides unless their heading names one. Every feature also has a flow doc in [docs/flows/](flows/README.md).
 
 ## Repo layout
 
@@ -27,8 +27,11 @@ backend/              Python API (FastAPI)
   evals/              accuracy checks on evals/cases.json
   scripts/            one-off tools, such as making the demo catalog
   data/               catalog.pdf, sample requests (all made up), and app.db (local, not committed)
-frontend/             (to come)
-docs/                 this file
+frontend/             React + TypeScript app (Vite); see the Frontend section
+  designs/            HTML mockups: the look and the screens the app is built from
+docs/
+  CONVENTIONS.md      this file
+  flows/              one flow doc per feature: what the person does and what the system does
 ```
 
 The backend is split into **apps by feature**, the way Django does it. Each app holds the same kinds of file:
@@ -193,7 +196,94 @@ Use these before writing something new.
 
 ## Frontend
 
-To be written once the designs are agreed. Until then, [frontend/CLAUDE.md](../frontend/CLAUDE.md) lists what the backend already fixes.
+The app in `frontend/` is **React with TypeScript, built with Vite**. It runs in the browser and talks only to the backend's `/api/v1`. Node is used only for tools (the dev server, build, tests and lint). The layout follows [Bulletproof React](https://github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md): code is grouped by feature, the way the backend is grouped into apps.
+
+| Need | Use | Why |
+| --- | --- | --- |
+| Screens and URLs | React Router (`createBrowserRouter`) | each screen has a URL, so Back, refresh and shared links work |
+| Data from the API | TanStack Query | caching, loading and error states, and refetching after a change |
+| Forms | plain controlled inputs | five fields don't need a form library |
+| Styles | CSS Modules plus the design tokens | the tokens come from [designs/assets/design.css](../frontend/designs/assets/design.css), so the app looks like the mockups |
+| Tests | Vitest and Testing Library | same config as Vite; tests use the app the way a person does |
+| Lint and format | ESLint (typescript-eslint, react-hooks) and Prettier | `npm run lint` must pass before a PR |
+
+### Layout
+
+```
+frontend/src/
+  main.tsx            starts the app: mounts <App/>
+  app/                the application: puts features together
+    app.tsx           providers and the router
+    provider.tsx      QueryClient and the other providers every screen needs
+    router.tsx        every app route, and the screen it opens
+    routes/           one file per screen; thin, composes features
+  components/         shared UI with no knowledge of products or quotes
+    ui/               button, badge, card, field, empty-state, ...
+    layout/           the app shell: header, navigation, page frame
+  config/             env.ts: every setting the app reads, from import.meta.env
+  features/           one folder per feature, like the backend's apps
+    catalog/          products: list, detail, add, edit, delete
+    quotes/           new quote, processing, results
+      api/            one file per API call: types, fetcher, query or mutation hook
+      components/     screens' building blocks for this feature only
+      hooks/  utils/  only when the feature needs them
+  lib/                configured libraries: api-client.ts, query-client.ts
+  styles/             tokens.css (from the designs) and global.css
+  testing/            test setup and helpers
+  types/              types shared by the whole app, such as api.ts (Page, ApiErrorBody)
+```
+
+**Imports only go one way: shared → features → app.** `components`, `lib`, `config`, `types` and `styles` import no feature and not `app`. A feature imports shared code, never another feature and never `app`; two features meet only in `app/routes/`. ESLint enforces this (`no-restricted-imports` in `eslint.config.js`). If two features need the same thing, it moves down to a shared folder.
+
+**No barrel files.** Import the file itself (`@/features/catalog/api/get-products`), not an `index.ts` that re-exports a folder. Barrels slow Vite and hide where code lives.
+
+**Imports use the `@/` alias** for anything outside the current folder (`@/lib/api-client`), and `./` inside it.
+
+### Naming
+
+- **Files and folders are kebab-case**: `product-table.tsx`, `get-products.ts`, `product-table.module.css`. One component per file, named in PascalCase (`ProductTable`), with a named export, not a default one.
+- Hooks start with `use` (`useProducts`), and one API call's file is named after the call: `get-products.ts`, `create-product.ts`, `update-product.ts`, `delete-product.ts`, `create-quote.ts`.
+- Tests sit next to what they test: `product-table.test.tsx`.
+
+### Talking to the API
+
+- **Every call goes through `lib/api-client.ts`.** It adds the `/api/v1` base, sends and reads JSON, and turns any error response into an `ApiError` carrying `code`, `message`, `status` and `details`. Nothing else calls `fetch`. When the server can't be reached at all, the client uses its own code, `network_error` (status 0).
+- **Decide on `error.code`, never on `error.message` or the status alone.** Show `message` as it is: the backend writes it for users.
+- **One file per API call in `features/<feature>/api/`**, holding its request and response types, the fetcher, and its TanStack Query hook (`useProducts`, `useCreateProduct`). Query keys come from one `keys` object per feature, so a change can invalidate the right lists.
+- **API types mirror the backend's schemas, `snake_case` included.** Don't rename fields to camelCase; a field then means the same thing on both sides.
+- Lists use `Page<T>` from `types/api.ts` and page with `limit` and `offset`. A screen shows `?page=` in its URL and works out the offset from it.
+
+### Screens and state
+
+- **State a person could share goes in the URL**: filters, page, the product open. `useSearchParams` for filters and paging, a path parameter for ids.
+- Server data lives in TanStack Query, not in `useState` or a store. There is no global store until a screen needs one.
+- **Every screen that loads data handles four states**: loading, error (by `error.code`), empty and loaded. The designs show each one.
+- Link to products by `id` (`/catalog/products/:id`), never by SKU.
+
+### Styles
+
+- `styles/tokens.css` holds the design tokens (colours, type, spacing, radius, shadow) as CSS variables, copied from the designs. **Use a token, never a raw colour or pixel value** that a token already covers.
+- Each component has its own `<name>.module.css`. Class names describe what a thing is (`.card`, `.status`), not how it looks (`.blue`).
+- Status colours carry meaning: `--matched` for matched, `--review` for needs review, `--danger` for errors. Always add text or an icon too, never colour alone.
+- Keep WCAG AA contrast (4.5:1 for text). The tokens already pass; a new colour must too.
+
+### Accessibility
+
+- Use the real element: `<button>` to do something, `<a>`/`<Link>` to go somewhere, `<label>` on every input.
+- Everything works with the keyboard, with a visible focus ring.
+- Loading and toast messages are announced (`role="status"`), errors with `role="alert"`.
+
+### Comments and docs
+
+The rules in [Comments and docs](#comments-and-docs) apply. In TypeScript a module or exported function that isn't obvious from its name gets a `/** ... */` comment, which editors show on hover.
+
+### Commands
+
+From `frontend/`: `npm run dev` (port 5173; `/api` is proxied to the backend on port 8000), `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`. A PR passes all of them.
+
+## Feature flows
+
+Every feature has a flow doc in [docs/flows/](flows/README.md): a Mermaid diagram of what the person does, another of what the system does in reply, a steps table, and every `error.code` with what the screen does. **A pull request that adds or changes a feature adds or updates its flow doc in the same change.** The README there says how to write one, and `_template.md` is the starting point.
 
 ## Git
 

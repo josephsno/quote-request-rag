@@ -1,0 +1,76 @@
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.inner {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0 var(--s6);
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: var(--s6);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+.brand:hover {
+  text-decoration: none;
+}
+.mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--accent-text);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+.nav {
+  display: flex;
+  gap: var(--s1);
+}
+.nav a {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-weight: 550;
+}
+.nav a:hover {
+  background: var(--surface-sunken);
+  color: var(--text);
+  text-decoration: none;
+}
+.nav a[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.end {
+  margin-left: auto;
+}
+.main {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--s8) var(--s6) var(--s12);
+}
+
+@media (max-width: 760px) {
+  .inner {
+    padding: 0 var(--s4);
+    gap: var(--s3);
+  }
+  .brand {
+    font-size: 0;
+    gap: 0;
+  } /* keep only the QM mark */
+  .main {
+    padding: var(--s6) var(--s4) var(--s10);
+  }
+}

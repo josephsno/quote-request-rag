@@ -1,0 +1,28 @@
+.empty {
+  text-align: center;
+  padding: var(--s12) var(--s6);
+  display: grid;
+  gap: var(--s2);
+  justify-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--surface-sunken);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  color: var(--text-faint);
+  margin-bottom: var(--s2);
+}
+.title {
+  font-size: var(--text-lg);
+}
+.body {
+  color: var(--text-muted);
+  max-width: 46ch;
+}
