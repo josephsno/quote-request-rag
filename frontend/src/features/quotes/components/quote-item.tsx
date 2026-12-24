@@ -27,6 +27,8 @@ interface QuoteItemProps {
   /** Changes the decision; null goes back to what the search answered. */
   onDecide: (change: Partial<Decision> | null) => void;
   onCopySku: (sku: string) => void;
+  /** The person is near a match, so they may open its product: a chance to load it early. */
+  onApproach: (productId: string) => void;
 }
 
 /**
@@ -34,7 +36,14 @@ interface QuoteItemProps {
  * The person can pick another one, change the quantity, or say we don't sell it.
  * When nothing relevant was found, the closest products are hidden until asked for.
  */
-export function QuoteItem({ item, decision, choiceChanged, onDecide, onCopySku }: QuoteItemProps) {
+export function QuoteItem({
+  item,
+  decision,
+  choiceChanged,
+  onDecide,
+  onCopySku,
+  onApproach,
+}: QuoteItemProps) {
   const { choice, quantity } = decision;
   const review = choice === null;
   const notSold = choice === "not_sold";
@@ -107,6 +116,7 @@ export function QuoteItem({ item, decision, choiceChanged, onDecide, onCopySku }
               onChoose={() => onDecide({ choice: index })}
               sizesMatch={index === 0 && sizesMatch}
               onCopySku={onCopySku}
+              onApproach={onApproach}
             />
           ))}
         </ol>
@@ -147,6 +157,7 @@ interface MatchRowProps {
   sizesMatch: boolean;
   onChoose: () => void;
   onCopySku: (sku: string) => void;
+  onApproach: (productId: string) => void;
 }
 
 function MatchRow({
@@ -157,11 +168,15 @@ function MatchRow({
   sizesMatch,
   onChoose,
   onCopySku,
+  onApproach,
 }: MatchRowProps) {
+  const approach = () => match.product_id && onApproach(match.product_id);
   return (
     <li
       className={`${styles.match} ${highlighted ? styles.best : ""}`}
       aria-current={chosen || undefined}
+      onPointerEnter={approach}
+      onFocus={approach}
     >
       <div
         className={styles.rank}

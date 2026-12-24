@@ -66,7 +66,7 @@ An item is `matched` only when its best product is relevant (enough of the reque
 | 3d | Results | presses **Copy reply** (off until every item is settled) | none | a plain-text reply on the clipboard: what we offer, what we don't sell, and the date the customer gave. It says when a product lacks a size that was asked for, asks for a missing quantity, and never promises a price, stock or delivery. |
 | 3e | Results | rests the mouse on a match's name, or reaches it with Tab | none: each match carries it | a small bubble card: category, specs, description, catalog page and the sizes it lacks. Moving away, scrolling or Escape hides it. Pressing the name opens the product. |
 | 3f | Results | presses a match's source, such as "catalog.pdf · page 1" | `GET /api/v1/products/catalog-pdf` (opened by the browser at `#page=1`) | the catalog page in a panel at the right, with the results still usable. **Close**, Escape or leaving the screen shuts it. On a phone, or in a browser that can't show PDFs in a page, it opens in a new tab. |
-| 4 | Product (`/catalog/products/:id`) | opens a match to check it | `GET /api/v1/products/{product_id}` | the product's specs and where it came from |
+| 4 | Product (`/catalog/products/:id`) | opens a match to check it | `GET /api/v1/products/{product_id}` | the product's specs and where it came from. The request starts when the mouse or keyboard reaches a match, so the page is often ready when opened; until then, grey bars |
 
 The summary is sent only the results (each item's best product), never the raw request. A finished summary is kept with the results, so coming back to them shows it without writing it again. It isn't rewritten after the person changes an item; it then says "Written before your changes below".
 

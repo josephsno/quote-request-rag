@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { renderApp } from "@/app/render-app";
+import { makeProduct } from "@/app/routes/catalog/fake-catalog-api";
 import { resetQuoteSession } from "@/features/quotes/stores/quote-session";
 import { SAMPLES } from "@/features/quotes/utils/samples";
 import type { ItemResult, Match, QuoteResponse } from "@/features/quotes/types";
@@ -76,6 +77,7 @@ function summaryEvents(text = SUMMARY): SentEvent[] {
 
 let summaryAnswer: () => Response = () => eventStreamResponse(summaryEvents());
 let summaryCalls: string[] = [];
+let productCalls: string[] = [];
 
 /**
  * Answers /health, /quotes/summary (with `summaryAnswer`), and the quote endpoints with
@@ -89,6 +91,10 @@ function fakeQuoteApi(...answers: (() => Response | Promise<Response>)[]) {
     if (path === "/api/v1/quotes/summary") {
       summaryCalls.push(String(init?.body));
       return summaryAnswer();
+    }
+    if (path.startsWith("/api/v1/products/")) {
+      productCalls.push(path);
+      return jsonResponse({ ...makeProduct(1), id: path.split("/").at(-1) });
     }
     calls.push({ path, body: init?.body });
     const answer = answers[Math.min(calls.length, answers.length) - 1];
@@ -108,6 +114,7 @@ beforeEach(() => {
   resetQuoteSession();
   summaryAnswer = () => eventStreamResponse(summaryEvents());
   summaryCalls = [];
+  productCalls = [];
 });
 
 describe("new quote", () => {
@@ -361,6 +368,21 @@ describe("results", () => {
     expect(card).toHaveTextContent("Catalog page 1");
     expect(card).toHaveTextContent("Lacks 800 mm");
     expect(name).toHaveAttribute("href", `/catalog/products/${TRUCKS.matches[1]!.product_id}`);
+  });
+
+  it("loads a match's product when the mouse reaches it, so it opens at once", async () => {
+    await showResults();
+    const trucks = screen.getByRole("article", { name: /hand pallet truck/ });
+    const name = within(trucks).getByRole("link", { name: "Hand Pallet Truck 2500" });
+    expect(productCalls).toEqual([]);
+
+    await userEvent.hover(name);
+    await waitFor(() =>
+      expect(productCalls).toEqual([`/api/v1/products/${TRUCKS.matches[1]!.product_id}`]),
+    );
+    await userEvent.click(name);
+
+    expect(screen.getByRole("heading", { name: "Product 1" })).toBeInTheDocument();
   });
 
   it("copies the best SKU of each matched item, with its quantity", async () => {

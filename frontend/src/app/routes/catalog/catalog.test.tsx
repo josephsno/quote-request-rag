@@ -155,6 +155,39 @@ describe("product detail", () => {
     expect(screen.getByText(makeProduct(4).id)).toBeInTheDocument();
   });
 
+  it("shows what the list had at once, then what the server says now", async () => {
+    const { products, fetchMock } = fakeCatalogApi(many(2));
+    renderApp("/catalog");
+    const link = await screen.findByRole("link", { name: "Product 1" });
+    const answer = fetchMock.getMockImplementation()!;
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    fetchMock.mockImplementation(async (url, init) => {
+      if (String(url).includes(products[0]!.id)) await held;
+      return answer(url, init);
+    });
+
+    await userEvent.click(link);
+
+    expect(screen.getByRole("heading", { name: "Product 1" })).toBeInTheDocument();
+    expect(screen.getByText("Made-up product number 1.")).toBeInTheDocument();
+
+    products[0] = makeProduct(1, { name: "Renamed elsewhere" });
+    release();
+    expect(await screen.findByRole("heading", { name: "Renamed elsewhere" })).toBeInTheDocument();
+  });
+
+  it("shows not found when a product in the list was deleted elsewhere", async () => {
+    const { products } = fakeCatalogApi(many(2));
+    renderApp("/catalog");
+    const link = await screen.findByRole("link", { name: "Product 1" });
+    products.shift();
+
+    await userEvent.click(link);
+
+    expect(await screen.findByText("This product isn't in the catalog")).toBeInTheDocument();
+  });
+
   it("says a product added in the app has no page", async () => {
     fakeCatalogApi([makeProduct(1, { page: null })]);
     renderApp(`/catalog/products/${makeProduct(1).id}`);
