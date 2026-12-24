@@ -58,7 +58,7 @@ An item is `matched` only when its best product is relevant (enough of the reque
 
 | # | Screen (app route) | Person does | API call | They see |
 | --- | --- | --- | --- | --- |
-| 0 | Home (`/`) | Start a quote, or Back to your results when there are some | `GET /api/v1/products/categories` | what the app does, and a link to each catalog category (left out if they can't be loaded) |
+| 0 | Home (`/`) | Start a quote, or Back to your results when there are some | `GET /api/v1/products/categories` | what the app does, and a link with a photo to each catalog category (left out if they can't be loaded) |
 | 1 | New quote (`/quotes/new`) | pastes text, drops or browses for a `.txt`, `.pdf` or `.eml` up to 5 MB, or picks a sample | none | the text with a character count, or the file's name and size, and **Find products** |
 | 2 | Processing | waits | `POST /api/v1/quotes/text` or `POST /api/v1/quotes/file` | after 400 ms, a progress screen with four steps; a quicker answer skips it |
 | 3 | Results (`/quotes/result`) | reads the items | none | who asked and by when, one status line (how many need review, are matched or not sold, what is left to do, and the time taken; no time on a phone), then one card per item: quantity, status, top 3 matches with excerpt, "All sizes match" or the sizes it lacks, and source page. **Copy SKUs** copies one `qty x SKU` line per item with a chosen product (1 when no quantity is known). |

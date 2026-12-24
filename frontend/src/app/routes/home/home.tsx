@@ -6,6 +6,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { Icon } from "@/components/ui/icon";
 import type { IconName } from "@/components/ui/icon-shapes";
 import { useCategories } from "@/features/catalog/api/get-categories";
+import { CategoryPhoto } from "@/features/catalog/components/category-photo";
 import { useQuoteSession } from "@/features/quotes/stores/quote-session";
 
 import styles from "./home.module.css";
@@ -85,6 +86,9 @@ export function HomeRoute() {
             {categories.map(({ name, products }) => (
               <li key={name}>
                 <Link to={`/catalog?category=${encodeURIComponent(name)}`}>
+                  <div className={styles.photo}>
+                    <CategoryPhoto category={name} />
+                  </div>
                   <strong>{name}</strong>
                   <span>
                     {products} {products === 1 ? "product" : "products"}

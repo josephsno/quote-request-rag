@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { renderApp } from "@/app/render-app";
 
@@ -230,6 +230,45 @@ describe("product detail", () => {
     await userEvent.click(link);
 
     expect(await screen.findByText("This product isn't in the catalog")).toBeInTheDocument();
+  });
+
+  it("shows the product's catalog page in the screen", async () => {
+    // jsdom has no PDF viewer; pretend the browser has one.
+    vi.stubGlobal("navigator", Object.create(navigator, { pdfViewerEnabled: { value: true } }));
+    fakeCatalogApi([makeProduct(4)]);
+    renderApp(`/catalog/products/${makeProduct(4).id}`);
+
+    expect(await screen.findByTitle("catalog.pdf, page 4")).toHaveAttribute(
+      "src",
+      "/api/v1/products/catalog-pdf#page=4&navpanes=0&view=FitH&toolbar=0",
+    );
+    vi.unstubAllGlobals();
+  });
+
+  it("offers up to four others from the same category, never itself", async () => {
+    fakeCatalogApi(many(14)); // odd ones are Lifting
+    const router = renderApp(`/catalog/products/${makeProduct(3).id}`);
+
+    const similar = await screen.findByRole("region", { name: "More in Lifting" });
+    const names = within(similar).getAllByRole("listitem");
+    expect(names.map((li) => li.querySelector("strong")?.textContent)).toEqual([
+      "Product 1",
+      "Product 5",
+      "Product 7",
+      "Product 9",
+    ]);
+
+    await userEvent.click(within(similar).getByRole("link", { name: /Product 5/ }));
+    expect(await screen.findByRole("heading", { name: "Product 5" })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(`/catalog/products/${makeProduct(5).id}`);
+  });
+
+  it("leaves similar products out when it is alone in its category", async () => {
+    const { requests } = fakeCatalogApi([makeProduct(1), makeProduct(2)]);
+    renderApp(`/catalog/products/${makeProduct(1).id}`);
+    await screen.findByRole("heading", { name: "Product 1" });
+    await waitFor(() => expect(requests.some((r) => r.search.has("category"))).toBe(true));
+    expect(screen.queryByText("More in Lifting")).not.toBeInTheDocument();
   });
 
   it("says a product added in the app has no page", async () => {

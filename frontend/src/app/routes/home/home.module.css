@@ -122,7 +122,7 @@
 }
 .categories ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(190px, 45%), 1fr));
   gap: var(--s3);
   margin: var(--s4) 0 0;
   padding: 0;
@@ -130,7 +130,8 @@
 }
 .categories a {
   display: grid;
-  padding: var(--s4) var(--s5);
+  padding-bottom: var(--s4);
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -138,6 +139,14 @@
   transition:
     transform 140ms ease-out,
     box-shadow 140ms ease-out;
+}
+.categories a strong,
+.categories a > span {
+  padding: 0 var(--s4);
+}
+.photo {
+  height: 120px;
+  margin-bottom: var(--s3);
 }
 .categories a:hover {
   text-decoration: none;

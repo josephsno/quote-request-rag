@@ -10,6 +10,16 @@ import { clearToasts } from "@/lib/toast";
 // Show streamed text as it arrives; use-typewriter.test.ts turns typing back on for itself.
 setTypewriter(false);
 
+// jsdom has no layout, so nothing scrolls.
+window.scrollTo = () => {};
+
+// jsdom has no media queries. Screens are tested at desktop width.
+window.matchMedia = (query) =>
+  Object.assign(new EventTarget(), {
+    matches: query.includes("min-width"),
+    media: query,
+  }) as MediaQueryList;
+
 afterEach(() => {
   cleanup();
   clearToasts();

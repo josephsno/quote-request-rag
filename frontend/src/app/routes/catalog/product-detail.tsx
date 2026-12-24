@@ -9,6 +9,7 @@ import { useDeleteProduct } from "@/features/catalog/api/delete-product";
 import { useProduct } from "@/features/catalog/api/get-product";
 import { DeleteProductDialog } from "@/features/catalog/components/delete-product-dialog";
 import { ProductDetails } from "@/features/catalog/components/product-details";
+import { SimilarProducts } from "@/features/catalog/components/similar-products";
 import { SearchStatusAlert } from "@/features/health/components/search-status-alert";
 import { ApiError } from "@/lib/api-client";
 import { toast } from "@/lib/toast";
@@ -87,6 +88,7 @@ export function ProductDetailRoute() {
       <div className={styles.stack}>
         <SearchStatusAlert />
         <ProductDetails product={data} />
+        <SimilarProducts product={data} />
       </div>
       {editingId === data.id && <EditProduct product={data} onClose={closeEdit} />}
       {confirming && (
