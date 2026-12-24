@@ -31,10 +31,10 @@ class CatalogService:
         database: Database,
         embedder: Embedder | None = None,
         index_dir: Path | None = None,
-        document: str = "catalog.pdf",
+        catalog_pdf: Path = Path("catalog.pdf"),
     ):
         self.database = database
-        self.embedder, self.index_dir, self.document = embedder, index_dir, document
+        self.embedder, self.index_dir, self.catalog_pdf = embedder, index_dir, catalog_pdf
         self.search_up_to_date = True
         self._rebuilding = threading.Lock()  # two changes at once must not rebuild in parallel
         self.search = self._build_search()
@@ -48,7 +48,7 @@ class CatalogService:
             every_product = select(func.count()).select_from(ProductRecord).execution_options(include_deleted=True)
             if not session.scalar(every_product):
                 session.add_all(ProductRecord(**p.model_dump()) for p in load_catalog(catalog_pdf))
-        return cls(database, document=catalog_pdf.name, **options)
+        return cls(database, catalog_pdf=catalog_pdf, **options)
 
     # Reading
 
@@ -79,6 +79,12 @@ class CatalogService:
     def get_product(self, product_id: uuid.UUID) -> Product:
         with self.database.session() as session:
             return Product.model_validate(self._find(session, product_id))
+
+    def catalog_file(self) -> Path:
+        """The PDF the products were imported from, so a person can check a match against its page."""
+        if not self.catalog_pdf.is_file():
+            raise NotFound("The catalog PDF is not on the server.")
+        return self.catalog_pdf
 
     # Changing. Each one commits, then rebuilds search. Queries never see soft-deleted rows.
 
@@ -131,7 +137,7 @@ class CatalogService:
         with self.database.session() as session:
             records = session.scalars(select(ProductRecord).order_by(ProductRecord.id))
             products = [Product.model_validate(r) for r in records]
-        return ProductSearch(products, self.embedder, self.index_dir, self.document)
+        return ProductSearch(products, self.embedder, self.index_dir, self.catalog_pdf.name)
 
     def _refresh(self) -> None:
         """Rebuild search from the database. If embedding fails, keep the old search.

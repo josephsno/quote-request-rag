@@ -3,7 +3,9 @@ import uuid
 
 import pytest
 
-from ..conftest import API, assert_error
+from app import main
+
+from ..conftest import API, DATA, assert_error
 
 PRESS = {
     "sku": "PRS-20",
@@ -42,6 +44,19 @@ def test_new_products_come_last(client):
     client.post(f"{API}/products", json={**PRESS, "sku": "PRS-30"})
     last = client.get(f"{API}/products", params={"offset": 36}).json()["items"]
     assert [p["sku"] for p in last] == ["PRS-20", "PRS-30"]
+
+
+def test_catalog_pdf_opens_in_the_browser(client):
+    response = client.get(f"{API}/products/catalog-pdf")
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.headers["content-disposition"].startswith("inline")
+    assert response.content == (DATA / "catalog.pdf").read_bytes()
+
+
+def test_missing_catalog_pdf_is_not_found(client, tmp_path):
+    main.app.state.catalog.catalog_pdf = tmp_path / "gone.pdf"
+    assert_error(client.get(f"{API}/products/catalog-pdf"), 404, "not_found")
 
 
 def test_products_filter_by_category(client):

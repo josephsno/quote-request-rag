@@ -58,6 +58,11 @@ function buildUrl(path: string, query?: Query): string {
   return `${env.apiUrl}${path}${search ? `?${search}` : ""}`;
 }
 
+/** The address of a file the browser opens itself, in a link or a frame, such as a PDF. */
+export function apiUrl(path: string): string {
+  return buildUrl(path);
+}
+
 function isErrorBody(data: unknown): data is ApiErrorBody {
   const error = (data as ApiErrorBody | null)?.error;
   return typeof error?.code === "string" && typeof error.message === "string";

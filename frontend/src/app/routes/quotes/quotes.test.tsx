@@ -332,7 +332,10 @@ describe("results", () => {
     expect(within(trucks).getByText("All sizes match")).toBeInTheDocument();
     expect(within(trucks).getByText("Lacks")).toBeInTheDocument();
     expect(within(trucks).getByText("800 mm")).toBeInTheDocument();
-    expect(within(trucks).getAllByText("catalog.pdf")).toHaveLength(2);
+    const sources = within(trucks).getAllByRole("link", { name: "catalog.pdf · page 1" });
+    expect(sources.map((a) => a.getAttribute("href"))).toEqual(
+      Array(2).fill("/api/v1/products/catalog-pdf#page=1"),
+    );
     expect(
       within(trucks).getByRole("link", { name: "View Short Fork Hand Pallet Truck" }),
     ).toHaveAttribute("href", `/catalog/products/${TRUCKS.matches[0]!.product_id}`);

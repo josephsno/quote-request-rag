@@ -1,0 +1,16 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+.doc {
+  font-weight: 600;
+  color: var(--info);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.link:hover .doc {
+  color: var(--accent);
+}

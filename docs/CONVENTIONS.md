@@ -258,7 +258,7 @@ frontend/src/
 
 ### Talking to the API
 
-- **Every call goes through `lib/api-client.ts`.** It adds the `/api/v1` base, sends and reads JSON, and turns any error response into an `ApiError` carrying `code`, `message`, `status` and `details`. Nothing else calls `fetch`. When the server can't be reached at all, the client uses its own code, `network_error` (status 0).
+- **Every call goes through `lib/api-client.ts`.** It adds the `/api/v1` base, sends and reads JSON, and turns any error response into an `ApiError` carrying `code`, `message`, `status` and `details`. Nothing else calls `fetch`. A file the browser opens itself, such as the catalog PDF, gets its address from `apiUrl()`. When the server can't be reached at all, the client uses its own code, `network_error` (status 0).
 - **A streamed answer is read with `api.stream()`**, an async generator of `{event, data}`. It throws an `error` event as `ApiError`, and a stream cut before `done` as `network_error`, so callers handle a stream's failures the same way as any call's. Streamed text that arrives in bursts is shown with `useTypewriter` (`hooks/`), which tests turn off.
 - **Decide on `error.code`, never on `error.message` or the status alone.** Show `message` as it is: the backend writes it for users.
 - **One file per API call in `features/<feature>/api/`**, holding its request and response types, the fetcher, and its TanStack Query hook (`useProducts`, `useCreateProduct`). Query keys come from one `keys` object per feature, so a change can invalidate the right lists.

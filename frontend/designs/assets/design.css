@@ -358,6 +358,8 @@ code,
   color: var(--text-muted);
 }
 .source__doc { font-weight: 600; color: var(--info); }
+a.source .source__doc { text-decoration: underline; text-underline-offset: 2px; }
+a.source:hover .source__doc { color: var(--accent); }
 .source--app { font-style: italic; }
 
 /* Cards */

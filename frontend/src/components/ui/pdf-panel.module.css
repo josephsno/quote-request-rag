@@ -1,0 +1,28 @@
+.panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 10;
+  width: min(46vw, 720px);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+}
+.head {
+  padding: var(--s3) var(--s4);
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-sm);
+}
+.head h2 {
+  flex: 1;
+  font-size: var(--text-md);
+}
+.page {
+  flex: 1;
+  width: 100%;
+  border: 0;
+}

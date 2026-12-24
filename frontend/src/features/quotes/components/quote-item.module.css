@@ -156,17 +156,8 @@
   align-items: center;
   font-size: var(--text-xs);
 }
-.source {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-muted);
-}
-.doc {
-  font-weight: 600;
-  color: var(--info);
-}
 .app {
+  color: var(--text-muted);
   font-style: italic;
 }
 .lacks {
