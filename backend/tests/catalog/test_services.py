@@ -1,10 +1,11 @@
 """Checks CatalogService without HTTP: seeding, and what happens when search can't be rebuilt."""
 import numpy as np
+import pytest
 from sqlalchemy import select
 
 from app.catalog.models import ProductRecord
-from app.catalog.schemas import ProductCreate
-from app.catalog.services import CatalogService
+from app.catalog.schemas import ProductCreate, ProductUpdate
+from app.catalog.services import CatalogService, SkuTaken
 from app.core.database import Database
 from app.quotes.llm import AIUnavailable
 
@@ -92,3 +93,33 @@ def test_deleting_everything_does_not_bring_the_pdf_back():
     for product in catalog.list_products(category=None, limit=100, offset=0)[0]:
         catalog.delete_product(product.id)
     assert CatalogService.open(database, DATA / "catalog.pdf").search.products == []
+
+
+def test_reading_needs_no_database():
+    catalog = CatalogService.open(Database("sqlite://"), DATA / "catalog.pdf")
+    wanted = id_of(catalog, "CMP-100")
+    catalog.database = None  # any use of it from here on fails
+
+    assert catalog.get_product(wanted).sku == "CMP-100"
+    assert catalog.list_products(q="pallets")[1] > 0
+    assert sum(c.products for c in catalog.list_categories()) == 36
+
+
+def test_what_is_read_after_changes_is_what_was_saved():
+    database = Database("sqlite://")
+    catalog = CatalogService.open(database, DATA / "catalog.pdf")
+    created = catalog.create_product(NEW)
+    catalog.update_product(id_of(catalog, "HPT-2500"), ProductUpdate(name="Renamed Truck"))
+    catalog.delete_product(id_of(catalog, "CMP-100"))
+
+    reopened = CatalogService.open(database, DATA / "catalog.pdf")
+    assert catalog.list_products(limit=100) == reopened.list_products(limit=100)  # same products, same order
+    assert catalog.list_products(limit=100)[0][-1].id == created.id
+
+
+def test_a_change_that_is_not_saved_is_not_shown():
+    catalog = CatalogService.open(Database("sqlite://"), DATA / "catalog.pdf")
+    before = catalog.list_products(limit=100)
+    with pytest.raises(SkuTaken):
+        catalog.update_product(id_of(catalog, "HPT-2500"), ProductUpdate(name="Renamed", sku="CMP-100"))
+    assert catalog.list_products(limit=100) == before
