@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { Band } from "./band";
 import styles from "./page-head.module.css";
 
 interface PageHeadProps {
@@ -15,7 +16,7 @@ interface PageHeadProps {
 /** The top of every screen: where you are, the title, and the screen's main actions. */
 export function PageHead({ title, breadcrumb, description, actions }: PageHeadProps) {
   return (
-    <div className={styles.head}>
+    <Band>
       {breadcrumb && (
         <nav className={styles.breadcrumb} aria-label="Breadcrumb">
           {breadcrumb}
@@ -28,6 +29,6 @@ export function PageHead({ title, breadcrumb, description, actions }: PageHeadPr
         </div>
         {actions && <div className={styles.actions}>{actions}</div>}
       </div>
-    </div>
+    </Band>
   );
 }

@@ -1,0 +1,16 @@
+.band {
+  position: relative;
+  margin-bottom: var(--s6);
+  color: var(--text);
+}
+.band::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * var(--page-top)); /* up to the header; set in app-shell.module.css */
+  bottom: calc(-1 * var(--band-overlap));
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: var(--band);
+}

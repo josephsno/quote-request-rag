@@ -26,13 +26,13 @@
 
     <h3 style="margin-bottom:12px">Neutrals</h3>
     <div class="swatches">
-      <div class="swatch"><div class="swatch__color" style="background:var(--bg)"></div><div class="swatch__meta"><strong>bg</strong><span class="mono">#f5f6f8</span> page</div></div>
+      <div class="swatch"><div class="swatch__color" style="background:var(--bg)"></div><div class="swatch__meta"><strong>bg</strong><span class="mono">#f3f5fb</span> page</div></div>
       <div class="swatch"><div class="swatch__color" style="background:var(--surface)"></div><div class="swatch__meta"><strong>surface</strong><span class="mono">#ffffff</span> cards</div></div>
-      <div class="swatch"><div class="swatch__color" style="background:var(--surface-sunken)"></div><div class="swatch__meta"><strong>surface-sunken</strong><span class="mono">#eef0f3</span> wells</div></div>
-      <div class="swatch"><div class="swatch__color" style="background:var(--border)"></div><div class="swatch__meta"><strong>border</strong><span class="mono">#dfe3e8</span></div></div>
-      <div class="swatch"><div class="swatch__color" style="background:var(--text-faint)"></div><div class="swatch__meta"><strong>text-faint</strong><span class="mono">#646d79</span> small labels</div></div>
-      <div class="swatch"><div class="swatch__color" style="background:var(--text-muted)"></div><div class="swatch__meta"><strong>text-muted</strong><span class="mono">#5a6472</span></div></div>
-      <div class="swatch"><div class="swatch__color" style="background:var(--text)"></div><div class="swatch__meta"><strong>text</strong><span class="mono">#151a21</span></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:var(--surface-sunken)"></div><div class="swatch__meta"><strong>surface-sunken</strong><span class="mono">#ebeef7</span> wells</div></div>
+      <div class="swatch"><div class="swatch__color" style="background:var(--border)"></div><div class="swatch__meta"><strong>border</strong><span class="mono">#e0e5f0</span></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:var(--text-faint)"></div><div class="swatch__meta"><strong>text-faint</strong><span class="mono">#5f6982</span> small labels</div></div>
+      <div class="swatch"><div class="swatch__color" style="background:var(--text-muted)"></div><div class="swatch__meta"><strong>text-muted</strong><span class="mono">#525d78</span></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:var(--text)"></div><div class="swatch__meta"><strong>text</strong><span class="mono">#0e1530</span></div></div>
     </div>
 
     <h3 style="margin:24px 0 12px">Brand green</h3>
@@ -40,7 +40,10 @@
       <div class="swatch"><div class="swatch__color" style="background:var(--brand)"></div><div class="swatch__meta"><strong>brand</strong><span class="mono">#7ee2b0</span> current section, selected text</div></div>
       <div class="swatch"><div class="swatch__color" style="background:var(--brand-soft)"></div><div class="swatch__meta"><strong>brand-soft</strong><span class="mono">#d9f6e7</span> circles behind icons and step numbers</div></div>
     </div>
-    <p class="small muted" style="margin-top:12px">Decoration only: never text on white, and never a sign of a match, which is <code>matched</code>.</p>
+    <p class="small muted" style="margin-top:12px">On white, decoration only: never text, and never a sign of a match, which is <code>matched</code>. On the dark band it is the accent: primary buttons, links and the current section.</p>
+
+    <h3 style="margin:24px 0 12px">The dark band</h3>
+    <div style="padding:var(--s6);border-radius:var(--radius);background:var(--band);color:#fff" data-tone="dark"><div class="row"><strong>Under every page title</strong><a href="#">A link</a><button class="btn btn--primary">Primary</button><button class="btn btn--secondary">Secondary</button><span class="badge">Badge</span></div></div>
 
     <h3 style="margin:24px 0 12px">Accent and status</h3>
     <div class="swatches">
@@ -50,7 +53,7 @@
       <div class="swatch"><div class="swatch__color" style="background:var(--danger)"></div><div class="swatch__meta"><strong>danger</strong><span class="mono">#be2f2a</span> errors, missing sizes, delete</div></div>
       <div class="swatch"><div class="swatch__color" style="background:var(--info)"></div><div class="swatch__meta"><strong>info</strong><span class="mono">#2b5a8a</span> sources, mode</div></div>
     </div>
-    <p class="small muted" style="margin-top:12px">Each status colour has a <code>-soft</code> tint for backgrounds. Text on a tint uses the full colour; every pair passes WCAG AA (4.5:1), as do all three greys on every background (checked: the lowest is text-faint on surface-sunken, 4.59:1).</p>
+    <p class="small muted" style="margin-top:12px">Each status colour has a <code>-soft</code> tint for backgrounds. Text on a tint uses the full colour; every pair passes WCAG AA (4.5:1), as do all three greys on every background (checked: the lowest is text-faint on surface-sunken, 4.73:1).</p>
   </section>
 
   <section class="design-section">
@@ -58,7 +61,7 @@
     <p class="lead">Bricolage Grotesque for h1, h2 and the app's name. The system font stack for everything else: familiar on each platform, and easy to read when small. SKUs, ids and anything a person may type back use the monospace stack.</p>
     <div class="specimen">
       <span class="xs muted">3xl · 32</span><span style="font-family:var(--font-heading); font-size:var(--text-3xl); font-weight:700">Quote Matcher</span>
-      <span class="xs muted">2xl · 24 · h1</span><h1>4 products requested</h1>
+      <span class="xs muted">2xl · 30 · h1</span><h1>4 products requested</h1>
       <span class="xs muted">xl · 20 · h2</span><h2>States</h2>
       <span class="xs muted">lg · 16 · h3</span><h3>hand pallet truck 2500 kg</h3>
       <span class="xs muted">md · 14 · body</span><p>Capacity 2500 kg, fork length 800 mm, polyurethane wheels</p>
@@ -81,9 +84,9 @@
       <span class="xs muted">s12 · 48</span><div class="spacing-bar" style="width:48px"></div>
     </div>
     <div class="gallery gallery--3" style="margin-top:24px">
-      <div class="specimen-box" style="border-radius:var(--radius-sm)"><div class="xs">radius-sm · 6</div>Buttons, inputs, badges' squares</div>
-      <div class="specimen-box" style="border-radius:var(--radius); box-shadow:var(--shadow)"><div class="xs">radius · 10 + shadow</div>Cards and quote items</div>
-      <div class="specimen-box" style="border-radius:var(--radius-lg); box-shadow:var(--shadow-lg)"><div class="xs">radius-lg · 14 + shadow-lg</div>Dialogs and toasts</div>
+      <div class="specimen-box" style="border-radius:var(--radius-sm)"><div class="xs">radius-sm · 9</div>Buttons, inputs, badges' squares</div>
+      <div class="specimen-box" style="border-radius:var(--radius); box-shadow:var(--shadow)"><div class="xs">radius · 16 + shadow</div>Cards and quote items</div>
+      <div class="specimen-box" style="border-radius:var(--radius-lg); box-shadow:var(--shadow-lg)"><div class="xs">radius-lg · 24 + shadow-lg</div>Dialogs and toasts</div>
     </div>
   </section>
 

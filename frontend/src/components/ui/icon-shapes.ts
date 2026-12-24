@@ -4,6 +4,7 @@
  * The mockups have a copy in designs/assets/design.js.
  */
 export const ICON_SHAPES = {
+  arrowRight: ["M5 12h14", "m13 6 6 6-6 6"],
   check: ["M20 6 9 17l-5-5"],
   chevronLeft: ["m15 18-6-6 6-6"],
   chevronRight: ["m9 18 6-6-6-6"],
@@ -18,6 +19,10 @@ export const ICON_SHAPES = {
   ],
   info: ["M12 10v10", "M12 4.5h.01"],
   lines: ["M4 6h16", "M4 12h16", "M4 18h10"],
+  mail: [
+    "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z",
+    "m22 7-8.97 5.7a2 2 0 0 1-2.06 0L2 7",
+  ],
   missing: ["M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z", "m4.9 4.9 14.2 14.2"],
   more: ["M5 12h.01", "M12 12h.01", "M19 12h.01"],
   package: [
