@@ -7,6 +7,11 @@ import { renderApp } from "@/app/render-app";
 import { fakeCatalogApi, makeProduct } from "./fake-catalog-api";
 
 const many = (count: number) => Array.from({ length: count }, (_, i) => makeProduct(i + 1));
+/** Opens a row's three-dots menu and picks "Edit" or "Delete". */
+async function pickAction(product: string, action: string) {
+  await userEvent.click(await screen.findByRole("button", { name: `Actions for ${product}` }));
+  await userEvent.click(screen.getByRole("menuitem", { name: action }));
+}
 const rows = () => screen.getAllByRole("row").slice(1); // without the header row
 
 describe("catalog list", () => {
@@ -120,7 +125,7 @@ describe("catalog list", () => {
     renderApp("/catalog");
     await screen.findByRole("link", { name: "Product 2" });
 
-    await userEvent.click(screen.getByRole("button", { name: "Delete Product 2" }));
+    await pickAction("Product 2", "Delete");
     const dialog = screen.getByRole("dialog", { name: "Delete Product 2?" });
     expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
     await userEvent.click(within(dialog).getByRole("button", { name: "Delete product" }));
@@ -131,12 +136,51 @@ describe("catalog list", () => {
     expect(products.map((p) => p.sku)).toEqual(["SKU-1", "SKU-3"]);
   });
 
+  it("moves through a row's actions with the keyboard, and gives focus back", async () => {
+    fakeCatalogApi(many(2));
+    renderApp("/catalog");
+    const button = await screen.findByRole("button", { name: "Actions for Product 1" });
+    const action = (name: string) => screen.getByRole("menuitem", { name });
+
+    button.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(action("Edit")).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(action("Delete")).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(action("Edit")).toHaveFocus();
+
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
+
+    await userEvent.keyboard("{Enter}{End}{Enter}");
+    const dialog = screen.getByRole("dialog", { name: "Delete Product 1?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(button).toHaveFocus();
+  });
+
+  it("closes a row's actions with a click elsewhere or on the button again", async () => {
+    fakeCatalogApi(many(2));
+    renderApp("/catalog");
+    const button = await screen.findByRole("button", { name: "Actions for Product 1" });
+
+    await userEvent.click(button);
+    await userEvent.click(screen.getByRole("heading", { name: "Catalog" }));
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+
+    await userEvent.click(button);
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    await userEvent.click(button);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
   it("closes the delete dialog with Escape, deleting nothing", async () => {
     const { products } = fakeCatalogApi(many(2));
     renderApp("/catalog");
     await screen.findByRole("link", { name: "Product 1" });
 
-    await userEvent.click(screen.getByRole("button", { name: "Delete Product 1" }));
+    await pickAction("Product 1", "Delete");
     await userEvent.keyboard("{Escape}");
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -354,7 +398,7 @@ describe("edit product", () => {
   it("opens over the list, sends only what changed, and stays on the list", async () => {
     const { requests } = fakeCatalogApi(many(12));
     const router = renderApp("/catalog?page=2");
-    await userEvent.click(await screen.findByRole("button", { name: "Edit Product 11" }));
+    await pickAction("Product 11", "Edit");
     const dialog = screen.getByRole("dialog", { name: "Edit Product 11" });
     expect(within(dialog).getByRole("button", { name: "Save changes" })).toBeDisabled();
 
@@ -398,7 +442,7 @@ describe("edit product", () => {
   it("says so when the product was deleted meanwhile", async () => {
     const { products } = fakeCatalogApi(many(2));
     renderApp("/catalog");
-    await userEvent.click(await screen.findByRole("button", { name: "Edit Product 1" }));
+    await pickAction("Product 1", "Edit");
     products.shift(); // someone else deletes it
 
     await rename(screen.getByRole("dialog"), "Renamed product");

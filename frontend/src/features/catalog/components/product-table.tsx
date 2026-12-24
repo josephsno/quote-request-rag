@@ -1,8 +1,8 @@
 import { Link } from "react-router";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { HoverCard } from "@/components/ui/hover-card";
+import { Menu } from "@/components/ui/menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProductPeek } from "@/features/catalog/components/product-peek";
 import { ProductSource } from "@/features/catalog/components/product-source";
@@ -63,22 +63,18 @@ export function ProductTable({ products, loadingRows = 5, onEdit, onDelete }: Pr
                     {formatDate(product.updated_at)}
                   </td>
                   <td className={styles.actions}>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      aria-label={`Edit ${product.name}`}
-                      onClick={() => onEdit(product)}
-                    >
-                      Edit
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      aria-label={`Delete ${product.name}`}
-                      onClick={() => onDelete(product)}
-                    >
-                      Delete
-                    </Button>
+                    <Menu
+                      label={`Actions for ${product.name}`}
+                      items={[
+                        { label: "Edit", icon: "pencil", onSelect: () => onEdit(product) },
+                        {
+                          label: "Delete",
+                          icon: "trash",
+                          danger: true,
+                          onSelect: () => onDelete(product),
+                        },
+                      ]}
+                    />
                   </td>
                 </tr>
               ))

@@ -12,7 +12,7 @@ flowchart LR
   C -->|Add product| F[Add product<br/>a bubble over the list]
   F -->|Cancel, ×, Escape| C
   F -->|Save| D
-  C -->|Edit on a row| E[Edit product<br/>a bubble over the screen]
+  C -->|Edit in a row's menu| E[Edit product<br/>a bubble over the screen]
   D -->|Edit| E
   E -->|Save: saved toast| D
   D -->|Delete| X{Confirm dialog}
@@ -56,7 +56,9 @@ If rebuilding the search fails (for example OpenAI is down while making embeddin
 | 2b | Catalog or Product | presses a source, such as "catalog.pdf · page 4" | `GET /api/v1/products/catalog-pdf` (opened by the browser at `#page=4`) | the catalog page in a panel at the right; a new tab on a phone |
 | 3 | Add product (an overlay on the Catalog; the URL stays `/catalog`) | fills SKU, name, category (suggested from the categories), specs, description; Add product | `POST /api/v1/products` | the new product, with an "added" toast |
 | 4 | Edit product (an overlay on the Catalog or the Product; the URL stays the same) | changes fields; Save changes (off until something changed) | `PATCH /api/v1/products/{id}` with only the changed fields | the product, with a "Changes saved." toast |
-| 5 | Product, or a row's Delete → confirm dialog | Delete, then Delete product (Escape or Cancel closes it) | `DELETE /api/v1/products/{id}` | the Catalog, with a "deleted" toast |
+| 5 | Product, or Delete in a row's menu → confirm dialog | Delete, then Delete product (Escape or Cancel closes it) | `DELETE /api/v1/products/{id}` | the Catalog, with a "deleted" toast |
+
+On the Catalog, each row's Edit and Delete are in a menu behind its three dots. The arrow keys move through it; Escape or a click elsewhere closes it.
 
 The Add and Edit modals pop in like a bubble (without the animation if the person's system asks for less motion) over the screen they were opened from, which keeps its URL, filters and page. Once something is typed, Escape and a click outside only make them wobble, so a half-filled form isn't lost by accident; Cancel and × still close them.
 

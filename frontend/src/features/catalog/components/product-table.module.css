@@ -68,6 +68,7 @@
     width: 100%;
   }
   .table tr {
+    position: relative;
     padding: var(--s3) var(--s4);
     border-bottom: 1px solid var(--border);
   }
@@ -82,8 +83,10 @@
     font-weight: 600;
   }
   .table .actions {
-    text-align: left;
-    padding-top: var(--s2);
+    position: absolute; /* the card's top right corner, beside the SKU */
+    top: var(--s2);
+    right: var(--s3);
+    width: auto;
   }
   .hideMobile {
     display: none !important;
