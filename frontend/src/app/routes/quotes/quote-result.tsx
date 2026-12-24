@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AiSummary } from "@/features/quotes/components/ai-summary";
 import { QuoteItem } from "@/features/quotes/components/quote-item";
-import { QuoteSummary } from "@/features/quotes/components/quote-summary";
+import { QuoteStatus } from "@/features/quotes/components/quote-status";
 import { useQuoteSummary } from "@/features/quotes/hooks/use-quote-summary";
 import {
   resetQuoteSession,
@@ -152,21 +152,7 @@ export function QuoteResultRoute() {
       />
       <div className={styles.stack}>
         <ResultSummary result={result} />
-        <QuoteSummary response={response} decisions={decisions} />
-        {review > 0 && (
-          <Alert
-            tone="review"
-            title={
-              review === 1
-                ? "1 item needs a person to check it."
-                : `${review} items need a person to check them.`
-            }
-          >
-            <span id="items-left">
-              Pick a product or say we don&apos;t sell it, then copy the reply.
-            </span>
-          </Alert>
-        )}
+        <QuoteStatus response={response} decisions={decisions} hintId="items-left" />
         {response.mode === "offline" && (
           <Alert tone="info" title="Offline mode.">
             Matching uses keywords only, so different wording (“hard hats” for “safety helmet”) can

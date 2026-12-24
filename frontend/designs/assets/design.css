@@ -387,13 +387,13 @@ code,
 @keyframes caret-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ai-summary__caret { animation: none; } }
 
-/* Stat tiles (quote summary) */
+/* Status line: how many items need review, are matched or not sold, and what is left to do */
+.status-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); font-size: var(--text-sm); }
+.status-line__time { margin-left: auto; color: var(--text-muted); }
+
+/* Tiles (processing) */
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); }
 .stat { padding: var(--s4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
-.stat__value { font-size: var(--text-2xl); font-weight: 700; line-height: 1.1; }
-.stat__label { font-size: var(--text-xs); color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 4px; }
-.stat--matched .stat__value { color: var(--matched); }
-.stat--review .stat__value { color: var(--review); }
 
 /* Quote item: one requested line and its matches */
 .item {
@@ -648,6 +648,7 @@ code,
   .form-grid { grid-template-columns: 1fr; }
   .form-grid .span-2 { grid-column: auto; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .status-line__time { display: none; }
   .match { grid-template-columns: 24px minmax(0, 1fr); padding: var(--s3) var(--s4); }
   .match__actions { grid-column: 2; }
   .item__head { padding: var(--s4); gap: var(--s3); }

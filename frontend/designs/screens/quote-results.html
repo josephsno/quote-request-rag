@@ -60,16 +60,10 @@
         </div>
       </section>
 
-      <div class="stats">
-        <div class="stat"><div class="stat__value">4</div><div class="stat__label">Items</div></div>
-        <div class="stat stat--matched"><div class="stat__value">3</div><div class="stat__label">Matched</div></div>
-        <div class="stat stat--review"><div class="stat__value">1</div><div class="stat__label">Needs review</div></div>
-        <div class="stat"><div class="stat__value">2.1 s</div><div class="stat__label">Time</div></div>
-      </div>
-
-      <div class="alert alert--review">
-        <div class="alert__icon">!</div>
-        <div class="alert__body"><span class="alert__title">1 item needs a person to check it.</span> Pick a product or say we don't sell it, then copy the reply.</div>
+      <div class="status-line">
+        <span class="badge badge--review">1 needs review</span><span class="badge badge--matched">3 matched</span>
+        <span>Pick a product or say we don't sell it, then copy the reply.</span>
+        <span class="status-line__time">Matched in 2.1 s</span>
       </div>
 
       <div class="items">
@@ -365,6 +359,7 @@
 
       <div class="notes">
         <div class="note"><strong>Summary.</strong> Sits first, so it's read first; the cards below are usable while it's still writing. It's written only from the results (never from the raw request), in plain text, and says it's from AI. Stop ends it; Copy appears when it's done. Leaving and coming back shows the finished text, without writing it again.</div>
+        <div class="note"><strong>Status line.</strong> One line, so the products show without scrolling. It leaves out counts of zero, and once every item is settled it says "Every item is settled. The reply is ready to copy." On a phone the time is hidden.</div>
         <div class="note"><strong>Order.</strong> Items that need review come first; the rest keep the order of the request.</div>
         <div class="note"><strong>Sizes.</strong> <code>missing_specs</code> are shown as red tags after "Lacks". An empty list on the best match shows "All sizes match" only when the request asked for sizes.</div>
         <div class="note"><strong>Scores are not shown.</strong> They only mean something relative to each other, so rank (1, 2, 3) says it better. Keep them in a tooltip for debugging.</div>
