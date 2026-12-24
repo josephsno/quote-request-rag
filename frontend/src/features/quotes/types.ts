@@ -46,5 +46,17 @@ export interface QuoteResponse {
   usage: Usage;
 }
 
+/** What POST /quotes/summary takes: the results, cut down to what a summary needs. */
+export interface SummaryRequest {
+  company: string | null;
+  needed_by: string | null;
+  items: {
+    description: string;
+    quantity: number | null;
+    status: ItemResult["status"];
+    best: { sku: string; name: string; missing_specs: string[] } | null;
+  }[];
+}
+
 /** What the person sends: pasted text, or a file. */
 export type QuoteRequest = { kind: "text"; text: string } | { kind: "file"; file: File };

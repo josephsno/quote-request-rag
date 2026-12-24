@@ -3,7 +3,11 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
 
+import { setTypewriter } from "@/hooks/use-typewriter";
 import { clearToasts } from "@/lib/toast";
+
+// Show streamed text as it arrives; use-typewriter.test.ts turns typing back on for itself.
+setTypewriter(false);
 
 afterEach(() => {
   cleanup();

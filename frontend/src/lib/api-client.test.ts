@@ -2,7 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 
 import { api, ApiError } from "@/lib/api-client";
 import { shouldRetry } from "@/lib/query-client";
-import { errorResponse, jsonResponse, mockFetch } from "@/testing/fetch";
+import {
+  controlledEventStream,
+  errorResponse,
+  eventStreamResponse,
+  jsonResponse,
+  mockFetch,
+} from "@/testing/fetch";
 
 describe("api client", () => {
   it("adds the API base and leaves empty query values out", async () => {
@@ -82,6 +88,86 @@ describe("api client", () => {
     );
 
     await expect(api.get("/health", { signal: controller.signal })).rejects.toBe(aborted);
+  });
+});
+
+describe("api.stream", () => {
+  async function collect(path = "/quotes/summary") {
+    const events = [];
+    for await (const event of api.stream(path, { body: { a: 1 } })) events.push(event);
+    return events;
+  }
+
+  it("yields each event as it arrives, and stops at done", async () => {
+    const fetchMock = mockFetch(() =>
+      eventStreamResponse([
+        ["delta", { text: "Hi" }],
+        ["delta", { text: " there" }],
+        ["done", { usage: null }],
+      ]),
+    );
+
+    expect(await collect()).toEqual([
+      { event: "delta", data: { text: "Hi" } },
+      { event: "delta", data: { text: " there" } },
+      { event: "done", data: { usage: null } },
+    ]);
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe("/api/v1/quotes/summary");
+    expect(init?.method).toBe("POST");
+    expect(new Headers(init?.headers).get("Accept")).toBe("text/event-stream");
+  });
+
+  it("puts events split across chunks back together", async () => {
+    const encoder = new TextEncoder();
+    const parts = ['event: delta\ndata: {"te', 'xt": "Hi"}\n', "\nevent: done\ndata: {}\n\n"];
+    mockFetch(
+      () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              for (const part of parts) controller.enqueue(encoder.encode(part));
+              controller.close();
+            },
+          }),
+        ),
+    );
+
+    expect(await collect()).toEqual([
+      { event: "delta", data: { text: "Hi" } },
+      { event: "done", data: {} },
+    ]);
+  });
+
+  it("throws an error event as an ApiError with the backend's code", async () => {
+    mockFetch(() =>
+      eventStreamResponse([
+        ["delta", { text: "Hi" }],
+        ["error", { error: { code: "ai_unavailable", message: "The AI failed.", details: [] } }],
+      ]),
+    );
+
+    await expect(collect()).rejects.toMatchObject({
+      code: "ai_unavailable",
+      message: "The AI failed.",
+    });
+  });
+
+  it("reports a stream that ends early, or is cut, as network_error", async () => {
+    mockFetch(() => eventStreamResponse([["delta", { text: "Hi" }]]));
+    await expect(collect()).rejects.toMatchObject({ code: "network_error", status: 0 });
+
+    const stream = controlledEventStream();
+    mockFetch(() => stream.response);
+    const result = collect();
+    stream.send(["delta", { text: "Hi" }]);
+    stream.cut();
+    await expect(result).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it("reports an error status before the stream as usual", async () => {
+    mockFetch(() => errorResponse(502, "ai_unavailable", "The AI failed."));
+    await expect(collect()).rejects.toMatchObject({ code: "ai_unavailable", status: 502 });
   });
 });
 

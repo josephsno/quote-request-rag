@@ -6,7 +6,14 @@ import { renderApp } from "@/app/render-app";
 import { resetQuoteSession } from "@/features/quotes/stores/quote-session";
 import { SAMPLES } from "@/features/quotes/utils/samples";
 import type { ItemResult, Match, QuoteResponse } from "@/features/quotes/types";
-import { errorResponse, jsonResponse, mockFetch } from "@/testing/fetch";
+import {
+  controlledEventStream,
+  errorResponse,
+  eventStreamResponse,
+  jsonResponse,
+  mockFetch,
+  type SentEvent,
+} from "@/testing/fetch";
 
 const HEALTH = { status: "ok", mode: "offline", products: 36, search_up_to_date: true };
 
@@ -51,12 +58,35 @@ const ANSWER: QuoteResponse = {
   usage: { input_tokens: 0, output_tokens: 0, embedding_tokens: 0, estimated_cost_usd: null },
 };
 
-/** Answers /health, and the quote endpoints with `quote` (a response, or one per call). */
+const SUMMARY = "Example Garage Ltd wants 3 products by 15 January. The chairs need a check.";
+
+/** The summary as the API streams it: a word per event, then done. */
+function summaryEvents(text = SUMMARY): SentEvent[] {
+  return [
+    ...(text.match(/\s*\S+/g) ?? []).map((piece): SentEvent => ["delta", { text: piece }]),
+    [
+      "done",
+      { usage: { input_tokens: 0, output_tokens: 0, embedding_tokens: 0, estimated_cost_usd: 0 } },
+    ],
+  ];
+}
+
+let summaryAnswer: () => Response = () => eventStreamResponse(summaryEvents());
+let summaryCalls: string[] = [];
+
+/**
+ * Answers /health, /quotes/summary (with `summaryAnswer`), and the quote endpoints with
+ * `answers` (one per call; the last one repeats).
+ */
 function fakeQuoteApi(...answers: (() => Response | Promise<Response>)[]) {
   const calls: { path: string; body: BodyInit | null | undefined }[] = [];
   const fetchMock = mockFetch((url, init) => {
     const path = new URL(url, "http://app.test").pathname;
     if (path === "/api/v1/health") return jsonResponse(HEALTH);
+    if (path === "/api/v1/quotes/summary") {
+      summaryCalls.push(String(init?.body));
+      return summaryAnswer();
+    }
     calls.push({ path, body: init?.body });
     const answer = answers[Math.min(calls.length, answers.length) - 1];
     return answer ? answer() : jsonResponse(ANSWER);
@@ -73,6 +103,8 @@ async function pasteAndSend(text: string) {
 
 beforeEach(() => {
   resetQuoteSession();
+  summaryAnswer = () => eventStreamResponse(summaryEvents());
+  summaryCalls = [];
 });
 
 describe("new quote", () => {
@@ -285,7 +317,7 @@ describe("results", () => {
     await showResults();
 
     expect(screen.getByText("buyer@example.com")).toBeInTheDocument();
-    expect(screen.getByText(/Example Garage Ltd/)).toBeInTheDocument();
+    expect(screen.getByText(/Example Garage Ltd/, { selector: "span" })).toBeInTheDocument();
     expect(screen.getByText("15 January")).toBeInTheDocument();
     const label = screen.getAllByText("Needs review").find((el) => el.tagName === "DT");
     expect(label?.nextElementSibling).toHaveTextContent("1");
@@ -338,5 +370,145 @@ describe("results", () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe("/quotes/new"));
     expect(await screen.findByLabelText("Customer request")).toHaveValue("");
+  });
+});
+
+describe("summary", () => {
+  async function showResults(answer: QuoteResponse = ANSWER) {
+    fakeQuoteApi(() => jsonResponse(answer));
+    const router = renderApp("/quotes/new");
+    await pasteAndSend("the request");
+    await screen.findByRole("heading", { name: /requested/ });
+    return router;
+  }
+
+  const summaryBox = () => screen.getByRole("region", { name: "Summary" });
+
+  it("writes the summary at the top as it streams in, with the cards already there", async () => {
+    const stream = controlledEventStream();
+    summaryAnswer = () => stream.response;
+    await showResults();
+
+    expect(within(summaryBox()).getByText("Reading the results")).toBeInTheDocument();
+    expect(summaryBox()).toHaveAttribute("aria-busy", "true");
+    expect(screen.getAllByRole("article")).toHaveLength(3);
+
+    stream.send(["delta", { text: "Example Garage" }]);
+    stream.send(["delta", { text: " Ltd wants" }]);
+    expect(await within(summaryBox()).findByText("Example Garage Ltd wants")).toBeInTheDocument();
+    expect(within(summaryBox()).getByText("Writing…")).toBeInTheDocument();
+
+    stream.send(["delta", { text: " 3 products." }]);
+    stream.send(["done", { usage: {} }]);
+    stream.end();
+    expect(
+      await within(summaryBox()).findByText("Example Garage Ltd wants 3 products."),
+    ).toBeInTheDocument();
+    expect(summaryBox()).toHaveAttribute("aria-busy", "false");
+    expect(screen.getByText("Summary written.")).toBeInTheDocument();
+  });
+
+  it("sends only what a summary needs: each item's best product", async () => {
+    await showResults();
+    await within(summaryBox()).findByText(SUMMARY);
+
+    expect(JSON.parse(summaryCalls[0]!)).toEqual({
+      company: "Example Garage Ltd",
+      needed_by: "15 January",
+      items: [
+        {
+          description: TRUCKS.description,
+          quantity: 2,
+          status: "matched",
+          best: { sku: "HPT-2500S", name: "Short Fork Hand Pallet Truck", missing_specs: [] },
+        },
+        {
+          description: "ergonomic office chairs",
+          quantity: 12,
+          status: "needs_review",
+          best: { sku: "GEN-6", name: "Diesel Generator 6 kW", missing_specs: [] },
+        },
+        {
+          description: "workshop press",
+          quantity: null,
+          status: "matched",
+          best: { sku: "PRS-20", name: "Hydraulic Workshop Press", missing_specs: [] },
+        },
+      ],
+    });
+  });
+
+  it("says who wrote it, and copies it when done", async () => {
+    const user = userEvent.setup();
+    await showResults({ ...ANSWER, mode: "openai" });
+    await within(summaryBox()).findByText(SUMMARY);
+
+    expect(
+      within(summaryBox()).getByText("Written by AI from the results below · check before sending"),
+    ).toBeInTheDocument();
+    await user.click(within(summaryBox()).getByRole("button", { name: "Copy" }));
+    expect(await navigator.clipboard.readText()).toBe(SUMMARY);
+    expect(await screen.findByText("✓ Copied the summary.")).toBeInTheDocument();
+  });
+
+  it("says when it was written without AI", async () => {
+    await showResults();
+    await within(summaryBox()).findByText(SUMMARY);
+    expect(
+      within(summaryBox()).getByText("Written from the results without AI"),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps what was written when it fails, and can try again", async () => {
+    summaryAnswer = () =>
+      eventStreamResponse([
+        ["delta", { text: "Example Garage" }],
+        [
+          "error",
+          { error: { code: "ai_unavailable", message: "The AI service failed.", details: [] } },
+        ],
+      ]);
+    await showResults();
+
+    expect(
+      await within(summaryBox()).findByText(
+        "The AI service failed. The results below are complete.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(summaryBox()).getByText("Example Garage")).toBeInTheDocument();
+
+    summaryAnswer = () => eventStreamResponse(summaryEvents());
+    await userEvent.click(within(summaryBox()).getByRole("button", { name: "Try again" }));
+    expect(await within(summaryBox()).findByText(SUMMARY)).toBeInTheDocument();
+    expect(summaryCalls).toHaveLength(2);
+  });
+
+  it("can be stopped part way, and written again", async () => {
+    const stream = controlledEventStream();
+    summaryAnswer = () => stream.response;
+    await showResults();
+    stream.send(["delta", { text: "Example Garage" }]);
+    await within(summaryBox()).findByText("Example Garage");
+
+    await userEvent.click(within(summaryBox()).getByRole("button", { name: "Stop" }));
+    expect(within(summaryBox()).getByText("Stopped.")).toBeInTheDocument();
+    expect(within(summaryBox()).getByText("Example Garage")).toBeInTheDocument();
+
+    summaryAnswer = () => eventStreamResponse(summaryEvents());
+    await userEvent.click(within(summaryBox()).getByRole("button", { name: "Write it again" }));
+    expect(await within(summaryBox()).findByText(SUMMARY)).toBeInTheDocument();
+  });
+
+  it("isn't written again when coming back to the results", async () => {
+    const router = await showResults();
+    await within(summaryBox()).findByText(SUMMARY);
+
+    await router.navigate("/catalog");
+    await router.navigate("/quotes/result");
+
+    expect(
+      await within(await screen.findByRole("region", { name: "Summary" })).findByText(SUMMARY),
+    ).toBeInTheDocument();
+    expect(summaryCalls).toHaveLength(1);
   });
 });

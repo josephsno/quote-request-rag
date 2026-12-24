@@ -127,6 +127,15 @@ Codes in use:
 | `ai_unavailable` | 502 | OpenAI failed or returned nothing usable |
 | `internal_error` | 500 | a bug; the details go to the log, not the user |
 
+### Streaming answers
+
+An endpoint that streams (today only `POST /quotes/summary`) answers `text/event-stream`, with JSON in every `data:` line:
+
+- `delta` events carry the next piece: `{"text": "..."}`.
+- The stream always ends with **`done`** (`{"usage": {...}}`) or **`error`**, whose data is the usual error body: `{"error": {"code", "message", "details"}}`.
+- Anything that fails **before** the first event (bad input, OpenAI refusing to start) is an ordinary error response with its status, as for any endpoint. Start the upstream call before returning the `StreamingResponse`, so this holds.
+- Send `Cache-Control: no-cache` and `X-Accel-Buffering: no`, so nothing in between holds events back.
+
 ## Pagination
 
 Every endpoint that returns a list is paged, even a short one, so clients never have to change when it grows ([backend/app/core/pagination.py](../backend/app/core/pagination.py)).
@@ -182,7 +191,8 @@ Use these before writing something new.
 
 ## Security
 
-- **Request text is data, never instructions.** It goes to the model inside `<request>` tags, and the model can only fill in `ExtractedRequest`.
+- **Request text is data, never instructions.** It goes to the model inside `<request>` tags, and the model can only fill in `ExtractedRequest`. The summary model gets only the results, inside `<results>` tags, and is told the same.
+- **Model output is plain text.** The frontend renders it as text, never as HTML or markdown.
 - Limit every input: upload size, text length, page size.
 - Never pass on another service's error message (see `ai_unavailable`).
 - No login or rate limit yet. Add both before this goes online.
@@ -249,6 +259,7 @@ frontend/src/
 ### Talking to the API
 
 - **Every call goes through `lib/api-client.ts`.** It adds the `/api/v1` base, sends and reads JSON, and turns any error response into an `ApiError` carrying `code`, `message`, `status` and `details`. Nothing else calls `fetch`. When the server can't be reached at all, the client uses its own code, `network_error` (status 0).
+- **A streamed answer is read with `api.stream()`**, an async generator of `{event, data}`. It throws an `error` event as `ApiError`, and a stream cut before `done` as `network_error`, so callers handle a stream's failures the same way as any call's. Streamed text that arrives in bursts is shown with `useTypewriter` (`hooks/`), which tests turn off.
 - **Decide on `error.code`, never on `error.message` or the status alone.** Show `message` as it is: the backend writes it for users.
 - **One file per API call in `features/<feature>/api/`**, holding its request and response types, the fetcher, and its TanStack Query hook (`useProducts`, `useCreateProduct`). Query keys come from one `keys` object per feature, so a change can invalidate the right lists.
 - **API types mirror the backend's schemas, `snake_case` included.** Don't rename fields to camelCase; a field then means the same thing on both sides.

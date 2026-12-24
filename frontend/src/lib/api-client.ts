@@ -1,7 +1,7 @@
 /**
- * The one way the app calls the backend. It adds the /api/v1 base, sends and reads JSON,
- * and turns every failure into an ApiError carrying the backend's `error.code`, so screens
- * can decide what to show from the code alone.
+ * The one way the app calls the backend. It adds the /api/v1 base, sends and reads JSON
+ * (or a stream of server-sent events), and turns every failure into an ApiError carrying the
+ * backend's `error.code`, so screens can decide what to show from the code alone.
  */
 import { env } from "@/config/env";
 import type { ApiErrorBody, FieldProblem } from "@/types/api";
@@ -26,6 +26,11 @@ export class ApiError extends Error {
 const NETWORK_ERROR = {
   code: "network_error",
   message: "The server can't be reached. Check your connection and try again.",
+  details: [],
+};
+const STREAM_CUT = {
+  code: "network_error",
+  message: "The connection was lost before the answer was finished.",
   details: [],
 };
 const UNREADABLE_ANSWER = {
@@ -58,10 +63,16 @@ function isErrorBody(data: unknown): data is ApiErrorBody {
   return typeof error?.code === "string" && typeof error.message === "string";
 }
 
-async function request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
+/** Sends the request; resolves with an ok response, or throws ApiError. */
+async function send(
+  method: string,
+  path: string,
+  options: RequestOptions,
+  accept: string,
+): Promise<Response> {
   const { query, body, signal } = options;
   const isForm = body instanceof FormData;
-  const headers: Record<string, string> = { Accept: "application/json" };
+  const headers: Record<string, string> = { Accept: accept };
   // The browser sets the multipart boundary itself, so FormData gets no Content-Type.
   if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
 
@@ -78,12 +89,83 @@ async function request<T>(method: string, path: string, options: RequestOptions 
     throw new ApiError(0, NETWORK_ERROR);
   }
 
-  if (response.status === 204) return undefined as T;
-  const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {
+    const data: unknown = await response.json().catch(() => null);
     throw new ApiError(response.status, isErrorBody(data) ? data.error : UNREADABLE_ANSWER);
   }
+  return response;
+}
+
+async function request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await send(method, path, options, "application/json");
+  if (response.status === 204) return undefined as T;
+  const data: unknown = await response.json().catch(() => null);
+  if (data === null) throw new ApiError(response.status, UNREADABLE_ANSWER);
   return data as T;
+}
+
+/** One server-sent event, with its `data` parsed from JSON. */
+export interface StreamEvent {
+  event: string;
+  data: unknown;
+}
+
+function parseEvent(block: string): StreamEvent | null {
+  let event = "message";
+  const data: string[] = [];
+  for (const line of block.split("\n")) {
+    if (line.startsWith("event:")) event = line.slice(6).trim();
+    else if (line.startsWith("data:")) data.push(line.slice(5).trimStart());
+  }
+  if (data.length === 0) return null;
+  try {
+    return { event, data: JSON.parse(data.join("\n")) as unknown };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * POSTs and yields the server-sent events of the answer as they arrive. Every stream of
+ * ours ends with a `done` event, or an `error` event in the usual error format, which is
+ * thrown as ApiError. A stream that stops before either throws `network_error`.
+ */
+async function* stream(path: string, options: RequestOptions = {}): AsyncGenerator<StreamEvent> {
+  const response = await send("POST", path, options, "text/event-stream");
+  if (!response.body) throw new ApiError(response.status, UNREADABLE_ANSWER);
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  try {
+    for (;;) {
+      let chunk: ReadableStreamReadResult<string>;
+      try {
+        chunk = await reader.read();
+      } catch (error) {
+        if (options.signal?.aborted) throw error;
+        throw new ApiError(0, STREAM_CUT);
+      }
+      if (chunk.done) break;
+      buffer += chunk.value.replace(/\r\n/g, "\n");
+      let end: number;
+      while ((end = buffer.indexOf("\n\n")) !== -1) {
+        const parsed = parseEvent(buffer.slice(0, end));
+        buffer = buffer.slice(end + 2);
+        if (!parsed) continue;
+        if (parsed.event === "error") {
+          throw new ApiError(
+            response.status,
+            isErrorBody(parsed.data) ? parsed.data.error : UNREADABLE_ANSWER,
+          );
+        }
+        yield parsed;
+        if (parsed.event === "done") return;
+      }
+    }
+  } finally {
+    reader.releaseLock();
+    if (!options.signal?.aborted) void response.body.cancel().catch(() => undefined);
+  }
+  throw new ApiError(0, STREAM_CUT);
 }
 
 export const api = {
@@ -93,4 +175,6 @@ export const api = {
   patch: <T>(path: string, options?: RequestOptions) => request<T>("PATCH", path, options),
   delete: <T = void>(path: string, options?: Omit<RequestOptions, "body">) =>
     request<T>("DELETE", path, options),
+  /** POST, answered with server-sent events: `for await (const e of api.stream(...))`. */
+  stream: (path: string, options?: RequestOptions) => stream(path, options),
 };

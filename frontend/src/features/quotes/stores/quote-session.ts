@@ -19,6 +19,8 @@ export interface QuoteResult {
   response: QuoteResponse;
   /** What the request was, for the page title: "pasted text" or the file name. */
   sourceLabel: string;
+  /** The finished summary, so coming back to the results doesn't write it again. */
+  summary?: string;
 }
 
 interface QuoteSession {
@@ -53,6 +55,11 @@ export function saveDraft(draft: QuoteDraft): void {
 
 export function saveResult(result: QuoteResult): void {
   update({ result });
+}
+
+/** Keeps a finished summary with the result it summarises. */
+export function saveSummary(summary: string): void {
+  if (session.result) update({ result: { ...session.result, summary } });
 }
 
 /** Starts over: an empty form and no results. Tests call it between tests too. */

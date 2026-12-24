@@ -22,7 +22,8 @@ src/
   app/          router.tsx (every route), provider.tsx, app.tsx, routes/ (thin screens)
   components/   ui/ and layout/: shared, knows nothing about products or quotes
   features/     catalog/, quotes/, health/: each with api/, components/, hooks/ as needed
-  lib/          api-client.ts (the only fetch), query-client.ts
+  hooks/        shared hooks, such as use-typewriter.ts
+  lib/          api-client.ts (the only fetch, JSON or streamed), query-client.ts
   config/       env.ts
   styles/       tokens.css (from designs/), global.css
   testing/      setup.ts, fetch.ts (mockFetch, jsonResponse, errorResponse)
@@ -34,7 +35,7 @@ src/
 - **Imports go shared → features → app.** A feature never imports another feature or `app/`; they meet in `app/routes/`. ESLint fails the build otherwise.
 - **No `index.ts` barrels.** Import the file: `@/features/catalog/api/get-products`.
 - **Files are kebab-case**, components PascalCase with named exports, one component per file.
-- **Every call goes through `api` in `lib/api-client.ts`**, and errors are handled by `error.code` (`ApiError`). The client adds `network_error` (status 0) when the server can't be reached.
+- **Every call goes through `api` in `lib/api-client.ts`** (`api.stream()` for server-sent events), and errors are handled by `error.code` (`ApiError`). The client adds `network_error` (status 0) when the server can't be reached.
 - **One file per API call** in `features/<feature>/api/`: types, fetcher, hook, and a `keys` object for the feature's query keys.
 - **API types keep `snake_case`**, exactly as the backend sends them.
 - **Filters, page and ids live in the URL**; server data lives in TanStack Query, not in `useState`.

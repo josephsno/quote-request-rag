@@ -45,6 +45,19 @@
     </div>
 
     <div class="stack">
+      <!-- AI summary: streams in token by token while the cards below are already usable -->
+      <section class="ai-summary" aria-label="Summary">
+        <div class="ai-summary__avatar" aria-hidden="true">AI</div>
+        <div class="ai-summary__main">
+          <div class="ai-summary__head">
+            <span class="ai-summary__who">Summary</span>
+            <span class="ai-summary__meta">Written by AI from the results below · check before sending</span>
+            <div class="ai-summary__actions"><button class="btn btn--ghost btn--sm">Copy</button></div>
+          </div>
+          <p class="ai-summary__text">Example Garage Ltd wants 4 products by 15 January. Three are matched: 2 × Short Fork Hand Pallet Truck (HPT-2500S), 1 × Air Compressor 100 (CMP-100) and 5 × Safety Helmet White (HLM-WHT). The 12 ergonomic office chairs need a check, because the catalog doesn't seem to sell chairs.</p>
+        </div>
+      </section>
+
       <div class="stats">
         <div class="stat"><div class="stat__value">4</div><div class="stat__label">Items</div></div>
         <div class="stat stat--matched"><div class="stat__value">3</div><div class="stat__label">Matched</div></div>
@@ -257,6 +270,68 @@
       </div>
 
       <div class="state">
+        <div class="state__label"><span>Summary: waiting for the first word</span><span>before the first <code>delta</code> event</span></div>
+        <div class="state__frame">
+          <section class="ai-summary" aria-label="Summary" aria-busy="true">
+            <div class="ai-summary__avatar" aria-hidden="true">AI</div>
+            <div class="ai-summary__main">
+              <div class="ai-summary__head"><span class="ai-summary__who">Summary</span><span class="ai-summary__meta">Writing…</span></div>
+              <p class="ai-summary__text ai-summary__text--waiting">Reading the results<span class="ai-summary__caret"></span></p>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="state">
+        <div class="state__label"><span>Summary: writing</span><span><code>delta</code> events append text; the caret blinks at the end</span></div>
+        <div class="state__frame">
+          <section class="ai-summary" aria-label="Summary" aria-busy="true">
+            <div class="ai-summary__avatar" aria-hidden="true">AI</div>
+            <div class="ai-summary__main">
+              <div class="ai-summary__head">
+                <span class="ai-summary__who">Summary</span><span class="ai-summary__meta">Writing…</span>
+                <div class="ai-summary__actions"><button class="btn btn--ghost btn--sm">Stop</button></div>
+              </div>
+              <p class="ai-summary__text">Example Garage Ltd wants 4 products by 15 January. Three are matched: 2 × Short Fork Hand<span class="ai-summary__caret"></span></p>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="state">
+        <div class="state__label"><span>Summary: offline</span><span><code>mode: "offline"</code> · written from the results by rules, streamed word by word</span></div>
+        <div class="state__frame">
+          <section class="ai-summary" aria-label="Summary">
+            <div class="ai-summary__avatar" aria-hidden="true">≡</div>
+            <div class="ai-summary__main">
+              <div class="ai-summary__head">
+                <span class="ai-summary__who">Summary</span><span class="ai-summary__meta">Written from the results without AI</span>
+                <div class="ai-summary__actions"><button class="btn btn--ghost btn--sm">Copy</button></div>
+              </div>
+              <p class="ai-summary__text">4 products requested by Example Garage Ltd, needed by 15 January. 3 matched: 2 × HPT-2500S, 1 × CMP-100, 5 × HLM-WHT. 1 needs review: ergonomic office chairs (nothing in the catalog matches).</p>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="state">
+        <div class="state__label"><span>Summary: failed or stopped</span><span><code>error</code> event, or the person pressed Stop · the cards are unaffected</span></div>
+        <div class="state__frame">
+          <section class="ai-summary ai-summary--failed" aria-label="Summary">
+            <div class="ai-summary__avatar" aria-hidden="true">AI</div>
+            <div class="ai-summary__main">
+              <div class="ai-summary__head">
+                <span class="ai-summary__who">Summary</span>
+                <div class="ai-summary__actions"><button class="btn btn--ghost btn--sm">Try again</button></div>
+              </div>
+              <p class="ai-summary__text">Example Garage Ltd wants 4 products by 15 January. Three are matched</p>
+              <div class="ai-summary__foot">The summary couldn't be finished. The results below are complete.</div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="state">
         <div class="state__label"><span>Offline mode</span><span><code>mode: "offline"</code> · no API key</span></div>
         <div class="state__frame">
           <div class="alert alert--info">
@@ -267,6 +342,7 @@
       </div>
 
       <div class="notes">
+        <div class="note"><strong>Summary.</strong> Sits first, so it's read first; the cards below are usable while it's still writing. It's written only from the results (never from the raw request), in plain text, and says it's from AI. Stop ends it; Copy appears when it's done. Leaving and coming back shows the finished text, without writing it again.</div>
         <div class="note"><strong>Order.</strong> Items that need review come first; the rest keep the order of the request.</div>
         <div class="note"><strong>Sizes.</strong> <code>missing_specs</code> are shown as red tags after "Lacks". An empty list on the best match shows "All sizes match" only when the request asked for sizes.</div>
         <div class="note"><strong>Scores are not shown.</strong> They only mean something relative to each other, so rank (1, 2, 3) says it better. Keep them in a tooltip for debugging.</div>

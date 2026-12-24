@@ -47,6 +47,7 @@ It works without an API key in **offline mode**: rule-based extraction and keywo
 | --- | --- |
 | `POST /api/v1/quotes/text` | match a request sent as JSON: `{"text": "..."}` |
 | `POST /api/v1/quotes/file` | match an uploaded `.txt`, `.pdf` or `.eml` (5 MB at most) |
+| `POST /api/v1/quotes/summary` | stream a short summary of those results as server-sent events (written by the model, or by fixed rules offline) |
 | `GET /api/v1/products?category=&sku=&limit=&offset=` | browse the catalog, one page at a time; `?sku=` finds one product by SKU |
 | `GET /api/v1/products/categories` | every category that has a product, A to Z, with how many products each has |
 | `POST /api/v1/products` | add a product |

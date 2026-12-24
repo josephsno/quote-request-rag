@@ -6,9 +6,15 @@ import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { AiSummary } from "@/features/quotes/components/ai-summary";
 import { QuoteItem } from "@/features/quotes/components/quote-item";
 import { QuoteSummary } from "@/features/quotes/components/quote-summary";
-import { resetQuoteSession, useQuoteSession } from "@/features/quotes/stores/quote-session";
+import { useQuoteSummary } from "@/features/quotes/hooks/use-quote-summary";
+import {
+  resetQuoteSession,
+  useQuoteSession,
+  type QuoteResult,
+} from "@/features/quotes/stores/quote-session";
 import type { QuoteResponse } from "@/features/quotes/types";
 import { orderItems, skuLines } from "@/features/quotes/utils/quote-rules";
 import { toast } from "@/lib/toast";
@@ -48,8 +54,23 @@ function requestedBy(response: QuoteResponse, sourceLabel: string) {
   ));
 }
 
+/** The streamed summary. Its own component, so the hook only runs when there are results. */
+function ResultSummary({ result }: { result: QuoteResult }) {
+  const summary = useQuoteSummary(result);
+  return (
+    <AiSummary
+      {...summary}
+      mode={result.response.mode}
+      onStop={summary.stop}
+      onRetry={summary.retry}
+      onCopy={(text) => void copy(text, "Copied the summary.")}
+    />
+  );
+}
+
 /**
- * /quotes/result: the last answer, needs-review items first. The answer is kept in memory
+ * /quotes/result: the last answer, needs-review items first, under a summary that is
+ * written while the cards can already be used. The answer is kept in memory
  * only, so after a refresh there is nothing to show and this goes back to New quote.
  */
 export function QuoteResultRoute() {
@@ -115,6 +136,7 @@ export function QuoteResultRoute() {
         }
       />
       <div className={styles.stack}>
+        <ResultSummary result={result} />
         <QuoteSummary response={response} />
         {review > 0 && (
           <Alert

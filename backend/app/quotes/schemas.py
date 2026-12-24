@@ -29,6 +29,31 @@ class ItemResult(BaseModel):
     matches: list[Match]
 
 
+class SummaryMatch(BaseModel):
+    """The best product found for an item, as much of it as a summary needs."""
+
+    sku: str = Field(max_length=64)
+    name: str = Field(max_length=200)
+    missing_specs: list[str] = Field(default=[], max_length=20)
+
+
+class SummaryItem(BaseModel):
+    description: str = Field(max_length=500)
+    quantity: int | None = Field(default=None, ge=0)
+    status: Literal["matched", "needs_review"]
+    best: SummaryMatch | None = None
+
+
+class SummaryRequest(BaseModel):
+    """The results to summarise. The frontend sends what /quotes/text or /quotes/file answered."""
+
+    model_config = {"extra": "forbid"}
+
+    company: str | None = Field(default=None, max_length=200)
+    needed_by: str | None = Field(default=None, max_length=100)
+    items: list[SummaryItem] = Field(max_length=100)
+
+
 class Usage(BaseModel):
     input_tokens: int = 0
     output_tokens: int = 0
