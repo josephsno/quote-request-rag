@@ -59,7 +59,7 @@ It works without an API key in **offline mode**: rule-based extraction and keywo
 
 Every product also has an `id` (a UUIDv7, so ids sort by creation time), `created_at` and `updated_at`, all in UTC.
 
-Products are stored in a database: a SQLite file at `backend\data\app.db` by default, or any database in `DATABASE_URL`. On first start it is filled from `backend\data\catalog.pdf`. Changes are searchable in the next quote, with no restart. Delete `app.db` to start again from the PDF.
+Products are stored in a database: a SQLite file at `backend\data\app.db` by default, or any database in `DATABASE_URL`. On first start it is filled from `backend\data\catalog.pdf`. Changes made in the app are searchable in the next quote, with no restart; after changing products straight in the database, restart the backend. Delete `app.db` to start again from the PDF.
 
 Lists come back as `{"items", "total", "limit", "offset"}`. Every error has the same shape, `{"error": {"code", "message", "details"}}`. See [docs/CONVENTIONS.md](docs/CONVENTIONS.md) for the rules the code follows.
 

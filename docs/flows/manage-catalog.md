@@ -39,10 +39,13 @@ sequenceDiagram
   W->>A: POST /products or PATCH /products/{id} (only changed fields)
   A->>D: check the SKU isn't used by another live product
   A->>D: insert or update the row (DELETE sets deleted_at instead)
-  A->>S: rebuild the search from live products
+  A->>A: update the copy of the products in memory
+  A->>S: rebuild the search from that copy
   A-->>W: 201 / 200 Product (204 for DELETE)
   W-->>U: Product screen with a toast (Catalog after a delete)
 ```
+
+Reading (the list, categories and one product) uses the copy in memory and never waits for the database. The copy is loaded when the backend starts.
 
 If rebuilding the search fails (for example OpenAI is down while making embeddings), the change is still saved, the old search keeps answering, and `/api/v1/health` shows `"search_up_to_date": false` until the next change or restart.
 
