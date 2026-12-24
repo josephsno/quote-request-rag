@@ -251,7 +251,34 @@ describe("results", () => {
       "workshop press: matched",
     ]);
     expect(screen.getByText("1 item needs a person to check it.")).toBeInTheDocument();
-    expect(within(items[0]!).getByText("No good match.")).toBeInTheDocument();
+    expect(within(items[0]!).getByText("Nothing in the catalog matches.")).toBeInTheDocument();
+  });
+
+  it("hides unrelated guesses until asked, and keeps sizes-only misses visible", async () => {
+    const lacking: ItemResult = {
+      ...TRUCKS,
+      status: "needs_review",
+      matches: [TRUCKS.matches[1]!],
+    };
+    await showResults({ ...ANSWER, items: [CHAIRS, lacking] });
+
+    const chairs = screen.getByRole("article", { name: /office chairs/ });
+    expect(within(chairs).queryByText("Diesel Generator 6 kW")).not.toBeInTheDocument();
+    const reveal = within(chairs).getByRole("button", { name: "Show the closest anyway" });
+    expect(reveal).toHaveAttribute("aria-expanded", "false");
+
+    await userEvent.click(reveal);
+    expect(within(chairs).getByText("Diesel Generator 6 kW")).toBeInTheDocument();
+    expect(within(chairs).getByText("These are probably wrong.")).toBeInTheDocument();
+
+    await userEvent.click(within(chairs).getByRole("button", { name: "Hide them" }));
+    expect(within(chairs).queryByText("Diesel Generator 6 kW")).not.toBeInTheDocument();
+
+    const trucks = screen.getByRole("article", { name: /hand pallet truck/ });
+    expect(within(trucks).getByText("Hand Pallet Truck 2500")).toBeInTheDocument();
+    expect(
+      within(trucks).queryByRole("button", { name: /closest anyway/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows who asked, the totals, and that matching was offline", async () => {
