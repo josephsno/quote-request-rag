@@ -1,0 +1,62 @@
+/* Design tokens, copied from designs/assets/design.css. Change a value in both places,
+ * so the app and the mockups keep looking the same. Use these variables, not raw values.
+ */
+:root {
+  /* Neutrals: cool greys, so the status colours stand out */
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-sunken: #eef0f3;
+  --border: #dfe3e8;
+  --border-strong: #c5ccd5;
+  --text: #151a21;
+  --text-muted: #5a6472;
+  --text-faint: #646d79; /* the lightest grey that still passes WCAG AA (4.5:1) on bg, surface and surface-sunken */
+
+  /* One accent, for actions and focus */
+  --accent: #1f4fd6;
+  --accent-hover: #1a43b8;
+  --accent-soft: #e9eefc;
+  --accent-text: #ffffff;
+
+  /* Status: always paired with an icon or word, never colour alone */
+  --matched: #17734a;
+  --matched-soft: #e5f3ec;
+  --review: #9a5800;
+  --review-soft: #fdf0d9;
+  --review-border: #f0c98a;
+  --danger: #be2f2a;
+  --danger-soft: #fcebea;
+  --info: #2b5a8a;
+  --info-soft: #e8f0f8;
+
+  /* Type: system fonts, so pages load offline and look native */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 32px;
+
+  /* Spacing: a 4 px scale */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+  --s12: 48px;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow: 0 1px 3px rgba(16, 24, 40, 0.08), 0 4px 12px rgba(16, 24, 40, 0.06);
+  --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.18);
+
+  --content-width: 1180px;
+}

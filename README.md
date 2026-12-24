@@ -16,7 +16,7 @@ If the best product lacks a requested size, or isn't similar enough, the item is
 
 ## Run it (Windows Command Prompt)
 
-Needs Python 3.10 or newer. The backend lives in `backend\`; a frontend will follow.
+Needs Python 3.10 or newer for the backend (`backend\`), and Node.js 20 or newer for the frontend (`frontend\`).
 
 ```bat
 python -m venv .venv
@@ -28,6 +28,16 @@ uvicorn app.main:app --reload
 ```
 
 Open http://127.0.0.1:8000/docs and upload `backend\data\requests\request.eml` to `POST /api/v1/quotes/file`.
+
+Then, in a second window, the frontend:
+
+```bat
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. Vite passes `/api` on to the backend on port 8000.
 
 It works without an API key in **offline mode**: rule-based extraction and keyword search only. To use OpenAI, put your key in `backend\.env` and restart. Never commit `.env`.
 
@@ -77,7 +87,21 @@ From `backend\`:
 python -m pytest
 ```
 
+From `frontend\`:
+
+```bat
+npm test
+npm run lint
+npm run typecheck
+```
+
 The OpenAI tests use a fake server, so they cost nothing.
+
+## Docs
+
+- [docs/CONVENTIONS.md](docs/CONVENTIONS.md): how both sides are organised and written.
+- [docs/flows/](docs/flows/README.md): one flow doc per feature, with what the person does, what the system does, and every error.
+- [frontend/designs/](frontend/designs/README.md): HTML mockups of every screen.
 
 ## Design choices
 
@@ -92,4 +116,4 @@ The OpenAI tests use a fake server, so they cost nothing.
 - Sizes must match exactly. "At least 1000 kg" isn't understood as a range.
 - The catalog reader expects the layout in `backend/data/catalog.pdf`. A real catalog needs its own reader.
 - The API has no login or rate limit, and anyone who can reach it can add, change or delete products. Add both before putting it online.
-- The `needs_review` cut-offs in `backend/app/search.py` need tuning on real requests.
+- The `needs_review` cut-offs in `backend/app/catalog/search.py` need tuning on real requests.
