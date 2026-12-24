@@ -1,5 +1,6 @@
 """Request text in, ranked products with sources out."""
 import time
+from collections.abc import Iterator
 
 from openai import OpenAI
 
@@ -8,10 +9,14 @@ from ..core.config import Settings
 from ..core.database import Database
 from .llm import OpenAIClient
 from .offline import extract_offline
-from .schemas import ItemResult, QuoteResponse, Usage
+from .schemas import ItemResult, QuoteResponse, SummaryRequest, Usage
+from .summary import offline_summary, word_by_word
 
 
 class QuotePipeline:
+    # Seconds between words of an offline summary, so it reads like one being written.
+    word_delay = 0.03
+
     def __init__(self, settings: Settings, client: OpenAI | None = None, database: Database | None = None):
         self.settings = settings
         if client is None and settings.api_key:
@@ -39,7 +44,7 @@ class QuotePipeline:
             )
             for item, (confident, matches) in zip(request.items, results)
         ]
-        usage.estimated_cost_usd = self._cost(usage)
+        usage.estimated_cost_usd = self.cost(usage)
         return QuoteResponse(
             mode=self.mode,
             company=request.company,
@@ -50,11 +55,21 @@ class QuotePipeline:
             usage=usage,
         )
 
+    def summarize(self, request: SummaryRequest, usage: Usage) -> Iterator[str]:
+        """The summary's text, piece by piece. Adds the tokens used to `usage` as it goes.
+
+        With OpenAI, a failure to start raises AIUnavailable here, before anything is sent.
+        """
+        if self.llm:
+            return self.llm.stream_summary(request.model_dump_json(exclude_none=True), usage)
+        return word_by_word(offline_summary(request), self.word_delay)
+
     def find(self, descriptions: list[str], usage: Usage, limit: int = 3):
         embedder = self.llm.with_usage(usage) if self.llm else None
         return self.catalog.search.search(descriptions, limit, embedder)
 
-    def _cost(self, usage: Usage) -> float | None:
+    def cost(self, usage: Usage) -> float | None:
+        """Estimated USD for these tokens: 0 offline, None when the prices aren't set."""
         if not self.llm:
             return 0.0
         s = self.settings

@@ -10,6 +10,7 @@ A salesperson turns a customer's quote request (pasted text, a PDF or an email) 
 flowchart LR
   N[New quote<br/>paste text or upload a file] -->|Find products| P[Processing]
   P --> R[Results<br/>needs-review items first]
+  R -->|meanwhile| M[Summary at the top<br/>typed out as it streams]
   R -->|open a match| D[Product]
   R -->|New quote| N
   P -->|unreadable_file / file_too_large /<br/>request_too_long| N
@@ -37,6 +38,15 @@ sequenceDiagram
   S-->>A: top 3 matches, each with source page and missing specs
   A-->>W: 200 QuoteResponse {items[], mode, latency_ms, usage}
   W-->>U: results, needs_review first
+  W->>A: POST /quotes/summary {company, needed_by, items[] with best match}
+  alt OpenAI key set
+    A->>L: write a summary (streamed)
+    L-->>A: tokens
+  else offline
+    A->>A: fixed sentences from the results
+  end
+  A-->>W: text/event-stream: delta, delta, ..., done
+  W-->>U: summary typed out above the cards
 ```
 
 An item is `matched` only when its best product is relevant (enough of the request's words, or a close enough embedding) **and** lacks none of the sizes asked for. Otherwise it is `needs_review`, and the matches are still shown as the closest options.
@@ -48,7 +58,10 @@ An item is `matched` only when its best product is relevant (enough of the reque
 | 1 | New quote (`/quotes/new`) | pastes text, drops or browses for a `.txt`, `.pdf` or `.eml` up to 5 MB, or picks a sample | none | the text with a character count, or the file's name and size, and **Find products** |
 | 2 | Processing | waits | `POST /api/v1/quotes/text` or `POST /api/v1/quotes/file` | after 400 ms, a progress screen with four steps; a quicker answer skips it |
 | 3 | Results (`/quotes/result`) | reads the items, copies SKUs | none | who asked and by when, totals (items, matched, needs review, time and cost), then one card per item: quantity, status, top 3 matches with excerpt, "All sizes match" or the sizes it lacks, and source page. **Copy SKUs** copies one `qty x SKU` line per matched item. |
+| 3b | Results, top | reads the summary, copies it | `POST /api/v1/quotes/summary` (server-sent events) | "Reading the results", then the summary typed out with a caret, **Stop** while writing, **Copy** when done. With a key it is written by the model ("Written by AI from the results below · check before sending"); offline, by fixed rules ("Written from the results without AI"). The cards below can be used meanwhile. |
 | 4 | Product (`/catalog/products/:id`) | opens a match to check it | `GET /api/v1/products/{product_id}` | the product's specs and where it came from |
+
+The summary is sent only the results (each item's best product), never the raw request. A finished summary is kept with the results, so coming back to them shows it without writing it again.
 
 The request and the results are held in memory, not in the URL: going to the catalog and back keeps them, but refreshing the page loses them, and `/quotes/result` then goes back to New quote. **New quote** clears both.
 
@@ -69,6 +82,9 @@ The screen checks the text and the file before sending (empty, too long, wrong t
 | An item is `needs_review` | 200 | the card is marked and comes first, with a banner counting them; it says why. Its SKU isn't copied. |
 | ... because the best match lacks a size asked for | 200 | "The closest product doesn't have every size asked for", naming the sizes; the matches are shown, since one may still do |
 | ... because nothing relevant was found (its best match lacks no size) | 200 | "Nothing in the catalog matches." The matches are only guesses, so they are hidden behind **Show the closest anyway** (and **Hide them**) |
+| The summary can't start (OpenAI fails before the first word) | `ai_unavailable` (502) | the summary box: "The AI service failed. Please try again. The results below are complete.", with **Try again**; the cards are unaffected |
+| The summary breaks part way | `error` event with `ai_unavailable`, or the stream is cut (`network_error`) | the same, keeping what was written |
+| The person presses **Stop** | none | "Stopped.", keeping what was written, with **Write it again** |
 | Matching ran offline | 200 with `mode: "offline"` | an info banner: keywords only, so other wording can be missed; cost $0 |
 | A match has `source.page: null` | 200 | "Added in the app, not in the catalog PDF" instead of a page number |
 | The matched product was deleted since | `not_found` (404) on step 4 | the product's not-found screen, with **Back to the catalog**; the browser's back button returns to the results, which are still in memory |
@@ -78,4 +94,5 @@ The screen checks the text and the file before sending (empty, too long, wrong t
 - Frontend: screens in [frontend/src/app/routes/quotes/](../../frontend/src/app/routes/quotes/), the rest in [frontend/src/features/quotes/](../../frontend/src/features/quotes/) (api, components, the in-memory session store, rules and samples)
 - Backend: [backend/app/quotes/](../../backend/app/quotes/) (routes, pipeline, readers, llm, offline), search in [backend/app/catalog/search.py](../../backend/app/catalog/search.py)
 - Tests: [backend/tests/quotes/](../../backend/tests/quotes/), accuracy in [backend/evals/](../../backend/evals/), screens in [quotes.test.tsx](../../frontend/src/app/routes/quotes/quotes.test.tsx)
+- Summary: [backend/app/quotes/summary.py](../../backend/app/quotes/summary.py) (offline sentences), `stream_summary` in [llm.py](../../backend/app/quotes/llm.py); on the screen, [ai-summary.tsx](../../frontend/src/features/quotes/components/ai-summary.tsx) and [use-quote-summary.ts](../../frontend/src/features/quotes/hooks/use-quote-summary.ts)
 - Design: [quote-new](../../frontend/designs/screens/quote-new.html), [quote-processing](../../frontend/designs/screens/quote-processing.html), [quote-results](../../frontend/designs/screens/quote-results.html)
