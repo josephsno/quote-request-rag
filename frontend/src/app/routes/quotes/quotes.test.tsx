@@ -54,6 +54,7 @@ const ANSWER: QuoteResponse = {
   contact_email: "buyer@example.com",
   needed_by: "15 January",
   items: [TRUCKS, CHAIRS, PRESS],
+  unread_attachments: [],
   latency_ms: 12,
   usage: { input_tokens: 0, output_tokens: 0, embedding_tokens: 0, estimated_cost_usd: null },
 };
@@ -399,6 +400,16 @@ describe("results", () => {
 
     expect(screen.getByRole("article", { name: "workshop press: matched" })).toBeInTheDocument();
     expect(screen.getByLabelText("Quantity of workshop press")).toHaveValue("4");
+  });
+
+  it("names attachments that couldn't be read", async () => {
+    await showResults({ ...ANSWER, unread_attachments: ["scan.pdf"] });
+    expect(screen.getByText("We couldn't read scan.pdf.")).toBeInTheDocument();
+  });
+
+  it("names unread attachments when no products were found", async () => {
+    await showResults({ ...ANSWER, items: [], unread_attachments: ["a.pdf", "b.pdf"] });
+    expect(screen.getByText("We couldn't read a.pdf, b.pdf.")).toBeInTheDocument();
   });
 
   it("says when the request held no products", async () => {

@@ -104,20 +104,31 @@ export function QuoteResultRoute() {
     </>
   );
 
+  const unread = response.unread_attachments;
+  const unreadAlert = unread.length > 0 && (
+    <Alert tone="review" title={`We couldn't read ${unread.join(", ")}.`}>
+      {unread.length === 1 ? "It may be a scan" : "They may be scans"}. Open{" "}
+      {unread.length === 1 ? "it" : "them"} yourself and check for more products.
+    </Alert>
+  );
+
   if (items.length === 0) {
     return (
       <>
         <PageHead title="No products found" breadcrumb={breadcrumb} />
-        <Card>
-          <EmptyState
-            icon="?"
-            title="We couldn't find any products in this request"
-            action={<ButtonLink to="/quotes/new">Edit the request</ButtonLink>}
-          >
-            It may not list products, or it may describe them in a way we don't recognise. Try
-            putting each product on its own line, with a quantity.
-          </EmptyState>
-        </Card>
+        <div className={styles.stack}>
+          {unreadAlert}
+          <Card>
+            <EmptyState
+              icon="?"
+              title="We couldn't find any products in this request"
+              action={<ButtonLink to="/quotes/new">Edit the request</ButtonLink>}
+            >
+              It may not list products, or it may describe them in a way we don't recognise. Try
+              putting each product on its own line, with a quantity.
+            </EmptyState>
+          </Card>
+        </div>
       </>
     );
   }
@@ -153,6 +164,7 @@ export function QuoteResultRoute() {
       <div className={styles.stack}>
         <ResultSummary result={result} />
         <QuoteStatus response={response} decisions={decisions} hintId="items-left" />
+        {unreadAlert}
         {response.mode === "offline" && (
           <Alert tone="info" title="Offline mode.">
             Matching uses keywords only, so different wording (“hard hats” for “safety helmet”) can

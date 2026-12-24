@@ -37,10 +37,10 @@ def quote_from_file(file: UploadFile, pipeline: Pipeline) -> QuoteResponse:
     data = file.file.read(settings.max_upload_bytes + 1)
     if len(data) > settings.max_upload_bytes:
         raise PayloadTooLarge("The file is larger than 5 MB.")
-    text = read_upload(file.filename or "", data)
-    if len(text) > settings.max_text_chars:
+    request = read_upload(file.filename or "", data)
+    if len(request.text) > settings.max_text_chars:
         raise Unprocessable("The request is too long.", code="request_too_long")
-    return pipeline.run(text)
+    return pipeline.run(request.text, request.unread_attachments)
 
 
 @router.post(

@@ -42,6 +42,8 @@ export interface QuoteResponse {
   contact_email: string | null;
   needed_by: string | null;
   items: ItemResult[];
+  /** Email attachments that could not be read, by file name. They may ask for more products. */
+  unread_attachments: string[];
   latency_ms: number;
   usage: Usage;
 }

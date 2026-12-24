@@ -30,7 +30,7 @@ class QuotePipeline:
             index_dir=settings.index_dir,
         )
 
-    def run(self, text: str) -> QuoteResponse:
+    def run(self, text: str, unread_attachments: list[str] | None = None) -> QuoteResponse:
         started = time.perf_counter()
         usage = Usage()
         request = self.llm.extract(text, usage) if self.llm else extract_offline(text)
@@ -51,6 +51,7 @@ class QuotePipeline:
             contact_email=request.contact_email,
             needed_by=request.needed_by,
             items=items,
+            unread_attachments=unread_attachments or [],
             latency_ms=round((time.perf_counter() - started) * 1000),
             usage=usage,
         )
