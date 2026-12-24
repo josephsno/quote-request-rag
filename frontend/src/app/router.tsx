@@ -9,7 +9,8 @@ import { ProductDetailRoute } from "@/app/routes/catalog/product-detail";
 import { ProductEditRoute } from "@/app/routes/catalog/product-edit";
 import { ProductNewRoute } from "@/app/routes/catalog/product-new";
 import { NotFound } from "@/app/routes/not-found";
-import { Planned } from "@/app/routes/planned";
+import { QuoteNewRoute } from "@/app/routes/quotes/quote-new";
+import { QuoteResultRoute } from "@/app/routes/quotes/quote-result";
 import { RootLayout } from "@/app/routes/root-layout";
 
 export const routes: RouteObject[] = [
@@ -17,8 +18,8 @@ export const routes: RouteObject[] = [
     element: <RootLayout />,
     children: [
       { index: true, element: <Navigate to="/quotes/new" replace /> },
-      { path: "quotes/new", element: <Planned title="New quote" /> },
-      { path: "quotes/result", element: <Planned title="Results" /> },
+      { path: "quotes/new", element: <QuoteNewRoute /> },
+      { path: "quotes/result", element: <QuoteResultRoute /> },
       { path: "catalog", element: <CatalogListRoute /> },
       { path: "catalog/new", element: <ProductNewRoute /> },
       { path: "catalog/products/:productId", element: <ProductDetailRoute /> },

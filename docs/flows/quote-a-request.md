@@ -45,12 +45,14 @@ An item is `matched` only when its best product is relevant (enough of the reque
 
 | # | Screen (app route) | Person does | API call | They see |
 | --- | --- | --- | --- | --- |
-| 1 | New quote (`/quotes/new`) | pastes text, or drops a `.txt`, `.pdf` or `.eml` up to 5 MB | none | the text or the file name, and **Find products** |
-| 2 | Processing | waits | `POST /api/v1/quotes/text` or `POST /api/v1/quotes/file` | a progress screen, skipped when the answer comes in under 400 ms |
-| 3 | Results (`/quotes/result`) | reads the items | none | one card per item: quantity, status, top 3 matches with score, missing specs and source page |
+| 1 | New quote (`/quotes/new`) | pastes text, drops or browses for a `.txt`, `.pdf` or `.eml` up to 5 MB, or picks a sample | none | the text with a character count, or the file's name and size, and **Find products** |
+| 2 | Processing | waits | `POST /api/v1/quotes/text` or `POST /api/v1/quotes/file` | after 400 ms, a progress screen with four steps; a quicker answer skips it |
+| 3 | Results (`/quotes/result`) | reads the items, copies SKUs | none | who asked and by when, totals (items, matched, needs review, time and cost), then one card per item: quantity, status, top 3 matches with excerpt, "All sizes match" or the sizes it lacks, and source page. **Copy SKUs** copies one `qty x SKU` line per matched item. |
 | 4 | Product (`/catalog/products/:id`) | opens a match to check it | `GET /api/v1/products/{product_id}` | the product's specs and where it came from |
 
-The results are held in memory, not in the URL. Refreshing `/quotes/result` goes back to New quote.
+The request and the results are held in memory, not in the URL: going to the catalog and back keeps them, but refreshing the page loses them, and `/quotes/result` then goes back to New quote. **New quote** clears both.
+
+The screen checks the text and the file before sending (empty, too long, wrong type, over 5 MB, empty file), with the same limits as the API, so those never reach the server.
 
 ## Errors and edge cases
 
@@ -60,16 +62,18 @@ The results are held in memory, not in the URL. Refreshing `/quotes/result` goes
 | The file is over 5 MB | `file_too_large` (413) | stays on New quote; the message sits on the drop zone |
 | The file isn't `.txt`, `.pdf` or `.eml`, or a PDF has no text (a scan) | `unreadable_file` (422) | the same, with the server's message (for example "This PDF has no text. It may be a scan, which needs OCR.") |
 | The file's text is over the limit | `request_too_long` (422) | the same |
-| OpenAI fails or is down | `ai_unavailable` (502) | back to New quote with the text kept, and a **Try again** button |
-| Anything else | `internal_error` (500) | a general error banner; the text is kept |
-| No items found in the request | 200 with `items: []` | an empty state: "We couldn't find any products in this request." |
-| An item is `needs_review` | 200 | the card is marked and comes first; it says the closest matches may be wrong |
-| A match has `source.page: null` | 200 | says "added in the app" instead of a page number |
-| The matched product was deleted since | `not_found` (404) on step 4 | the product's not-found state, with a link back to the results |
+| OpenAI fails or is down | `ai_unavailable` (502) | a banner: "The AI service failed. Please try again." The request is kept, with **Try again** |
+| The API can't be reached | `network_error` (from the client, status 0) | a banner with the message and **Try again**; the text is kept |
+| Anything else | `internal_error` (500) | the same banner: "The request couldn't be matched.", with the message |
+| No items found in the request | 200 with `items: []` | "No products found", with **Edit the request** back to the kept text |
+| An item is `needs_review` | 200 | the card is marked and comes first, with a banner counting them; it says why (no good match, or the sizes the best match lacks). Its SKU isn't copied. |
+| Matching ran offline | 200 with `mode: "offline"` | an info banner: keywords only, so other wording can be missed; cost $0 |
+| A match has `source.page: null` | 200 | "Added in the app, not in the catalog PDF" instead of a page number |
+| The matched product was deleted since | `not_found` (404) on step 4 | the product's not-found screen, with **Back to the catalog**; the browser's back button returns to the results, which are still in memory |
 
 ## Where it lives
 
-- Frontend: `frontend/src/features/quotes/`
+- Frontend: screens in [frontend/src/app/routes/quotes/](../../frontend/src/app/routes/quotes/), the rest in [frontend/src/features/quotes/](../../frontend/src/features/quotes/) (api, components, the in-memory session store, rules and samples)
 - Backend: [backend/app/quotes/](../../backend/app/quotes/) (routes, pipeline, readers, llm, offline), search in [backend/app/catalog/search.py](../../backend/app/catalog/search.py)
-- Tests: [backend/tests/quotes/](../../backend/tests/quotes/), accuracy in [backend/evals/](../../backend/evals/)
+- Tests: [backend/tests/quotes/](../../backend/tests/quotes/), accuracy in [backend/evals/](../../backend/evals/), screens in [quotes.test.tsx](../../frontend/src/app/routes/quotes/quotes.test.tsx)
 - Design: [quote-new](../../frontend/designs/screens/quote-new.html), [quote-processing](../../frontend/designs/screens/quote-processing.html), [quote-results](../../frontend/designs/screens/quote-results.html)
