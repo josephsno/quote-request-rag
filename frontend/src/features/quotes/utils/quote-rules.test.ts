@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ItemResult, Match, QuoteResponse } from "@/features/quotes/types";
 import {
+  matchesAreGuesses,
   allSizesMatch,
   checkFile,
   checkText,
@@ -79,7 +80,17 @@ describe("results", () => {
     expect(reviewReason(item("x", "needs_review", [match("A", ["800 mm"])])).detail).toMatch(
       /lacks 800 mm/,
     );
-    expect(reviewReason(item("x", "needs_review", [match("A")])).title).toBe("No good match.");
+    expect(reviewReason(item("x", "needs_review", [match("A")])).title).toBe(
+      "Nothing in the catalog matches.",
+    );
+  });
+
+  it("treats matches as guesses only when nothing relevant was found", () => {
+    expect(matchesAreGuesses(item("x", "needs_review", [match("GEN-6")]))).toBe(true);
+    // A relevant product that lacks a size is worth showing.
+    expect(matchesAreGuesses(item("x", "needs_review", [match("A", ["800 mm"])]))).toBe(false);
+    expect(matchesAreGuesses(item("x", "needs_review", []))).toBe(false);
+    expect(matchesAreGuesses(item("x", "matched", [match("A")]))).toBe(false);
   });
 
   it("says all sizes match only when the request named sizes", () => {

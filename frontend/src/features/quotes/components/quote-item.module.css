@@ -176,3 +176,12 @@
     grid-column: 2;
   }
 }
+.reveal {
+  margin-top: var(--s2);
+  margin-left: calc(-1 * var(--s3));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--text-sm);
+}

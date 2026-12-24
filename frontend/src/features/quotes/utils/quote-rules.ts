@@ -41,6 +41,16 @@ export function orderItems(items: ItemResult[]): ItemResult[] {
   ];
 }
 
+/**
+ * Whether the item's matches are only guesses: the API found nothing relevant, so its
+ * closest products are probably unrelated (office chairs → a generator). The screen hides
+ * them behind "Show the closest anyway". A relevant product that lacks a size is not a guess.
+ */
+export function matchesAreGuesses(item: ItemResult): boolean {
+  const best = item.matches[0];
+  return item.status === "needs_review" && best !== undefined && best.missing_specs.length === 0;
+}
+
 /** Why an item needs review, in words a salesperson can act on. */
 export function reviewReason(item: ItemResult): { title: string; detail: string } {
   const best = item.matches[0];
@@ -57,9 +67,8 @@ export function reviewReason(item: ItemResult): { title: string; detail: string 
     };
   }
   return {
-    title: "No good match.",
-    detail:
-      "The catalog may not sell this. The closest product is shown below, but it is probably wrong.",
+    title: "Nothing in the catalog matches.",
+    detail: "We may not sell this. Check whether we sell it under another name.",
   };
 }
 

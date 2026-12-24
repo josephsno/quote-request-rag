@@ -1,8 +1,14 @@
+import { useId, useState } from "react";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import type { ItemResult, Match } from "@/features/quotes/types";
-import { allSizesMatch, reviewReason } from "@/features/quotes/utils/quote-rules";
+import {
+  allSizesMatch,
+  matchesAreGuesses,
+  reviewReason,
+} from "@/features/quotes/utils/quote-rules";
 
 import styles from "./quote-item.module.css";
 
@@ -11,11 +17,18 @@ interface QuoteItemProps {
   onCopySku: (sku: string) => void;
 }
 
-/** One product the customer asked for, with up to three catalog products, best first. */
+/**
+ * One product the customer asked for, with up to three catalog products, best first.
+ * When nothing relevant was found, the closest products are hidden until asked for.
+ */
 export function QuoteItem({ item, onCopySku }: QuoteItemProps) {
   const review = item.status === "needs_review";
   const reason = review ? reviewReason(item) : null;
   const sizesMatch = allSizesMatch(item);
+  const guesses = matchesAreGuesses(item);
+  const [showGuesses, setShowGuesses] = useState(false);
+  const listId = useId();
+  const showMatches = item.matches.length > 0 && (!guesses || showGuesses);
 
   return (
     <article
@@ -36,10 +49,24 @@ export function QuoteItem({ item, onCopySku }: QuoteItemProps) {
       {reason && (
         <div className={styles.reviewMsg}>
           <strong>{reason.title}</strong> {reason.detail}
+          {guesses && (
+            <div className={styles.reveal}>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-expanded={showGuesses}
+                aria-controls={listId}
+                onClick={() => setShowGuesses((shown) => !shown)}
+              >
+                {showGuesses ? "Hide them" : "Show the closest anyway"}
+              </Button>
+              {showGuesses && <span>These are probably wrong.</span>}
+            </div>
+          )}
         </div>
       )}
-      {item.matches.length > 0 && (
-        <ol className={styles.matches} aria-label="Closest products, best first">
+      {showMatches && (
+        <ol id={listId} className={styles.matches} aria-label="Closest products, best first">
           {item.matches.map((match, index) => (
             <MatchRow
               key={`${match.sku}-${index}`}

@@ -66,7 +66,9 @@ The screen checks the text and the file before sending (empty, too long, wrong t
 | The API can't be reached | `network_error` (from the client, status 0) | a banner with the message and **Try again**; the text is kept |
 | Anything else | `internal_error` (500) | the same banner: "The request couldn't be matched.", with the message |
 | No items found in the request | 200 with `items: []` | "No products found", with **Edit the request** back to the kept text |
-| An item is `needs_review` | 200 | the card is marked and comes first, with a banner counting them; it says why (no good match, or the sizes the best match lacks). Its SKU isn't copied. |
+| An item is `needs_review` | 200 | the card is marked and comes first, with a banner counting them; it says why. Its SKU isn't copied. |
+| ... because the best match lacks a size asked for | 200 | "The closest product doesn't have every size asked for", naming the sizes; the matches are shown, since one may still do |
+| ... because nothing relevant was found (its best match lacks no size) | 200 | "Nothing in the catalog matches." The matches are only guesses, so they are hidden behind **Show the closest anyway** (and **Hide them**) |
 | Matching ran offline | 200 with `mode: "offline"` | an info banner: keywords only, so other wording can be missed; cost $0 |
 | A match has `source.page: null` | 200 | "Added in the app, not in the catalog PDF" instead of a page number |
 | The matched product was deleted since | `not_found` (404) on step 4 | the product's not-found screen, with **Back to the catalog**; the browser's back button returns to the results, which are still in memory |
