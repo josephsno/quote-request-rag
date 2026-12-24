@@ -50,6 +50,7 @@ It works without an API key in **offline mode**: rule-based extraction and keywo
 | `POST /api/v1/quotes/summary` | stream a short summary of those results as server-sent events (written by the model, or by fixed rules offline) |
 | `GET /api/v1/products?category=&sku=&limit=&offset=` | browse the catalog, one page at a time; `?sku=` finds one product by SKU |
 | `GET /api/v1/products/categories` | every category that has a product, A to Z, with how many products each has |
+| `GET /api/v1/products/catalog-pdf` | the catalog PDF the products came from; add `#page=4` to open page 4 |
 | `POST /api/v1/products` | add a product |
 | `GET /api/v1/products/{id}` | one product |
 | `PATCH /api/v1/products/{id}` | change some of a product's fields, the SKU included |

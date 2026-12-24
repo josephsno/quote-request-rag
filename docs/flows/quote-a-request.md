@@ -13,6 +13,7 @@ flowchart LR
   R -->|meanwhile| M[Summary at the top<br/>typed out as it streams]
   R -->|pick a product, change a quantity,<br/>or We don't sell this| R
   R -->|every item settled: Copy reply| E[Reply on the clipboard]
+  R -->|press a source page| K[Catalog PDF<br/>beside the results]
   R -->|open a match| D[Product]
   R -->|New quote| N
   P -->|unreadable_file / file_too_large /<br/>request_too_long| N
@@ -63,6 +64,7 @@ An item is `matched` only when its best product is relevant (enough of the reque
 | 3b | Results, top | reads the summary, copies it | `POST /api/v1/quotes/summary` (server-sent events) | "Reading the results", then the summary typed out with a caret, **Stop** while writing, **Copy** when done. With a key it is written by the model ("Written by AI from the results below · check before sending"); offline, by fixed rules ("Written from the results without AI"). The cards below can be used meanwhile. |
 | 3c | Results | settles each item: **Use this one** on another match, a new quantity, or **We don't sell this**; **Undo** takes a choice back and keeps the quantity | none | the badge becomes "Chosen" or "Not sold", and the status line follows. A matched item starts with its best product chosen; one that needs review starts undecided. |
 | 3d | Results | presses **Copy reply** (off until every item is settled) | none | a plain-text reply on the clipboard: what we offer, what we don't sell, and the date the customer gave. It says when a product lacks a size that was asked for, asks for a missing quantity, and never promises a price, stock or delivery. |
+| 3e | Results | presses a match's source, such as "catalog.pdf · page 1" | `GET /api/v1/products/catalog-pdf` (opened by the browser at `#page=1`) | the catalog page in a panel at the right, with the results still usable. **Close**, Escape or leaving the screen shuts it. On a phone, or in a browser that can't show PDFs in a page, it opens in a new tab. |
 | 4 | Product (`/catalog/products/:id`) | opens a match to check it | `GET /api/v1/products/{product_id}` | the product's specs and where it came from |
 
 The summary is sent only the results (each item's best product), never the raw request. A finished summary is kept with the results, so coming back to them shows it without writing it again. It isn't rewritten after the person changes an item; it then says "Written before your changes below".
@@ -94,6 +96,7 @@ The screen checks the text and the file before sending (empty, too long, wrong t
 | The person presses **Stop** | none | "Stopped.", keeping what was written, with **Write it again** |
 | Matching ran offline | 200 with `mode: "offline"` | an info banner: keywords only, so other wording can be missed |
 | A match has `source.page: null` | 200 | "Added in the app, not in the catalog PDF" instead of a page number |
+| The catalog PDF is no longer on the server | `not_found` (404) | the panel or tab shows the API's plain error, since the browser opens the file itself |
 | The matched product was deleted since | `not_found` (404) on step 4 | the product's not-found screen, with **Back to the catalog**; the browser's back button returns to the results, which are still in memory |
 
 ## Where it lives

@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
+import { PdfPageLink } from "@/components/ui/pdf-page-link";
 import type { ItemResult, Match } from "@/features/quotes/types";
 import { parseQuantity, type Decision } from "@/features/quotes/utils/quote-decisions";
 import {
@@ -10,6 +11,8 @@ import {
   matchesAreGuesses,
   reviewReason,
 } from "@/features/quotes/utils/quote-rules";
+
+import { CATALOG_PDF_URL } from "@/lib/catalog-pdf";
 
 import styles from "./quote-item.module.css";
 
@@ -169,14 +172,13 @@ function MatchRow({
         </div>
         <div className={styles.meta}>
           {match.source.page === null ? (
-            <span className={`${styles.source} ${styles.app}`}>
-              ✎ Added in the app, not in the catalog PDF
-            </span>
+            <span className={styles.app}>✎ Added in the app, not in the catalog PDF</span>
           ) : (
-            <span className={styles.source}>
-              <span aria-hidden="true">📄</span>
-              <span className={styles.doc}>{match.source.document}</span> · page {match.source.page}
-            </span>
+            <PdfPageLink
+              url={CATALOG_PDF_URL}
+              name={match.source.document ?? "catalog.pdf"}
+              page={match.source.page}
+            />
           )}
           {sizesMatch && <Badge tone="matched">All sizes match</Badge>}
           {match.missing_specs.length > 0 && (

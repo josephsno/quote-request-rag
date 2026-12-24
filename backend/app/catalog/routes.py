@@ -2,6 +2,7 @@
 
     GET    /api/v1/products?category=&sku=&limit=&offset=
     GET    /api/v1/products/categories
+    GET    /api/v1/products/catalog-pdf
     POST   /api/v1/products
     GET    /api/v1/products/{product_id}
     PATCH  /api/v1/products/{product_id}
@@ -15,6 +16,7 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Path, Query, Response, status
+from fastapi.responses import FileResponse
 
 from ..core.handlers import responses
 from ..core.pagination import Page, Paging, page_of
@@ -42,6 +44,18 @@ def list_products(
 def list_categories(catalog: Catalog) -> list[CategoryCount]:
     """Every category that has a product, A to Z. Not paged: a catalog has few categories."""
     return catalog.list_categories()
+
+
+@router.get(
+    "/catalog-pdf",
+    response_class=FileResponse,
+    responses={200: {"content": {"application/pdf": {}}}, **responses(404)},
+)
+def get_catalog_pdf(catalog: Catalog) -> FileResponse:
+    """The PDF the products were imported from. Add #page=4 to its address to open page 4."""
+    path = catalog.catalog_file()
+    # inline: the browser shows it instead of downloading it
+    return FileResponse(path, media_type="application/pdf", filename=path.name, content_disposition_type="inline")
 
 
 @router.post("", response_model=Product, status_code=status.HTTP_201_CREATED, responses=responses(409, 422))
