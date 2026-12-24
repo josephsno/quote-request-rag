@@ -1,0 +1,138 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: var(--s6);
+  background: rgba(21, 26, 33, 0.45);
+  animation: fade-in 200ms ease-out;
+}
+.panel {
+  --bubble-radius: 28px; /* rounder than a card, so it reads as a bubble */
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 960px;
+  max-height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  border-radius: var(--bubble-radius);
+  box-shadow: var(--shadow-lg);
+}
+.panel:focus {
+  outline: 0;
+}
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: var(--s6) var(--s6) var(--s4);
+}
+.head p {
+  color: var(--text-muted);
+}
+.close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-size: var(--text-xl);
+  line-height: 1;
+  cursor: pointer;
+}
+.close:hover {
+  background: var(--border);
+  color: var(--text);
+}
+.body {
+  overflow-y: auto;
+  padding: var(--s1) var(--s6) var(--s6);
+}
+
+/* The bubble: it swells a little past its size, then settles. */
+.opening {
+  animation: bubble-in 460ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+.wobbling {
+  animation: bubble-wobble 380ms ease-in-out;
+}
+.closing {
+  animation: bubble-out 180ms ease-in forwards; /* CLOSE_MS in modal.tsx */
+}
+.fading {
+  animation: fade-out 180ms ease-in forwards;
+}
+
+@keyframes bubble-in {
+  0% {
+    opacity: 0;
+    transform: translateY(48px) scale(0.35);
+    border-radius: 50%;
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.035, 1.02);
+    border-radius: 56px;
+  }
+  78% {
+    transform: scale(0.985, 0.992);
+  }
+  100% {
+    transform: none;
+    border-radius: var(--bubble-radius);
+  }
+}
+@keyframes bubble-wobble {
+  25% {
+    transform: scale(1.02, 0.985);
+  }
+  50% {
+    transform: scale(0.988, 1.012);
+  }
+  75% {
+    transform: scale(1.007, 0.995);
+  }
+}
+@keyframes bubble-out {
+  30% {
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+    border-radius: 50%;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .backdrop {
+    padding: var(--s3);
+  }
+  .head {
+    padding: var(--s5) var(--s4) var(--s3);
+  }
+  .body {
+    padding: var(--s1) var(--s4) var(--s4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .panel {
+    animation: none;
+  }
+}

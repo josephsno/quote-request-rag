@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Outlet, useLocation, useSearchParams } from "react-router";
 
 import { PageHead } from "@/components/layout/page-head";
 import { Alert } from "@/components/ui/alert";
@@ -24,9 +24,14 @@ import { useRefreshHealth } from "./use-refresh-health";
 
 export const PAGE_SIZE = 10;
 
-/** /catalog?category=&sku=&page=: every product, filtered and paged, all held in the URL. */
+/**
+ * /catalog?category=&sku=&page=: every product, filtered and paged, all held in the URL.
+ * /catalog/new opens over it, in the <Outlet/>.
+ */
 export function CatalogListRoute() {
   const [params, setParams] = useSearchParams();
+  // Adding opens over this list, and keeps its filters and page in the URL.
+  const addHref = `/catalog/new${useLocation().search}`;
   const category = params.get("category");
   const sku = params.get("sku") ?? "";
   const page = Math.max(1, Math.floor(Number(params.get("page"))) || 1);
@@ -97,7 +102,14 @@ export function CatalogListRoute() {
     );
   } else if (data && data.items.length === 0) {
     body = (
-      <NoProducts sku={sku} category={category} page={page} hrefFor={hrefFor} onClear={setFilter} />
+      <NoProducts
+        sku={sku}
+        category={category}
+        page={page}
+        hrefFor={hrefFor}
+        addHref={addHref}
+        onClear={setFilter}
+      />
     );
   } else {
     body = (
@@ -122,7 +134,7 @@ export function CatalogListRoute() {
             : `${catalogSize} ${catalogSize === 1 ? "product" : "products"}. Changes are used by the next quote, with no restart.`
         }
         actions={
-          <ButtonLink to="/catalog/new" variant="primary">
+          <ButtonLink to={addHref} variant="primary">
             + Add product
           </ButtonLink>
         }
@@ -142,6 +154,7 @@ export function CatalogListRoute() {
           {body}
         </Card>
       </div>
+      <Outlet />
       {toDelete && (
         <DeleteProductDialog
           product={toDelete}
@@ -163,11 +176,12 @@ interface NoProductsProps {
   category: string | null;
   page: number;
   hrefFor: (page: number) => string;
+  addHref: string;
   onClear: (key: "category" | "sku", value: null) => void;
 }
 
 /** Why the list is empty, and the way out of it. */
-function NoProducts({ sku, category, page, hrefFor, onClear }: NoProductsProps) {
+function NoProducts({ sku, category, page, hrefFor, addHref, onClear }: NoProductsProps) {
   if (sku) {
     return (
       <EmptyState
@@ -176,7 +190,7 @@ function NoProducts({ sku, category, page, hrefFor, onClear }: NoProductsProps) 
         action={
           <div className={styles.emptyActions}>
             <Button onClick={() => onClear("sku", null)}>Clear search</Button>
-            <ButtonLink to="/catalog/new" variant="primary">
+            <ButtonLink to={addHref} variant="primary">
               Add this product
             </ButtonLink>
           </div>
@@ -211,7 +225,7 @@ function NoProducts({ sku, category, page, hrefFor, onClear }: NoProductsProps) 
       icon="▤"
       title="The catalog is empty"
       action={
-        <ButtonLink to="/catalog/new" variant="primary">
+        <ButtonLink to={addHref} variant="primary">
           + Add product
         </ButtonLink>
       }
