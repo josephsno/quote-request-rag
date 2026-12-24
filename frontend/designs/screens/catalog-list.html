@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catalog · Quote Matcher design</title>
+  <link rel="stylesheet" href="../assets/design.css">
+</head>
+<body>
+  <div class="design-bar">
+    <div class="design-bar__inner">
+      <a href="../index.html">Quote Matcher design</a>
+      <span class="design-bar__crumb">Screens — Catalog / Product list</span>
+      <div class="design-bar__end">
+        <a href="../preview.html?screen=screens/catalog-list.html">Desktop + mobile</a>
+        <a href="product-detail.html">Next: product →</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="app-header__inner">
+      <a class="brand" href="quote-new.html"><span class="brand__mark">QM</span><span class="brand__name">Quote Matcher</span></a>
+      <nav class="nav">
+        <a href="quote-new.html">Quotes</a>
+        <a href="catalog-list.html" aria-current="page">Catalog</a>
+      </nav>
+      <div class="app-header__end"><span class="badge badge--info"><span class="dot"></span>OpenAI mode</span></div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="page-head spread">
+      <div>
+        <h1>Catalog</h1>
+        <p class="muted">36 products. Changes are used by the next quote, with no restart.</p>
+      </div>
+      <a class="btn btn--primary" href="product-form.html">+ Add product</a>
+    </div>
+
+    <div class="card">
+      <div class="card__head stack-sm">
+        <div class="toolbar">
+          <div class="field">
+            <label class="field__label" for="sku">Find by SKU</label>
+            <div class="input-group">
+              <span class="input-group__icon">⌕</span>
+              <input class="input input--mono" id="sku" placeholder="HPT-2500">
+            </div>
+          </div>
+        </div>
+        <div class="chips" aria-label="Category">
+          <button class="chip" aria-pressed="true">All</button>
+          <button class="chip" aria-pressed="false">Material handling</button>
+          <button class="chip" aria-pressed="false">Lifting</button>
+          <button class="chip" aria-pressed="false">Compressed air</button>
+          <button class="chip" aria-pressed="false">Power</button>
+          <button class="chip" aria-pressed="false">Welding</button>
+          <button class="chip" aria-pressed="false">Safety</button>
+          <button class="chip" aria-pressed="false">Storage</button>
+          <button class="chip" aria-pressed="false">Cleaning</button>
+          <button class="chip" aria-pressed="false">Power tools</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table table--cards">
+          <thead>
+            <tr><th>SKU</th><th>Name</th><th>Category</th><th>Source</th><th class="hide-mobile">Updated</th><th class="actions"><span class="visually-hidden">Actions</span></th></tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td data-label="SKU"><span class="sku">HPT-2000</span></td>
+            <td class="name" data-label="Name"><a href="product-detail.html">Hand Pallet Truck 2000</a><div class="xs muted hide-mobile">Capacity 2000 kg, fork length 1150 mm, nylon wheels</div></td>
+            <td data-label="Category"><span class="badge">Material handling</span></td>
+            <td data-label="Source"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · p. 1</span></td>
+            <td class="hide-mobile xs muted">24 Dec 2026</td>
+            <td class="actions"><a class="btn btn--ghost btn--sm" href="product-form.html">Edit</a><button class="btn btn--ghost btn--sm">Delete</button></td>
+          </tr>
+          <tr>
+            <td data-label="SKU"><span class="sku">HPT-2500</span></td>
+            <td class="name" data-label="Name"><a href="product-detail.html">Hand Pallet Truck 2500</a><div class="xs muted hide-mobile">Capacity 2500 kg, fork length 1150 mm, polyurethane wheels</div></td>
+            <td data-label="Category"><span class="badge">Material handling</span></td>
+            <td data-label="Source"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · p. 1</span></td>
+            <td class="hide-mobile xs muted">24 Dec 2026</td>
+            <td class="actions"><a class="btn btn--ghost btn--sm" href="product-form.html">Edit</a><button class="btn btn--ghost btn--sm">Delete</button></td>
+          </tr>
+          <tr>
+            <td data-label="SKU"><span class="sku">HPT-2500S</span></td>
+            <td class="name" data-label="Name"><a href="product-detail.html">Short Fork Hand Pallet Truck</a><div class="xs muted hide-mobile">Capacity 2500 kg, fork length 800 mm, polyurethane wheels</div></td>
+            <td data-label="Category"><span class="badge">Material handling</span></td>
+            <td data-label="Source"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · p. 1</span></td>
+            <td class="hide-mobile xs muted">24 Dec 2026</td>
+            <td class="actions"><a class="btn btn--ghost btn--sm" href="product-form.html">Edit</a><button class="btn btn--ghost btn--sm">Delete</button></td>
+          </tr>
+          <tr>
+            <td data-label="SKU"><span class="sku">EPT-1500</span></td>
+            <td class="name" data-label="Name"><a href="product-detail.html">Electric Pallet Truck</a><div class="xs muted hide-mobile">Capacity 1500 kg, 24 V lithium battery, fork length 1150 mm</div></td>
+            <td data-label="Category"><span class="badge">Material handling</span></td>
+            <td data-label="Source"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · p. 1</span></td>
+            <td class="hide-mobile xs muted">24 Dec 2026</td>
+            <td class="actions"><a class="btn btn--ghost btn--sm" href="product-form.html">Edit</a><button class="btn btn--ghost btn--sm">Delete</button></td>
+          </tr>
+          <tr>
+            <td data-label="SKU"><span class="sku">STK-1000</span></td>
+            <td class="name" data-label="Name"><a href="product-detail.html">Manual Stacker</a><div class="xs muted hide-mobile">Capacity 1000 kg, lift height 1600 mm</div></td>
+            <td data-label="Category"><span class="badge">Material handling</span></td>
+            <td data-label="Source"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · p. 2</span></td>
+            <td class="hide-mobile xs muted">24 Dec 2026</td>
+            <td class="actions"><a class="btn btn--ghost btn--sm" href="product-form.html">Edit</a><button class="btn btn--ghost btn--sm">Delete</button></td>
+          </tr>
+          <tr>
+            <td data-label="SKU"><span class="sku">STK-1200E</span></td>
+            <td class="name" data-label="Name"><a href="product-detail.html">Electric Stacker</a><div class="xs muted hide-mobile">Capacity 1200 kg, lift height 3000 mm, 24 V battery</div></td>
+            <td data-label="Category"><span class="badge">Material handling</span></td>
+            <td data-label="Source"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · p. 2</span></td>
+            <td class="hide-mobile xs muted">24 Dec 2026</td>
+            <td class="actions"><a class="btn btn--ghost btn--sm" href="product-form.html">Edit</a><button class="btn btn--ghost btn--sm">Delete</button></td>
+          </tr>
+          <tr>
+            <td data-label="SKU"><span class="sku">SCT-300</span></td>
+            <td class="name" data-label="Name"><a href="product-detail.html">Scissor Lift Table 300</a><div class="xs muted hide-mobile">Capacity 300 kg, lift height 900 mm, foot pump</div></td>
+            <td data-label="Category"><span class="badge">Lifting</span></td>
+            <td data-label="Source"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · p. 2</span></td>
+            <td class="hide-mobile xs muted">24 Dec 2026</td>
+            <td class="actions"><a class="btn btn--ghost btn--sm" href="product-form.html">Edit</a><button class="btn btn--ghost btn--sm">Delete</button></td>
+          </tr>
+          <tr>
+            <td data-label="SKU"><span class="sku">SCT-500</span></td>
+            <td class="name" data-label="Name"><a href="product-detail.html">Scissor Lift Table 500</a><div class="xs muted hide-mobile">Capacity 500 kg, lift height 900 mm, foot pump</div></td>
+            <td data-label="Category"><span class="badge">Lifting</span></td>
+            <td data-label="Source"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · p. 2</span></td>
+            <td class="hide-mobile xs muted">24 Dec 2026</td>
+            <td class="actions"><a class="btn btn--ghost btn--sm" href="product-form.html">Edit</a><button class="btn btn--ghost btn--sm">Delete</button></td>
+          </tr>
+          <tr>
+            <td data-label="SKU"><span class="sku">CHB-1000</span></td>
+            <td class="name" data-label="Name"><a href="product-detail.html">Manual Chain Hoist 1000</a><div class="xs muted hide-mobile">Capacity 1000 kg, chain length 3 m</div></td>
+            <td data-label="Category"><span class="badge">Lifting</span></td>
+            <td data-label="Source"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · p. 3</span></td>
+            <td class="hide-mobile xs muted">24 Dec 2026</td>
+            <td class="actions"><a class="btn btn--ghost btn--sm" href="product-form.html">Edit</a><button class="btn btn--ghost btn--sm">Delete</button></td>
+          </tr>
+          <tr>
+            <td data-label="SKU"><span class="sku">CHB-2000</span></td>
+            <td class="name" data-label="Name"><a href="product-detail.html">Manual Chain Hoist 2000</a><div class="xs muted hide-mobile">Capacity 2000 kg, chain length 3 m</div></td>
+            <td data-label="Category"><span class="badge">Lifting</span></td>
+            <td data-label="Source"><span class="source">📄 <span class="source__doc">catalog.pdf</span> · p. 3</span></td>
+            <td class="hide-mobile xs muted">24 Dec 2026</td>
+            <td class="actions"><a class="btn btn--ghost btn--sm" href="product-form.html">Edit</a><button class="btn btn--ghost btn--sm">Delete</button></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card__foot pagination">
+        <span class="small muted">Showing <strong>1–10</strong> of <strong>36</strong></span>
+        <div class="pagination__pages">
+          <span class="is-disabled">‹</span>
+          <a href="#" aria-current="page">1</a>
+          <a href="#">2</a>
+          <a href="#">3</a>
+          <a href="#">4</a>
+          <a href="#">›</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="design-only">
+    <section class="design-section">
+      <h2>States</h2>
+
+      <div class="state">
+        <div class="state__label"><span>Loading</span><span>first load, or changing page or filter</span></div>
+        <div class="state__frame">
+          <div class="card">
+            <table class="table">
+              <tbody>
+                <tr><td><div class="skeleton" style="width:80px"></div></td><td><div class="skeleton" style="width:60%"></div></td><td><div class="skeleton" style="width:100px"></div></td><td><div class="skeleton" style="width:90px"></div></td></tr>
+                <tr><td><div class="skeleton" style="width:70px"></div></td><td><div class="skeleton" style="width:50%"></div></td><td><div class="skeleton" style="width:80px"></div></td><td><div class="skeleton" style="width:90px"></div></td></tr>
+                <tr><td><div class="skeleton" style="width:85px"></div></td><td><div class="skeleton" style="width:65%"></div></td><td><div class="skeleton" style="width:110px"></div></td><td><div class="skeleton" style="width:90px"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="state">
+        <div class="state__label"><span>No results for a filter</span><span><code>total: 0</code></span></div>
+        <div class="state__frame">
+          <div class="card">
+            <div class="empty">
+              <div class="empty__icon">⌕</div>
+              <h3>No product has the SKU “HPT-9999”</h3>
+              <p class="small muted">Check the spelling, or clear the search to see every product.</p>
+              <div class="row" style="margin-top:8px"><button class="btn btn--secondary">Clear search</button><a class="btn btn--primary" href="product-form.html">Add this product</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="state">
+        <div class="state__label"><span>Empty catalog</span><span>every product deleted</span></div>
+        <div class="state__frame">
+          <div class="card">
+            <div class="empty">
+              <div class="empty__icon">▤</div>
+              <h3>The catalog is empty</h3>
+              <p class="small muted">Quotes can't match anything until there are products.</p>
+              <a class="btn btn--primary" href="product-form.html" style="margin-top:8px">+ Add product</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="state">
+        <div class="state__label"><span>Delete confirmation</span><span><code>DELETE /api/v1/products/{id}</code> → 204</span></div>
+        <div class="state__frame">
+          <div class="modal-backdrop" style="border-radius:var(--radius)">
+            <div class="modal" role="dialog" aria-labelledby="del-title">
+              <div class="modal__body stack-sm">
+                <h3 id="del-title">Delete Air Compressor 100?</h3>
+                <p class="muted"><span class="sku">CMP-100</span> will no longer be matched in quotes or shown in the catalog. Its SKU can be used again for a new product.</p>
+              </div>
+              <div class="modal__foot"><button class="btn btn--secondary">Cancel</button><button class="btn btn--danger">Delete product</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="state">
+        <div class="state__label"><span>After a change</span><span>toast, bottom left, 5 s</span></div>
+        <div class="state__frame row">
+          <div class="toast">✓ Air Compressor 100 deleted. <a href="#">Undo</a></div>
+          <div class="toast">✓ Hydraulic Workshop Press added.</div>
+        </div>
+      </div>
+
+      <div class="state">
+        <div class="state__label"><span>Search out of date</span><span><code>search_up_to_date: false</code> from /health</span></div>
+        <div class="state__frame">
+          <div class="alert alert--review">
+            <div class="alert__icon">!</div>
+            <div class="alert__body"><span class="alert__title">Your change is saved, but quotes may not see it yet.</span> Search couldn't be updated; it will catch up after the next change or a restart.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="note"><strong>Paging.</strong> <code>limit=10</code>, <code>offset</code> from the page number; "of 36" is <code>total</code>. Keep the page and filters in the URL (<code>?category=Lifting&amp;page=2</code>), so Back and shared links work.</div>
+        <div class="note"><strong>Filters.</strong> Category chips send <code>?category=</code>. The SKU box sends <code>?sku=</code> after typing stops for 300 ms, and an exact hit can jump straight to the product.</div>
+        <div class="note"><strong>Undo</strong> needs a restore endpoint that the API doesn't have yet. Until then, the toast has no Undo link.</div>
+        <div class="note"><strong>Mobile.</strong> The table turns into one card per product (see Desktop + mobile).</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../assets/design.js"></script>
+</body>
+</html>

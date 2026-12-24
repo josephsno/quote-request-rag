@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preview · Quote Matcher design</title>
+  <link rel="stylesheet" href="assets/design.css">
+  <style>
+    /* Shows one screen at desktop and mobile size, side by side. Design-only. */
+    body { background: #2a2f37; }
+    .frames { display: flex; gap: var(--s8); padding: var(--s8) var(--s6); align-items: flex-start; overflow-x: auto; }
+    .frame { flex: none; }
+    .frame__label { color: #c9d1dc; font-size: var(--text-xs); font-weight: 650; margin-bottom: var(--s2); }
+    .frame__viewport { background: var(--bg); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-lg); }
+    .frame__viewport iframe { border: 0; display: block; transform-origin: 0 0; }
+    .picker { display: flex; gap: var(--s2); flex-wrap: wrap; }
+    .picker a { color: #c9d1dc; font-weight: 500; }
+    .picker a[aria-current="page"] { color: #fff; font-weight: 700; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="design-bar">
+    <div class="design-bar__inner">
+      <a href="index.html">Quote Matcher design</a>
+      <span class="design-bar__crumb">Preview</span>
+      <nav class="design-bar__end picker" id="picker"></nav>
+    </div>
+  </div>
+
+  <div class="frames">
+    <div class="frame">
+      <div class="frame__label">Desktop · 1280 px, shown at 60%</div>
+      <div class="frame__viewport" style="width:768px; height:600px"><iframe id="desktop" title="Desktop" style="width:1280px; height:1000px; transform:scale(0.6)"></iframe></div>
+    </div>
+    <div class="frame">
+      <div class="frame__label">Mobile · 390 px</div>
+      <div class="frame__viewport" style="width:390px; height:780px; border-radius:28px"><iframe id="mobile" title="Mobile" style="width:390px; height:780px"></iframe></div>
+    </div>
+  </div>
+
+  <script>
+    var screens = {
+      "screens/quote-new.html": "New quote",
+      "screens/quote-processing.html": "Processing",
+      "screens/quote-results.html": "Results",
+      "screens/catalog-list.html": "Catalog",
+      "screens/product-detail.html": "Product",
+      "screens/product-form.html": "Add product"
+    };
+    var current = new URLSearchParams(location.search).get("screen");
+    if (!(current in screens)) current = "screens/quote-new.html";  // only known screens, never any URL
+    document.getElementById("desktop").src = current + "?embed=1";
+    document.getElementById("mobile").src = current + "?embed=1";
+    var picker = document.getElementById("picker");
+    Object.keys(screens).forEach(function (path) {
+      var link = document.createElement("a");
+      link.href = "?screen=" + encodeURIComponent(path);
+      link.textContent = screens[path];
+      if (path === current) link.setAttribute("aria-current", "page");
+      picker.appendChild(link);
+    });
+  </script>
+</body>
+</html>

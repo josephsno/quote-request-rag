@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foundations · Quote Matcher design</title>
+  <link rel="stylesheet" href="assets/design.css">
+</head>
+<body>
+  <div class="design-bar">
+    <div class="design-bar__inner">
+      <a href="index.html">Quote Matcher design</a>
+      <span class="design-bar__crumb">Foundations</span>
+      <div class="design-bar__end"><a href="components.html">Next: components →</a></div>
+    </div>
+  </div>
+
+  <section class="design-section">
+    <h1>Foundations</h1>
+    <p class="lead" style="margin-top:8px">The tokens every screen is built from. They are CSS variables in <code>assets/design.css</code>; change one there and every page follows. The tone is calm and dense: a working tool for a sales desk, where status has to be clear at a glance.</p>
+  </section>
+
+  <section class="design-section">
+    <h2>Colour</h2>
+    <p class="lead">Neutral greys, one blue accent for actions, and three status colours. Status is always shown with a word or an icon as well, never colour alone.</p>
+
+    <h3 style="margin-bottom:12px">Neutrals</h3>
+    <div class="swatches">
+      <div class="swatch"><div class="swatch__color" style="background:var(--bg)"></div><div class="swatch__meta"><strong>bg</strong><span class="mono">#f5f6f8</span> page</div></div>
+      <div class="swatch"><div class="swatch__color" style="background:var(--surface)"></div><div class="swatch__meta"><strong>surface</strong><span class="mono">#ffffff</span> cards</div></div>
+      <div class="swatch"><div class="swatch__color" style="background:var(--surface-sunken)"></div><div class="swatch__meta"><strong>surface-sunken</strong><span class="mono">#eef0f3</span> wells</div></div>
+      <div class="swatch"><div class="swatch__color" style="background:var(--border)"></div><div class="swatch__meta"><strong>border</strong><span class="mono">#dfe3e8</span></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:var(--text-faint)"></div><div class="swatch__meta"><strong>text-faint</strong><span class="mono">#646d79</span> small labels</div></div>
+      <div class="swatch"><div class="swatch__color" style="background:var(--text-muted)"></div><div class="swatch__meta"><strong>text-muted</strong><span class="mono">#5a6472</span></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:var(--text)"></div><div class="swatch__meta"><strong>text</strong><span class="mono">#151a21</span></div></div>
+    </div>
+
+    <h3 style="margin:24px 0 12px">Accent and status</h3>
+    <div class="swatches">
+      <div class="swatch"><div class="swatch__color" style="background:var(--accent)"></div><div class="swatch__meta"><strong>accent</strong><span class="mono">#1f4fd6</span> actions, focus, current page</div></div>
+      <div class="swatch"><div class="swatch__color" style="background:var(--matched)"></div><div class="swatch__meta"><strong>matched</strong><span class="mono">#17734a</span> a confident match</div></div>
+      <div class="swatch"><div class="swatch__color" style="background:var(--review)"></div><div class="swatch__meta"><strong>review</strong><span class="mono">#9a5800</span> needs a person</div></div>
+      <div class="swatch"><div class="swatch__color" style="background:var(--danger)"></div><div class="swatch__meta"><strong>danger</strong><span class="mono">#be2f2a</span> errors, missing sizes, delete</div></div>
+      <div class="swatch"><div class="swatch__color" style="background:var(--info)"></div><div class="swatch__meta"><strong>info</strong><span class="mono">#2b5a8a</span> sources, mode</div></div>
+    </div>
+    <p class="small muted" style="margin-top:12px">Each status colour has a <code>-soft</code> tint for backgrounds. Text on a tint uses the full colour; every pair passes WCAG AA (4.5:1), as do all three greys on every background (checked: the lowest is text-faint on surface-sunken, 4.59:1).</p>
+  </section>
+
+  <section class="design-section">
+    <h2>Type</h2>
+    <p class="lead">The system font stack: no downloads, and familiar on each platform. SKUs, ids and anything a person may type back use the monospace stack.</p>
+    <div class="specimen">
+      <span class="xs muted">3xl · 32</span><span style="font-size:var(--text-3xl); font-weight:700">Quote Matcher</span>
+      <span class="xs muted">2xl · 24 · h1</span><h1>4 products requested</h1>
+      <span class="xs muted">xl · 20 · h2</span><h2>States</h2>
+      <span class="xs muted">lg · 16 · h3</span><h3>hand pallet truck 2500 kg</h3>
+      <span class="xs muted">md · 14 · body</span><p>Capacity 2500 kg, fork length 800 mm, polyurethane wheels</p>
+      <span class="xs muted">sm · 13</span><p class="small">One product per line works best, but any wording is fine.</p>
+      <span class="xs muted">xs · 12</span><p class="xs">catalog.pdf · page 1</p>
+      <span class="xs muted">mono</span><p><span class="sku">HPT-2500S</span> <span class="mono xs muted">01a2a558-2e77-7546-a1c0-77f3d2b0c9e4</span></p>
+    </div>
+  </section>
+
+  <section class="design-section">
+    <h2>Spacing and shape</h2>
+    <p class="lead">A 4 px scale. Cards use 20 px padding; related things sit 8 px apart, separate groups 16 to 24 px.</p>
+    <div class="specimen">
+      <span class="xs muted">s1 · 4</span><div class="spacing-bar" style="width:4px"></div>
+      <span class="xs muted">s2 · 8</span><div class="spacing-bar" style="width:8px"></div>
+      <span class="xs muted">s3 · 12</span><div class="spacing-bar" style="width:12px"></div>
+      <span class="xs muted">s4 · 16</span><div class="spacing-bar" style="width:16px"></div>
+      <span class="xs muted">s6 · 24</span><div class="spacing-bar" style="width:24px"></div>
+      <span class="xs muted">s8 · 32</span><div class="spacing-bar" style="width:32px"></div>
+      <span class="xs muted">s12 · 48</span><div class="spacing-bar" style="width:48px"></div>
+    </div>
+    <div class="gallery gallery--3" style="margin-top:24px">
+      <div class="specimen-box" style="border-radius:var(--radius-sm)"><div class="xs">radius-sm · 6</div>Buttons, inputs, badges' squares</div>
+      <div class="specimen-box" style="border-radius:var(--radius); box-shadow:var(--shadow)"><div class="xs">radius · 10 + shadow</div>Cards and quote items</div>
+      <div class="specimen-box" style="border-radius:var(--radius-lg); box-shadow:var(--shadow-lg)"><div class="xs">radius-lg · 14 + shadow-lg</div>Dialogs and toasts</div>
+    </div>
+  </section>
+
+  <section class="design-section">
+    <h2>Layout</h2>
+    <p class="lead">Content is at most 1180 px wide, centred. Below 760 px everything becomes one column, side panels move under the main content, and tables become one card per row.</p>
+  </section>
+</body>
+</html>

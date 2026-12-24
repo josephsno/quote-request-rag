@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flows · Quote Matcher design</title>
+  <link rel="stylesheet" href="assets/design.css">
+  <style>
+    /* Flow diagrams: boxes in a row with arrows between them. Design-only. */
+    .flow { display: flex; align-items: stretch; gap: 0; flex-wrap: wrap; row-gap: var(--s4); }
+    .flow__node {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: var(--s3) var(--s4); min-width: 170px; max-width: 220px; box-shadow: var(--shadow-sm);
+      color: var(--text); display: grid; gap: 4px;
+    }
+    .flow__node:hover { border-color: var(--accent); text-decoration: none; }
+    .flow__node strong { font-size: var(--text-md); }
+    .flow__node span { font-size: var(--text-xs); color: var(--text-muted); }
+    .flow__node code { font-size: 11px; color: var(--info); }
+    .flow__arrow { display: grid; place-items: center; width: 44px; color: var(--text-faint); font-size: 20px; }
+    .flow__branch { margin-top: var(--s3); display: grid; gap: var(--s2); padding-left: var(--s6); border-left: 2px dashed var(--border-strong); }
+    .flow__branch div { font-size: var(--text-sm); color: var(--text-muted); }
+    .flow__branch strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="design-bar">
+    <div class="design-bar__inner">
+      <a href="index.html">Quote Matcher design</a>
+      <span class="design-bar__crumb">Flows</span>
+      <div class="design-bar__end"><a href="screens/quote-new.html">Next: screens →</a></div>
+    </div>
+  </div>
+
+  <section class="design-section">
+    <h1>Flows</h1>
+    <p class="lead" style="margin-top:8px">How the screens connect, and which API call each step makes. Click a box to open the screen.</p>
+  </section>
+
+  <section class="design-section">
+    <h2>1. Quote a request</h2>
+    <p class="lead">The main job: a salesperson turns a customer's request into products, and checks anything marked for review.</p>
+    <div class="flow">
+      <a class="flow__node" href="screens/quote-new.html"><strong>New quote</strong><span>Paste text or upload a file</span></a>
+      <div class="flow__arrow">→</div>
+      <a class="flow__node" href="screens/quote-processing.html"><strong>Processing</strong><span>Skipped when under 400 ms</span><code>POST /quotes/text · /quotes/file</code></a>
+      <div class="flow__arrow">→</div>
+      <a class="flow__node" href="screens/quote-results.html"><strong>Results</strong><span>Needs-review items first</span></a>
+      <div class="flow__arrow">→</div>
+      <a class="flow__node" href="screens/product-detail.html"><strong>Product</strong><span>Check a match</span><code>GET /products/{product_id}</code></a>
+    </div>
+    <div class="flow__branch">
+      <div><strong>Upload refused</strong> (<code>unreadable_file</code>, <code>file_too_large</code>): stay on New quote, show the message on the drop zone.</div>
+      <div><strong>AI down</strong> (<code>ai_unavailable</code>): back to New quote, with the text kept and a Try again button.</div>
+      <div><strong>Item needs review</strong>: the person opens the closest product, or searches the catalog by hand.</div>
+    </div>
+  </section>
+
+  <section class="design-section">
+    <h2>2. Keep the catalog up to date</h2>
+    <p class="lead">Add, change or remove products. Each change is used by the next quote.</p>
+    <div class="flow">
+      <a class="flow__node" href="screens/catalog-list.html"><strong>Catalog</strong><span>Filter by category or SKU</span><code>GET /products?category=&amp;sku=</code></a>
+      <div class="flow__arrow">→</div>
+      <a class="flow__node" href="screens/product-detail.html"><strong>Product</strong><span>Specs, source, dates</span><code>GET /products/{id}</code></a>
+      <div class="flow__arrow">→</div>
+      <a class="flow__node" href="screens/product-form.html"><strong>Edit</strong><span>Only changed fields are sent</span><code>PATCH /products/{id}</code></a>
+      <div class="flow__arrow">→</div>
+      <a class="flow__node" href="screens/product-detail.html"><strong>Product</strong><span>With a "saved" toast</span></a>
+    </div>
+    <div class="flow" style="margin-top:var(--s6)">
+      <a class="flow__node" href="screens/catalog-list.html"><strong>Catalog</strong><span>"+ Add product"</span></a>
+      <div class="flow__arrow">→</div>
+      <a class="flow__node" href="screens/product-form.html"><strong>Add product</strong><span>Checked in the browser first</span><code>POST /products</code></a>
+      <div class="flow__arrow">→</div>
+      <a class="flow__node" href="screens/product-detail.html"><strong>Product</strong><span>The new one</span></a>
+    </div>
+    <div class="flow" style="margin-top:var(--s6)">
+      <a class="flow__node" href="screens/product-detail.html"><strong>Product</strong><span>"Delete"</span></a>
+      <div class="flow__arrow">→</div>
+      <a class="flow__node" href="screens/catalog-list.html"><strong>Confirm dialog</strong><span>Names the product and SKU</span><code>DELETE /products/{id}</code></a>
+      <div class="flow__arrow">→</div>
+      <a class="flow__node" href="screens/catalog-list.html"><strong>Catalog</strong><span>With a "deleted" toast</span></a>
+    </div>
+    <div class="flow__branch">
+      <div><strong>SKU taken</strong> (<code>sku_taken</code>, 409): stay on the form; the error sits under SKU with a link to the product that has it.</div>
+      <div><strong>Not found</strong> (<code>not_found</code>, 404): the product was deleted meanwhile; show the not-found state with a link back to the catalog.</div>
+    </div>
+  </section>
+
+  <section class="design-section">
+    <h2>App routes</h2>
+    <p class="lead">Suggested URLs for the frontend. Each holds its state in the URL, so Back, refresh and shared links work.</p>
+    <div class="card">
+      <table class="table">
+        <thead><tr><th>Route</th><th>Screen</th><th>API</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">/</td><td>Redirects to /quotes/new</td><td></td></tr>
+          <tr><td class="mono">/quotes/new</td><td><a href="screens/quote-new.html">New quote</a></td><td class="mono xs">POST /api/v1/quotes/text · /file</td></tr>
+          <tr><td class="mono">/quotes/result</td><td><a href="screens/quote-results.html">Results</a> (held in memory; refresh returns to New quote)</td><td></td></tr>
+          <tr><td class="mono">/catalog?category=&amp;sku=&amp;page=</td><td><a href="screens/catalog-list.html">Catalog</a></td><td class="mono xs">GET /api/v1/products</td></tr>
+          <tr><td class="mono">/catalog/new</td><td><a href="screens/product-form.html">Add product</a></td><td class="mono xs">POST /api/v1/products</td></tr>
+          <tr><td class="mono">/catalog/products/:id</td><td><a href="screens/product-detail.html">Product</a></td><td class="mono xs">GET · DELETE /api/v1/products/{id}</td></tr>
+          <tr><td class="mono">/catalog/products/:id/edit</td><td><a href="screens/product-form.html">Edit product</a></td><td class="mono xs">PATCH /api/v1/products/{id}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</body>
+</html>

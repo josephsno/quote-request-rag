@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New quote · Quote Matcher design</title>
+  <link rel="stylesheet" href="../assets/design.css">
+</head>
+<body>
+  <div class="design-bar">
+    <div class="design-bar__inner">
+      <a href="../index.html">Quote Matcher design</a>
+      <span class="design-bar__crumb">Screens — Quotes / New quote</span>
+      <div class="design-bar__end">
+        <a href="../preview.html?screen=screens/quote-new.html">Desktop + mobile</a>
+        <a href="quote-processing.html">Next: processing →</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="app-header__inner">
+      <a class="brand" href="quote-new.html"><span class="brand__mark">QM</span><span class="brand__name">Quote Matcher</span></a>
+      <nav class="nav">
+        <a href="quote-new.html" aria-current="page">Quotes</a>
+        <a href="catalog-list.html">Catalog</a>
+      </nav>
+      <div class="app-header__end"><span class="badge badge--info"><span class="dot"></span>OpenAI mode</span></div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="page-head">
+      <h1>New quote</h1>
+      <p class="muted">Paste a customer's request or upload it. You get the matching catalog products, each with the page it came from.</p>
+    </div>
+
+    <div class="layout-split">
+      <section class="card">
+        <div class="card__head spread">
+          <div class="segmented" role="tablist" data-tabs>
+            <button role="tab" aria-selected="true" aria-controls="panel-text">Paste text</button>
+            <button role="tab" aria-selected="false" aria-controls="panel-file">Upload file</button>
+          </div>
+          <span class="xs faint">Text, PDF or email</span>
+        </div>
+
+        <div class="card__body stack" id="panel-text" role="tabpanel">
+          <div class="field">
+            <label class="field__label" for="request">Customer request</label>
+            <textarea class="textarea" id="request">Hello,
+
+Please quote the following for our new workshop:
+2 x hand pallet truck 2500 kg, fork length 800 mm
+1 x air compressor 100 l 230 V
+5 x safety helmet white
+12 x ergonomic office chairs
+
+Needed by 15 January.
+Thanks, buyer@example.com</textarea>
+            <div class="spread">
+              <span class="field__hint">One product per line works best, but any wording is fine.</span>
+              <span class="field__hint counter">262 / 20,000</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card__body stack" id="panel-file" role="tabpanel" hidden>
+          <div class="dropzone">
+            <div class="dropzone__icon">↑</div>
+            <strong>Drop a file here, or <a href="#">browse</a></strong>
+            <span class="small muted">.pdf, .eml or .txt, up to 5 MB. PDFs attached to an email are read too.</span>
+          </div>
+          <div class="file-chip">
+            <div class="file-chip__icon file-chip__icon--eml">EML</div>
+            <div style="flex:1; min-width:0">
+              <div style="font-weight:600">request.eml</div>
+              <div class="xs muted">4 KB · 1 PDF attachment</div>
+            </div>
+            <button class="btn btn--ghost btn--sm" aria-label="Remove file">Remove</button>
+          </div>
+        </div>
+
+        <div class="card__foot spread">
+          <span class="xs muted">The request is only read, never followed as instructions.</span>
+          <div class="row">
+            <button class="btn btn--ghost">Clear</button>
+            <a class="btn btn--primary" href="quote-processing.html">Find products</a>
+          </div>
+        </div>
+      </section>
+
+      <aside class="stack">
+        <section class="card card__body stack-sm">
+          <h4>How it works</h4>
+          <ol class="how">
+            <li>We pick out each product the customer asks for, with sizes and quantities.</li>
+            <li>Each one is searched in the catalog, by exact words and by meaning.</li>
+            <li>You get the top three products, with the catalog page each came from.</li>
+            <li>Anything we aren't sure about is marked <span class="badge badge--review">Needs review</span> for a person to check.</li>
+          </ol>
+        </section>
+        <section class="card card__body stack-sm">
+          <h4>Try a sample</h4>
+          <p class="small muted">Fill the form with a made-up request.</p>
+          <div class="row">
+            <button class="btn btn--secondary btn--sm">Email with PDF</button>
+            <button class="btn btn--secondary btn--sm">Vague wording</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- States ---------------------------------------------------------------->
+  <div class="design-only">
+    <section class="design-section">
+      <h2>States</h2>
+      <p class="lead">What this screen looks like when something is not the happy path. Each message comes from the API's <code>error.code</code>, never from parsing its text.</p>
+
+      <div class="state">
+        <div class="state__label"><span>Running</span><span>The button shows a spinner and the form locks. Usually under 3 s with OpenAI.</span></div>
+        <div class="state__frame">
+          <div class="card">
+            <div class="card__body"><textarea class="textarea" disabled style="min-height:90px; opacity:.6">2 x hand pallet truck 2500 kg, fork length 800 mm …</textarea></div>
+            <div class="card__foot spread"><span class="xs muted">Reading the request…</span><button class="btn btn--primary is-loading" disabled>Find products</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="state">
+        <div class="state__label"><span>Upload refused</span><span><code>unreadable_file</code> (422) · <code>file_too_large</code> (413)</span></div>
+        <div class="state__frame gallery gallery--2">
+          <div class="stack-sm">
+            <div class="dropzone is-invalid">
+              <div class="dropzone__icon" style="background:#fff; color:var(--danger)">!</div>
+              <strong>scan-0412.pdf</strong>
+              <span class="small" style="color:var(--danger)">This PDF has no text. It may be a scan, which needs OCR.</span>
+              <a class="small" href="#">Choose another file</a>
+            </div>
+            <p class="xs muted">The message is the API's own <code>error.message</code>: it is written for users.</p>
+          </div>
+          <div class="stack-sm">
+            <div class="dropzone is-invalid">
+              <div class="dropzone__icon" style="background:#fff; color:var(--danger)">!</div>
+              <strong>catalogue-2026-full.pdf · 18 MB</strong>
+              <span class="small" style="color:var(--danger)">The file is larger than 5 MB.</span>
+              <a class="small" href="#">Choose another file</a>
+            </div>
+            <p class="xs muted">Check the size in the browser first, so a large file is never uploaded.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="state">
+        <div class="state__label"><span>Text problems</span><span><code>invalid_request</code> (422) on <code>body.text</code></span></div>
+        <div class="state__frame">
+          <div class="field" style="max-width:640px">
+            <label class="field__label" for="empty">Customer request</label>
+            <textarea class="textarea is-invalid" id="empty" style="min-height:90px"></textarea>
+            <span class="field__error">Paste the customer's request first.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="state">
+        <div class="state__label"><span>AI service down</span><span><code>ai_unavailable</code> (502)</span></div>
+        <div class="state__frame">
+          <div class="alert alert--danger" role="alert" style="max-width:640px">
+            <div class="alert__icon">!</div>
+            <div class="alert__body">
+              <div class="alert__title">The AI service failed. Please try again.</div>
+              <div class="small">Your request is still here. Nothing was lost.</div>
+            </div>
+            <button class="btn btn--secondary btn--sm">Try again</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="note"><strong>Header badge.</strong> Shows the mode from <code>GET /api/v1/health</code>: "OpenAI mode", or "Offline mode" (keyword search only) when there is no API key.</div>
+        <div class="note"><strong>Keep the text.</strong> After any error, the request stays in the form so the user can try again.</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../assets/design.js"></script>
+</body>
+</html>
