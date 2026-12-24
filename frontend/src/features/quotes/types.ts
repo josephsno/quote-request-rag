@@ -13,6 +13,8 @@ export interface Match {
   product_id: string | null;
   sku: string;
   name: string;
+  category: string;
+  description: string;
   /** Only means something next to the other scores of the same item. */
   score: number;
   /** Sizes the customer asked for that this product lacks, such as "800 mm". */

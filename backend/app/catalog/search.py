@@ -148,6 +148,8 @@ class ProductSearch:
             product_id=getattr(product, "id", None),
             sku=product.sku,
             name=product.name,
+            category=product.category,
+            description=product.description,
             score=round(score, 5),
             missing_specs=missing,
             source=Source(

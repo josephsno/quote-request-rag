@@ -22,6 +22,8 @@ const match = (sku: string, name: string, page: number | null, missing: string[]
   sku,
   name,
   score: 0.03,
+  category: "Lifting",
+  description: `All about ${name}.`,
   missing_specs: missing,
   source: { document: page === null ? null : "catalog.pdf", page, excerpt: `Specs of ${name}` },
 });
@@ -345,6 +347,20 @@ describe("results", () => {
       within(press).getByText("✎ Added in the app, not in the catalog PDF"),
     ).toBeInTheDocument();
     expect(within(press).getByText("No quantity given")).toBeInTheDocument();
+  });
+
+  it("shows a match at a glance while its name is hovered", async () => {
+    await showResults();
+    const trucks = screen.getByRole("article", { name: /hand pallet truck/ });
+    const name = within(trucks).getByRole("link", { name: "Hand Pallet Truck 2500" });
+
+    await userEvent.hover(name);
+
+    const card = await screen.findByRole("tooltip");
+    expect(card).toHaveTextContent("All about Hand Pallet Truck 2500.");
+    expect(card).toHaveTextContent("Catalog page 1");
+    expect(card).toHaveTextContent("Lacks 800 mm");
+    expect(name).toHaveAttribute("href", `/catalog/products/${TRUCKS.matches[1]!.product_id}`);
   });
 
   it("copies the best SKU of each matched item, with its quantity", async () => {
