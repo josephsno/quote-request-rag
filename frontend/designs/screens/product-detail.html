@@ -45,25 +45,14 @@
       </div>
     </div>
 
-    <div class="layout-detail">
-      <section class="card">
-        <div class="card__body stack">
-          <dl class="dl">
-            <dt>Specs</dt>
-            <dd>Tank 100 l, 230 V, 2.2 kW, 10 bar</dd>
-            <dt>Description</dt>
-            <dd>Workshop compressor for regular use of air tools.</dd>
-            <dt>Sizes we read</dt>
-            <dd class="row"><span class="badge badge--outline">100 l</span><span class="badge badge--outline">230 V</span><span class="badge badge--outline">2.2 kW</span><span class="badge badge--outline">10 bar</span></dd>
-          </dl>
-        </div>
-      </section>
-
-      <aside class="stack">
+    <div class="product">
+      <div class="stack">
+        <section class="card product__photo"><img src="../assets/categories/compressed-air.webp" alt=""><span class="product__caption">Compressed air · example photo</span></section>
         <section class="card card__body stack-sm">
-          <h4>Source</h4>
-          <p><a class="source" href="#"><i data-icon="file"></i> <span class="source__doc">catalog.pdf</span> · page 4</a></p>
-          <p class="xs muted">Imported from the catalog PDF. Quotes that match this product point people here to check it.</p>
+          <h3>Specs</h3>
+          <div class="row"><span class="badge badge--info">Tank 100 l</span><span class="badge badge--info">230 V</span><span class="badge badge--info">2.2 kW</span><span class="badge badge--info">10 bar</span></div>
+          <h3>Description</h3>
+          <p>Workshop compressor for regular use of air tools.</p>
         </section>
         <section class="card card__body">
           <dl class="dl" style="grid-template-columns: 90px 1fr">
@@ -75,7 +64,19 @@
             <dd class="small">24 Dec 2026, 09:40</dd>
           </dl>
         </section>
-      </aside>
+      </div>
+      <section class="card card__body stack-sm">
+        <h3>In the catalog</h3>
+        <p><a class="source" href="#"><i data-icon="file"></i> <span class="source__doc">catalog.pdf</span> · page 4</a></p>
+        <div class="product__page"><span class="small muted">Page 4 of the PDF, in the browser's own viewer</span></div>
+      </section>
+    </div>
+
+    <div class="spread" style="margin:var(--s4) 0"><h2>More in Compressed air</h2><a href="catalog-list.html">See all</a></div>
+    <div class="similar">
+      <a class="card card__body stack-sm" href="#"><span><span class="sku">CMP-24</span></span><strong>Air Compressor 24</strong><span class="small muted">Tank 24 l, 230 V</span></a>
+      <a class="card card__body stack-sm" href="#"><span><span class="sku">CMP-50</span></span><strong>Air Compressor 50</strong><span class="small muted">Tank 50 l, 230 V</span></a>
+      <a class="card card__body stack-sm" href="#"><span><span class="sku">HOS-10</span></span><strong>Air Hose 10</strong><span class="small muted">10 m, 10 bar</span></a>
     </div>
   </main>
 
@@ -110,7 +111,9 @@
 
       <div class="notes">
         <div class="note"><strong>URL.</strong> <code>/catalog/products/{id}</code>, using the product's UUID, never the SKU, so links survive a SKU change.</div>
-        <div class="note"><strong>"Sizes we read"</strong> shows the measurements search found in the specs (the backend's <code>specs_in()</code>). These decide which products count as matching a size. The API doesn't return them yet: it needs a field on <code>Product</code>, or the frontend leaves this row out.</div>
+        <div class="note"><strong>The photo</strong> shows the kind of product, not this one, so it is always labelled "example photo".</div>
+        <div class="note"><strong>The PDF page</strong> needs a wide screen and a browser that shows PDFs. Without them, only the link is there.</div>
+        <div class="note"><strong>Similar products</strong>: up to four others from the category. With none, or when they can't be loaded, the section isn't there.</div>
         <div class="note"><strong>Times</strong> come from the API in UTC (<code>...Z</code>); show them in the user's own time zone.</div>
       </div>
     </section>

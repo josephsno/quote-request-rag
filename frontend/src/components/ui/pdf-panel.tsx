@@ -1,12 +1,15 @@
 import { useEffect, useId, useRef, useSyncExternalStore } from "react";
 
-import { closePdfPage, getPdfPage, pdfPageHref, subscribeToPdfPage } from "@/lib/pdf-panel";
+import {
+  closePdfPage,
+  getPdfPage,
+  PDF_VIEW,
+  pdfPageHref,
+  subscribeToPdfPage,
+} from "@/lib/pdf-panel";
 
 import { Button } from "./button";
 import styles from "./pdf-panel.module.css";
-
-/** Hides the viewer's thumbnails and fits the page to the width, so the text is readable. */
-const PANEL_VIEW = "&navpanes=0&view=FitH";
 
 /**
  * Shows the page from openPdfPage() at the right of the screen. The screen stays usable, so a
@@ -46,7 +49,7 @@ export function PdfPanel() {
         </Button>
       </div>
       {/* A new key loads the viewer again: changing only #page would not move it. */}
-      <iframe key={href} className={styles.page} src={`${href}${PANEL_VIEW}`} title={title} />
+      <iframe key={href} className={styles.page} src={`${href}${PDF_VIEW}`} title={title} />
     </aside>
   );
 }

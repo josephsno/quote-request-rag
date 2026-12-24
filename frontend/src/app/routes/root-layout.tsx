@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Outlet, useLocation } from "react-router";
+import { Outlet, ScrollRestoration, useLocation } from "react-router";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { PdfPanel } from "@/components/ui/pdf-panel";
@@ -17,6 +17,8 @@ export function RootLayout() {
       <Outlet />
       <PdfPanel />
       <Toaster />
+      {/* A new screen starts at its top; Back returns to where the person was. */}
+      <ScrollRestoration />
     </AppShell>
   );
 }

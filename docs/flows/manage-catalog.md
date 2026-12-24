@@ -52,7 +52,8 @@ If rebuilding the search fails (for example OpenAI is down while making embeddin
 | --- | --- | --- | --- | --- |
 | 1 | Catalog (`/catalog?category=&q=&page=`) | picks a category chip, types a name, part of a SKU or a size (sent 300 ms after typing stops), pages | `GET /api/v1/products?category=&q=&limit=10&offset=` and `GET /api/v1/products/categories` for the chips | a table of 10 products, "Showing 11–20 of 36" and page links |
 | 1b | Catalog | rests the mouse on a product's name, or reaches it with Tab | none: the list already has it | a small bubble card: specs, description, catalog page and when it changed. Moving away, scrolling or Escape hides it. Touch screens have no hover; there, tapping the name opens the product. |
-| 2 | Product (`/catalog/products/:id`) | opens a row | `GET /api/v1/products/{id}` | specs, description, source page, created and updated dates. From the catalog, what the list had shows at once while the request runs; otherwise grey bars do |
+| 2 | Product (`/catalog/products/:id`) | opens a row | `GET /api/v1/products/{id}` | an example photo of its category, specs, description, created and updated dates, and its page of the catalog PDF beside them (only the link on a phone, or in a browser that can't show PDFs). From the catalog, what the list had shows at once while the request runs; otherwise grey bars do |
+| 2a | Product | scrolls down | `GET /api/v1/products?category=…&limit=5` | "More in …": up to four other products from the category, and **See all** |
 | 2b | Catalog or Product | presses a source, such as "catalog.pdf · page 4" | `GET /api/v1/products/catalog-pdf` (opened by the browser at `#page=4`) | the catalog page in a panel at the right; a new tab on a phone |
 | 3 | Add product (an overlay on the Catalog; the URL stays `/catalog`) | fills SKU, name, category (suggested from the categories), specs, description; Add product | `POST /api/v1/products` | the new product, with an "added" toast |
 | 4 | Edit product (an overlay on the Catalog or the Product; the URL stays the same) | changes fields; Save changes (off until something changed) | `PATCH /api/v1/products/{id}` with only the changed fields | the product, with a "Changes saved." toast |
@@ -85,7 +86,9 @@ Products are always linked by `id`, never by SKU, because the SKU can be changed
 | The catalog is empty | 200 with `items: []` | "The catalog is empty", with **Add product** |
 | A page past the end (`?page=9`) | 200 with `items: []` | "There is no page 9", with a link to page 1 |
 | The catalog PDF is no longer on the server | `not_found` (404) | the panel or tab shows the API's plain error, since the browser opens the file itself |
-| A product added in the app | 200 with `page: null` | the source says "added in the app" |
+| The similar products can't be loaded, or there are none | any, or 200 | the section is left out; the product itself still shows |
+| A category has no photo (one someone made up) | none | a box icon in its place |
+| A product added in the app | 200 with `page: null` | the source says "added in the app", and there is no PDF page |
 
 ## Where it lives
 
